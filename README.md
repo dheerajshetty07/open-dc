@@ -1,5 +1,7 @@
 # Open DC
 
+**[Play it in your browser](https://gregmiller00.github.io/open-dc/)** (best on a laptop; the first view loads about 80 MB)
+
 Open DC is a 3D model of downtown Washington, D.C. that you can walk around in, in a web browser. It is built from public data: the city's own maps and laser survey, OpenStreetMap and published timetables. It is a set of plain files. There is no account and no game server, and it asks no other site for anything while you play.
 
 This is a start. The hope is a model of DC built by the people who know it, one block at a time. If you see something wrong or missing on a street you know, [come help build it](#add-or-fix-something).
