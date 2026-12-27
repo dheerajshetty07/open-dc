@@ -1,0 +1,4 @@
+// node tools/shot.mjs <out.jpg> '<query>' [WxH] [--js 'expr'] [--wait ms]
+// query e.g. 'cam=0,g1.7,-200,0,60,0&t=17.5&season=1&mods=ground,buildings' or 'studio=capitol&view=front'
+import path from 'path'; const a = process.argv.slice(2); const opt = n => { const i = a.indexOf(n); return i < 0 ? undefined : a.splice(i, 2)[1]; }; const js = opt('--js'), wait = opt('--wait'), port = opt('--port'); const [out, q = '', wh = '1280x720'] = a; const [w, h] = wh.split('x').map(Number);
+const r = await fetch('http://127.0.0.1:8099/shot', { method: 'POST', body: JSON.stringify({ q, w, h, js, wait: wait && +wait, port: port && +port, out: out && out !== '-' ? path.resolve(out) : undefined }) }).then(r => r.json()).catch(e => ({ ok: false, err: 'shot daemon down: start with `node tools/shotd.mjs`. ' + e })); console.log(JSON.stringify(r)); process.exit(r.ok ? 0 : 1);

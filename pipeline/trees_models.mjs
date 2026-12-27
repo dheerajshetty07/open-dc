@@ -1,0 +1,13 @@
+// node pipeline/trees_models.mjs : grow every species (3 shapes each) and write public/data/trees/models.bin. About 40 s.
+import fs from 'fs'; import zlib from 'zlib'; import path from 'path'; import { fileURLToPath } from 'url';
+import { SPECIES, growTree } from '../src/modules/trees/growth.js'; import { encodeDCB } from '../src/core/dcb.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), node = [], card = [], cb = [], meta = [], t0 = Date.now(), q = v => Math.max(-127, Math.min(127, Math.round(v * 127))), u = v => Math.max(0, Math.min(255, Math.round(v * 255)));
+const put = (c, k) => { cb.push(c.b[0] * k, c.b[1] * k, c.b[2] * k, c.L * k); card.push(q(c.ax[0]), q(c.ax[1]), q(c.ax[2]), q(c.rnd * 2 - 1), q(c.n[0]), q(c.n[1]), q(c.n[2]), q(c.dr / c.L), q(c.bn[0]), q(c.bn[1]), q(c.bn[2]), 0, u(c.ao0) - 128, u(c.ao1) - 128, 0, 0); };
+for (let s = 0; s < SPECIES.length; s++) for (let v = 0; v < 3; v++) {
+  const t = growTree(s, v), k = 30000 / 32; // 1/937 m
+  const occ = new Map(), n0 = t.cards.length; t.cards = t.cards.filter(c => { const g = c.b.map(x => Math.round(x / .4)).join(), o = (occ.get(g) || 0) + 1; occ.set(g, o); return o <= 4; }); // no brooms: at most four sprays start from one spot
+  const tip = t.cards.map(c => [Math.hypot(c.b[0] + c.ax[0] * c.L * .8, c.b[2] + c.ax[2] * c.L * .8), c.b[1] + c.ax[1] * c.L * .8]), pc = (i, p) => tip.map(v => v[i]).sort((a, b) => a - b)[tip.length * p | 0]; // true size of the finished crown
+  const m = { sp: s, v, H: +pc(1, .995).toFixed(3), W: +pc(0, .95).toFixed(3), y0: +t.y0.toFixed(3), trunk: +t.q.trunk.toFixed(4), n0: node.length / 5, nn: t.X.length, c0: card.length / 16, nc: t.cards.length, nb: t.boughs.length, roots: t.roots };
+  t.X.forEach((x, i) => node.push(x[0] * k, x[1] * k, x[2] * k, t.par[i], t.r[i] * 20000)); for (const c of t.cards) put(c, k); for (const c of t.boughs) put(c, k); meta.push(m);
+  const ao = t.cards.map(c => c.ao1).sort((a, b) => a - b), at = p => ao[ao.length * p | 0].toFixed(2); console.log(SPECIES[s], v, 'nodes', m.nn, 'sprays', n0, '->', m.nc, 'boughs', m.nb, 'ao', at(.1), at(.5), at(.9), 'R', Math.max(...t.cards.map(c => Math.hypot(c.b[0], c.b[2]))).toFixed(1), '/', m.W, 'top', Math.max(...t.cards.map(c => c.b[1])).toFixed(1), '/', m.H, ((Date.now() - t0) / 1000).toFixed(1) + 's'); }
+const b = zlib.gzipSync(Buffer.from(encodeDCB({ k: 32 / 30000, trees: meta }, { node: [Int16Array.from(node.map(Math.round)), 5], cb: [Int16Array.from(cb.map(Math.round)), 4], card: [Int8Array.from(card), 16] })), { level: 9 }); fs.writeFileSync(path.join(root, 'public/data/trees/models.bin'), b); console.log(b.length);

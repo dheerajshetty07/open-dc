@@ -1,0 +1,59 @@
+// Streams baked landmarks with three detail levels, runtime lettering, flags and night flood-lighting.
+import * as THREE from 'three';
+import { patch, G } from '../core/shading.js';
+import { loadDCB } from '../core/dcb.js';
+const { min, max, hypot } = Math, FADE = .55;
+let mat; const pool = [];
+const DEF = fade => ({ key: fade ? 'landmarkf' : 'landmark', uniforms: fade ? { uXf: { value: new THREE.Vector2(1, 0) } } : {},
+  vertexPars: 'attribute vec4 aCol;attribute vec2 aUv;attribute vec4 aExt;varying vec3 vCol;varying vec2 vU;flat varying int vMat;varying float vGlow;uniform float uUvs;', vertex: 'vCol=pow(aCol.rgb/255.,vec3(2.2));vMat=int(aCol.a+.5);vU=aUv/64.;vGlow=aExt.x;',
+  fragmentPars: 'varying vec3 vCol;varying vec2 vU;flat varying int vMat;varying float vGlow;' + (fade ? 'uniform vec2 uXf;' : ''), surface: (fade ? '{float q=dcIGN(gl_FragCoord.xy);if(uXf.y<.5?q>=uXf.x:q<uXf.x)discard;}' : '') + 's.albedo=vCol;dcSurf(vMat,vU,vWp,N,V,s);s.emit+=s.albedo*vec3(1.,.80,.55)*uNight*vGlow*(.55+.45*clamp(-N.y+.6,0.,1.))*1.15;' });
+const make = fade => { const d = DEF(fade), m = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }), d); if (fade) m.xf = d.uniforms.uXf.value; return m; };
+export const landmarkMaterial = () => mat ||= make(false);
+/** Level changes dissolve: the old and the new mesh use complementary halves of one screen pattern. The dissolving material exists only for that half second, so the plain one never needs a discard. */
+const fadeMaterial = out => { const m = pool.pop() || make(true); m.xf.set(0, out ? 1 : 0); return m; };
+export function meshFromDCB(d) { const g = new THREE.BufferGeometry(), b = d.bufs; g.setAttribute('position', new THREE.BufferAttribute(b.pos.array, 4)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm.array, 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(b.col.array, 4)); g.setAttribute('aExt', new THREE.BufferAttribute(b.ext.array, 4, true)); let uv = b.uv.array; if (Math.abs(d.meta.uvs - 1 / 64) > 1e-6) uv = Float32Array.from(uv, v => v * d.meta.uvs * 64); g.setAttribute('aUv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(b.idx.array, 1)); const m = new THREE.Mesh(g, landmarkMaterial()); m.scale.setScalar(d.meta.scale); return m; }
+const tcache = new Map();
+function textMesh(t) { const key = JSON.stringify({ ...t, m: 0 }); let c = tcache.get(key); if (!c) { const cv = document.createElement('canvas'), px = 96, x = cv.getContext('2d'); const font = `${t.w} ${px}px ${t.f === 'serif' ? '"Trajan Pro","Times New Roman",serif' : t.f}`; x.font = font; x.letterSpacing = t.sp * px + 'px'; const w = Math.min(4096, Math.ceil(x.measureText(t.s).width + px * .5)); cv.width = w; cv.height = Math.ceil(px * 1.45); if (t.bg) { x.fillStyle = t.bg; x.fillRect(0, 0, w, cv.height); } x.font = font; x.letterSpacing = t.sp * px + 'px'; x.fillStyle = t.c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.s, w / 2, cv.height / 2 + px * .04); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const m = patch(new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: !!t.bg }), { key: 'text' + (t.e > 0), surface: t.e ? `s.emit+=s.albedo*${(+t.e).toFixed(2)}*mix(.5,2.2,uNight);` : '' }); c = { m, w: w / px, h: cv.height / px, n: 0, key }; tcache.set(key, c); } c.n++; const k = t.z / .7, me = new THREE.Mesh(new THREE.PlaneGeometry(c.w * k, c.h * k), c.m); me.userData.c = c; me.matrixAutoUpdate = false; me.matrix.fromArray(t.m); return me; }
+const release = o => { const c = o.userData.c; o.geometry.dispose(); if (--c.n <= 0) { c.m.map.dispose(); c.m.dispose(); tcache.delete(c.key); } };
+let flagM; function flagMesh([x, y, z, w, kind]) { if (!flagM) { const cv = document.createElement('canvas'); cv.width = 380; cv.height = 200; const c = cv.getContext('2d'); for (let i = 0; i < 13; i++) { c.fillStyle = i % 2 ? '#f3f0ea' : '#a9202f'; c.fillRect(0, i * 200 / 13, 380, 200 / 13 + 1); } c.fillStyle = '#23305f'; c.fillRect(0, 0, 152, 200 * 7 / 13); c.fillStyle = '#fff'; for (let r = 0; r < 9; r++) for (let q = 0; q < (r % 2 ? 5 : 6); q++) { c.beginPath(); c.arc(12.6 + q * 25.3 + (r % 2 ? 12.6 : 0), 11 + r * 10.8, 3.4, 0, 7); c.fill(); } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; flagM = patch(new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: .9 }), { key: 'flag', vertex: 'float fx=(position.x)*1.0;transformed.z+=sin(fx*3.2-uTime*4.6+position.y)*.13*fx*.6;transformed.y+=sin(fx*2.-uTime*3.)*.05*fx-fx*.09;' }); } const g = new THREE.PlaneGeometry(w, w * .53, 14, 4); g.translate(w / 2, -w * .3, 0); const m = new THREE.Mesh(g, flagM); m.position.set(x, y, z); return m; }
+/** nearest requests first, four at a time, so arriving anywhere fills in from the visitor outwards */
+const Q = { jobs: [], run: 0, due: false,
+  add(j) { this.jobs.push(j); if (!this.due) { this.due = true; queueMicrotask(() => { this.due = false; this.pump(); }); } },
+  pump() { if (!this.jobs.length || this.run >= 4) return; this.jobs.sort((a, b) => a.pr() - b.pr()); while (this.run < 4 && this.jobs.length) { const j = this.jobs.shift(); this.run++; j.go().finally(() => { this.run--; this.pump(); }); } } };
+export class Landmark {
+  constructor(app, meta) { this.app = app; this.m = meta; this.lods = []; this.cur = -1; this.d = 1e9; const g = this.g = new THREE.Group(); g.name = meta.id; g.position.set(meta.x, meta.y ?? app.terrainY(meta.x, meta.z), meta.z); g.rotation.y = Math.PI - meta.front * Math.PI / 180; app.scene.add(g); g.updateMatrixWorld(true); this.loading = {}; }
+  want(l) {
+    if (this.lods[l] || this.loading[l]) return; this.loading[l] = 1; this.app.lmBusy++;
+    Q.add({ pr: () => this.d - (l === 2 ? 150 : 0), go: () => loadDCB(`data/landmarks/${this.m.id}.${l}.bin`).then(d => { const m = meshFromDCB(d); m.visible = false; this.g.add(m); m.updateMatrixWorld(true); this.lods[l] = m; if (l === 0) this.details(); }).catch(e => { console.error('landmark', this.m.id, e.message); }).finally(() => { this.app.lmBusy--; }) });
+  }
+  /** lettering with level 0, flags with levels 0 and 1 */
+  details() { if (this.det || !this.m.texts?.length) return; const G = this.det = new THREE.Group(); for (const t of this.m.texts) { const o = textMesh(t); o.userData.far = t.z * 560; o.userData.p = new THREE.Vector3(t.m[12], t.m[13], t.m[14]); G.add(o); } G.visible = false; this.g.add(G); G.updateMatrixWorld(true); this.words = 1e9; }
+  flags() { if (this.fl || !this.m.flags?.length) return; const G = this.fl = new THREE.Group(); for (const f of this.m.flags) G.add(flagMesh(f)); G.visible = false; this.g.add(G); }
+  drop(l) { const m = this.lods[l]; if (!m) return; if (this.cast?.src === m) this.shade(null); if (m.material !== mat) pool.push(m.material); m.geometry.dispose(); this.g.remove(m); this.lods[l] = undefined; this.loading[l] = 0; if (l === 0 && this.det) { this.g.remove(this.det); for (const o of this.det.children) release(o); this.det = null; } }
+  /** one caster per landmark: level 1 stands in for level 0, whose mouldings and balusters are below a shadow texel. It never changes when level 0 comes or goes. */
+  shade(src) { if ((this.cast?.src || null) === src) return; if (this.cast) { this.app.shadow.remove(this.cast.o); this.g.remove(this.cast.o); this.cast = null; } if (src) { const o = new THREE.Mesh(src.geometry, mat); o.scale.copy(src.scale); o.layers.set(9); this.g.add(o); o.updateMatrixWorld(true); this.app.shadow.add(o); this.cast = { o, src }; } this.app.shadow.invalidate(); }
+  swap(show) {
+    const a = this.lods[this.cur], b = this.lods[show]; this.settle(); b.visible = true; if (a && !this.app.booting && this.g.visible && this.d < 2600) { b.material = fadeMaterial(false); a.material = fadeMaterial(true); a.visible = true; this.fade = { a, b, t: 0 }; } else if (a) a.visible = false; this.cur = show;
+  }
+  settle() { const f = this.fade; if (!f) return; this.fade = null; for (const m of [f.a, f.b]) if (m.material !== mat) { pool.push(m.material); m.material = mat; } f.a.visible = false; f.b.visible = true; }
+  step(dt) { const f = this.fade; if (!f) return; f.t += dt / FADE; if (f.t >= 1) return this.settle(); const e = f.t * f.t * (3 - 2 * f.t); f.a.material.xf.x = f.b.material.xf.x = e; }
+  update(p) {
+    const d = this.d = max(0, hypot(p.x - this.m.x, p.y - this.g.position.y - this.m.height * .4, p.z - this.m.z) - this.m.radius), s = this.app.quality.view, L = this.m.lod, h = l => this.cur >= 0 && this.cur <= l ? 1.07 : 1, w = d < L[0] * s * h(0) ? 0 : d < L[1] * s * h(1) ? 1 : 2;
+    this.want(w); if (w === 0 || d < L[1] * s * 1.12) this.want(1); if (d < L[0] * s * 1.18) this.want(0); if (w < 2 && this.cur < 0) this.want(2);
+    let show = w; while (show < 3 && !this.lods[show]) show++; if (show > 2) { show = w; while (show >= 0 && !this.lods[show]) show--; } if (show < 0) return; if (show !== this.cur) this.swap(show);
+    this.shade(w < 2 ? this.lods[1] || this.lods[show] : this.lods[2] || this.lods[show]);
+    if (w < 2 && d < L[1] * s * .8) this.flags(); if (this.fl) this.fl.visible = this.cur < 2;
+    if (this.det) { const on = this.cur === 0; if (on !== this.det.visible) this.det.visible = on; if (on && this.m.texts.length > 3) { const q = this.g.worldToLocal(V.copy(p)); for (const o of this.det.children) o.visible = q.distanceToSquared(o.userData.p) < (o.userData.far * s) ** 2; } }
+    if (!this.fade) { if (this.cur > 0 && this.lods[0] && d > L[0] * s * 1.45) this.drop(0); if (this.cur > 1 && this.lods[1] && d > L[1] * s * 1.3) this.drop(1); }
+  }
+}
+const V = new THREE.Vector3();
+export default { name: 'landmarks', setSurface(v) { for (const l of this.list) { l.g.visible = v; if (!v) l.settle(); } }, list: [], get busy() { return this.app?.lmBusy > 0; },
+  async init(app) { this.app = app; app.lmBusy = 0; landmarkMaterial(); this.warm(app); const r = await fetch('data/landmarks/index.json'); if (!r.ok) return; const j = await r.json(); this.meta = j; for (const m of j) { if (m.id[0] === '_') continue; this.add(m); } },
+  /** compile the dissolving variant while loading, not in the middle of a walk */
+  warm(app) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(12), 4)); g.setAttribute('aExt', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(new Int16Array(6), 2)); const m = new THREE.Mesh(g, fadeMaterial(true)); m.frustumCulled = false; app.scene.add(m); app.on('ready', () => { app.scene.remove(m); g.dispose(); pool.push(m.material); }); },
+  add(m) { landmarkMaterial(); const L = new Landmark(this.app, m); this.list.push(L); if (m.lights?.length) { const M = L.g.matrixWorld, a = new Float32Array(m.lights.length * 8); m.lights.forEach((l, i) => { const p = new THREE.Vector3(l[0], l[1], l[2]).applyMatrix4(M); a.set([p.x, L.g.position.y, p.z, l[3], l[4], l[5], l[6], l[7]], i * 8); }); this.app.lamps.set('lm:' + m.id, a); } return L; },
+  update(dt, app) {
+    const p = app.camera.position; this.t = (this.t || 0) + 1; for (let i = 0; i < this.list.length; i++) { const L = this.list[i]; if (app.booting || (this.t + i) % 5 === 0) L.update(p); if (L.fade) L.step(dt); } Q.pump();
+    if (this.t % 45 === 0) { let n = 0; const H = this.list.filter(l => l.lods[0]).sort((a, b) => a.d - b.d); for (const l of H) { n += l.m.tris?.[0] || 0; if (n > 4.2e6 && l.cur > 0 && !l.fade) l.drop(0); } } // memory: about 4 million fine triangles at most
+  } };

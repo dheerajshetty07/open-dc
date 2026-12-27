@@ -1,0 +1,49 @@
+// Keyboard, mouse (pointer lock with drag fallback), wheel, gamepad and touch folded into one state read once per frame.
+const KEYS = { ArrowUp: 'KeyW', ArrowDown: 'KeyS', ArrowLeft: 'KeyA', ArrowRight: 'KeyD', ShiftRight: 'ShiftLeft' };
+const norm = k => k.length === 1 ? (/[a-z]/i.test(k) ? 'Key' + k.toUpperCase() : /\d/.test(k) ? 'Digit' + k : k === ' ' ? 'Space' : k) : k === 'Shift' ? 'ShiftLeft' : KEYS[k] || k;
+const typing = e => { const t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); };
+export class Input {
+  constructor(app) {
+    this.app = app; this.el = app.renderer.domElement; this.move = { x: 0, y: 0 }; this.look = { x: 0, y: 0, zoom: 0 }; this.run = false; this.jump = false; this.enabled = true; this.sens = +(localStorage.getItem('odc.sens') || 1); this.invertY = localStorage.getItem('odc.invy') === '1';
+    this.keys = new Set(); this.hit = new Set(); this.acc = { x: 0, y: 0, z: 0 }; this.sim = null; this.device = matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'mouse'; this.pad = { b: [] }; this.idle = 0;
+    const w = window, el = this.el, on = (t, ev, f, o) => t.addEventListener(ev, f, o);
+    on(w, 'keydown', e => { if (!this.enabled || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return; const c = norm(e.code); if (!this.keys.has(c)) this.hit.add(c); this.keys.add(c); if (c === 'Space' || c.startsWith('Key') && e.code.startsWith('Arrow') || c === 'Tab') e.preventDefault(); this.device = 'mouse'; });
+    on(w, 'keyup', e => { this.keys.delete(norm(e.code)); }); on(w, 'blur', () => this.clear()); on(document, 'visibilitychange', () => document.hidden && this.clear());
+    // mouse: click takes pointer lock; if the browser refuses, dragging turns the view
+    let drag = null, px = 0, py = 0; this.locked = false;
+    on(el, 'mousedown', e => { if (!this.enabled) return; el.focus({ preventScroll: true }); if (this.locked) { this.hit.add('Mouse' + e.button); return; } drag = [e.clientX, e.clientY, 0]; px = e.clientX; py = e.clientY; });
+    on(w, 'mousemove', e => { if (!this.enabled) return; if (this.locked) { // some browsers report one huge delta after a hitch
+        if (Math.abs(e.movementX) < 400 && Math.abs(e.movementY) < 400) { this.acc.x += e.movementX * .0022; this.acc.y += e.movementY * .0022; } } else if (drag) { const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; drag[2] += Math.abs(dx) + Math.abs(dy); this.acc.x -= dx * .0042; this.acc.y -= dy * .0042; } });
+    on(w, 'mouseup', () => { if (drag && drag[2] < 5 && this.device === 'mouse' && !app.shot) this.lock(); drag = null; });
+    on(document, 'pointerlockchange', () => { this.locked = document.pointerLockElement === el; app.emit('pointerlock', this.locked); }); on(document, 'pointerlockerror', () => { this.noLock = true; });
+    on(el, 'wheel', e => { e.preventDefault(); if (this.enabled) this.acc.z += Math.sign(e.deltaY) * Math.min(1.5, Math.abs(e.deltaY) * (e.deltaMode ? .33 : .01)); }, { passive: false }); on(el, 'contextmenu', e => e.preventDefault());
+    this.touch(el);
+  }
+  lock() { if (this.noLock || this.locked || !this.el.requestPointerLock) return; try { const p = this.el.requestPointerLock({ unadjustedMovement: true }); p?.catch?.(() => { try { this.el.requestPointerLock()?.catch?.(() => { this.noLock = true; }); } catch { this.noLock = true; } }); } catch { this.noLock = true; } }
+  unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  clear() { this.keys.clear(); this.hit.clear(); this.acc.x = this.acc.y = this.acc.z = 0; this.stick = null; if (this.tm) this.tm.x = this.tm.y = 0; }
+  down(k) { return this.enabled && this.keys.has(norm(k)); }
+  pressed(k) { return this.enabled && this.now?.has(norm(k)) || false; }
+  /** press a virtual key (touch buttons, UI) */
+  tap(k) { this.hit.add(norm(k)); }
+  touch(el) {
+    this.tm = { x: 0, y: 0 }; const ids = new Map(); let ui, base, knob, pinch = 0;
+    const show = () => { if (ui) return; this.device = 'touch'; this.app.emit('touch', true); const st = document.createElement('style'); st.textContent = '.tc{position:fixed;inset:0;pointer-events:none;z-index:20;touch-action:none}.tc i{position:absolute;border-radius:50%;transform:translate(-50%,-50%);box-sizing:border-box}.tc .b{width:116px;height:116px;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.14)}.tc .k{width:50px;height:50px;background:rgba(255,255,255,.82)}.tc button{pointer-events:auto;position:absolute;width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,14,20,.38);color:#fff;font:600 13px/1 "Helvetica Neue",Arial,sans-serif;padding:0;-webkit-user-select:none;user-select:none;touch-action:none}.tc button:active,.tc button.on{background:rgba(255,255,255,.88);color:#111}'; document.head.append(st);
+      ui = document.createElement('div'); ui.className = 'tc'; base = document.createElement('i'); base.className = 'b'; knob = document.createElement('i'); knob.className = 'k'; base.style.display = knob.style.display = 'none'; ui.append(base, knob); document.body.append(ui);
+      const B = (t, r, b, f) => { const n = document.createElement('button'); n.textContent = t; n.setAttribute('aria-label', t); n.style.cssText = `right:calc(${r}px + env(safe-area-inset-right));bottom:calc(${b}px + env(safe-area-inset-bottom))`; f(n); ui.append(n); return n; }, hold = k => n => { n.addEventListener('touchstart', e => { e.preventDefault(); this.keys.add(k); this.hit.add(k); }, { passive: false }); for (const v of ['touchend', 'touchcancel']) n.addEventListener(v, () => this.keys.delete(k)); };
+      this.tb = { jump: B('Jump', 24, 34, hold('Space')), run: B('Run', 92, 34, n => n.addEventListener('touchstart', e => { e.preventDefault(); this.trun = !this.trun; n.classList.toggle('on', this.trun); }, { passive: false })), use: B('Use', 24, 102, hold('KeyE')) }; this.tb.use.style.display = 'none'; this.app.on('prompt', p => { this.tb.use.style.display = p ? '' : 'none'; }); };
+    const upd = () => { const s = [...ids.values()].find(q => q.t === 'm'); if (!s) { this.tm.x = this.tm.y = 0; if (base) base.style.display = knob.style.display = 'none'; return; } let x = (s.x - s.x0) / 52, y = (s.y - s.y0) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const dz = l < .12 ? 0 : 1; this.tm.x = x * dz; this.tm.y = -y * dz; base.style.display = knob.style.display = ''; base.style.left = s.x0 + 'px'; base.style.top = s.y0 + 'px'; knob.style.left = s.x0 + x * 52 + 'px'; knob.style.top = s.y0 + y * 52 + 'px'; };
+    el.addEventListener('touchstart', e => { if (!this.enabled) return; e.preventDefault(); show(); for (const c of e.changedTouches) { const m = c.clientX < innerWidth * .42 && ![...ids.values()].some(q => q.t === 'm'); ids.set(c.identifier, { t: m ? 'm' : 'l', x0: c.clientX, y0: c.clientY, x: c.clientX, y: c.clientY }); } pinch = 0; upd(); }, { passive: false });
+    el.addEventListener('touchmove', e => { e.preventDefault(); const L = [...ids.values()].filter(q => q.t === 'l'); for (const c of e.changedTouches) { const q = ids.get(c.identifier); if (!q) continue; if (q.t === 'l' && L.length < 2) { this.acc.x += (c.clientX - q.x) * .0062; this.acc.y += (c.clientY - q.y) * .0056; } q.x = c.clientX; q.y = c.clientY; } if (L.length > 1) { const d = Math.hypot(L[0].x - L[1].x, L[0].y - L[1].y); if (pinch) this.acc.z -= (d - pinch) * .02; pinch = d; } upd(); }, { passive: false });
+    for (const v of ['touchend', 'touchcancel']) el.addEventListener(v, e => { for (const c of e.changedTouches) ids.delete(c.identifier); pinch = 0; upd(); }); this.showTouch = show;
+  }
+  poll(dt) {
+    const g = [...(navigator.getGamepads?.() || [])].find(q => q && q.connected && q.mapping === 'standard'); if (!g) return null; const dz = v => { const a = Math.abs(v); return a < .14 ? 0 : Math.sign(v) * (a - .14) / .86; }, b = g.buttons.map(q => q.value), was = this.pad.b, edge = i => b[i] > .5 && !(was[i] > .5); const map = { 0: 'Space', 2: 'KeyE', 3: 'KeyV', 1: 'KeyC', 12: 'KeyF', 13: 'KeyH', 14: 'KeyG', 15: 'KeyN' }; for (const i in map) { if (edge(i)) this.hit.add(map[i]); } const R = { x: dz(g.axes[0]), y: -dz(g.axes[1]), lx: dz(g.axes[2]), ly: dz(g.axes[3]), run: b[10] > .5 || b[5] > .5, rt: b[7] || 0, lt: b[6] || 0, jump: b[0] > .5 }; if (edge(10)) this.prun = !this.prun; if (!R.x && !R.y) this.prun = false; R.run ||= this.prun; this.pad.b = b; if (R.x || R.y || R.lx || R.ly) this.device = 'pad'; this.acc.x += Math.sign(R.lx) * R.lx * R.lx * 2.9 * dt; this.acc.y += Math.sign(R.ly) * R.ly * R.ly * 2.0 * dt; return R; }
+  update(dt) {
+    this.now = this.hit; this.hit = new Set(); const s = this.sim, k = c => this.keys.has(c) ? 1 : 0, P = this.enabled ? this.poll(dt) : null; let x = 0, y = 0;
+    if (this.enabled) { x = k('KeyD') - k('KeyA'); y = k('KeyW') - k('KeyS'); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } x += this.tm.x; y += this.tm.y; if (P) { x += P.x; y += P.y; } if (s) { x += s.x || 0; y += s.y || 0; } const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } }
+    this.move.x = x; this.move.y = y; this.run = this.enabled && (!!k('ShiftLeft') || !!s?.run || !!P?.run || !!this.trun); this.jump = this.enabled && (!!k('Space') || !!s?.jump || !!P?.jump); this.gas = P ? P.rt - P.lt : 0; this.up = k('Space') + k('KeyE') - k('KeyQ') - k('KeyX') + (P ? P.rt - P.lt : 0) + (s?.up || 0);
+    // light smoothing: spreads coarse mouse deltas over ~1.5 frames without perceptible lag
+    const f = 1 - Math.exp(-dt * 70), iy = this.invertY ? -1 : 1, dx = this.acc.x * f, dy = this.acc.y * f; this.acc.x -= dx; this.acc.y -= dy; this.look.x = (this.enabled ? dx : 0) * this.sens + (s?.lx || 0) * dt; this.look.y = (this.enabled ? dy : 0) * this.sens * iy + (s?.ly || 0) * dt; this.look.zoom = this.acc.z; this.acc.z = 0; this.idle = (this.look.x || this.look.y) ? 0 : this.idle + dt;
+  }
+}

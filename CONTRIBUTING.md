@@ -1,0 +1,20 @@
+# Contributing
+
+Corrections from people who know the streets are the most useful thing you can send.
+
+**Report a mistake.** Open an issue with the place (use "Copy a link to this spot" in Settings), what is wrong, and how you know: you were there on a date, or a public source.
+
+**Send a change**
+
+1. `npm install`, `npm start`, and read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a building front read [docs/FACADES.md](docs/FACADES.md), for a landmark [docs/LANDMARKS.md](docs/LANDMARKS.md).
+2. Keep the change small and about one thing. Include the rebuilt files in `public/data` that belong to it.
+3. Look at it in the browser by day and at night, and add a before and after picture to the pull request.
+4. Say where your facts come from, and what is a guess.
+
+**Sources.** Use only data whose licence allows it, and add it to [DATA_LICENSES.md](DATA_LICENSES.md). Do not copy measurements, names or images from Google Maps, Street View, Apple Maps or similar services. You may look at a photo to learn how a building looks. Do not add the photo itself, a texture made from it, or someone else's 3D model, unless its licence allows it and you name it.
+
+**Leave out** anything about private people, and details of security arrangements at any building.
+
+**AI tools** are welcome; this project was made with them. You are responsible for checking what they produce.
+
+By contributing you agree that your code is under the MIT licence and your data under the terms in [DATA_LICENSES.md](DATA_LICENSES.md).

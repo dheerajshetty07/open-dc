@@ -1,0 +1,52 @@
+// A/B performance bench in its own Chrome, at the real screen density (1728x1080, device pixel ratio 2, high tier renders at 1.35).
+//   node tools/perfab.mjs bundle <out.js>                     freeze the current src/ as one bundle
+//   node tools/perfab.mjs views  a.js[,b.js] [ids] [rounds]   ten heavy street views, alternating A and B frame blocks
+//   node tools/perfab.mjs walk|drive|fly a.js[,b.js] [sec]    real-time travel: frame intervals, hitches, what caused them
+//   node tools/perfab.mjs boot   a.js[,b.js] [n]              time to first playable view
+//   node tools/perfab.mjs soak   a.js [minutes]               memory during long travel
+// Data come from the server on 8080; only app.js is swapped, so A and B see the same files.
+import fs from 'fs'; import puppeteer from 'puppeteer-core'; import { bundle } from './build.mjs';
+const [cmd, files = '', a3, a4] = process.argv.slice(2), port = process.env.PORT || 8080, DPR = +(process.env.DPR || 2), OUT = process.env.OUT;
+export const VIEWS = {
+  k17: 'p=-300,-1470,270,walk&t=12&season=2', f7: 'p=1132,-866,35&t=15&season=2', penn: 'p=1180,-413,120&t=15&season=3', willard: 'p=80,-700,60&t=14&season=2', china: 'p=1136,-1157,100&t=17&season=2',
+  u: 'p=596,-3041,290&t=21.5&season=2', gtown: 'p=-2345,-1733.5,288&t=12&season=3', dupont: 'p=-711,-2215&t=15&season=2', chinight: 'p=1136,-1157,270&t=21&season=2', mall: 'p=862,-48,90&t=17&season=2', wharf: 'p=968,1240,314&t=20&season=2', caphill: 'p=3345,98.5,285&t=9.5&season=1' };
+const HELP = `(()=>{ if(window.PB)return; const F=app.frame.bind(app), P=window.PB={F}; const gl=app.renderer.getContext(),b=new Uint8Array(4);
+ const T=P.T={}; const wrap=(o,k,n)=>{const f=o[k];o[k]=function(...a){const t=performance.now();try{return f.apply(this,a)}finally{T[n]=(T[n]||0)+performance.now()-t}}};
+ for(const m of app.modules)if(m.update)wrap(m,'update','m.'+m.name); wrap(app.tiles,'update','tiles');wrap(app.shadow,'update','shadow');wrap(app.post,'render','post');wrap(app.scene,'updateMatrixWorld','matrix');wrap(app.lamps,'update','lamps');wrap(app.sky,'update','sky');
+ for(const l of app.tiles.layers)wrap(l,'build','b.'+l.name); if(app.byName.buildings?.msg)wrap(app.byName.buildings,'msg','bldmsg');
+ P.hold=()=>{app.frame=()=>{}}; P.free=()=>{app.frame=F};
+ const ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');P.ext=!!ext;
+ P.run=(n,step=0)=>{const c=[],g=[];for(const k in T)delete T[k];for(let i=0;i<n;i++){if(step&&app.player){app.player.pos.x+=Math.sin(app.player.yaw)*step;app.player.pos.z-=Math.cos(app.player.yaw)*step}const t0=performance.now();F(1/60);const t1=performance.now();app.renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);c.push(t1-t0);g.push(performance.now()-t0)}const m={};for(const k in T)m[k]=T[k]/n;return{c,g,m,calls:app.renderer.info.render.calls,tris:app.renderer.info.render.triangles}};
+})()`;
+const ARGS = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--enable-precise-memory-info', '--js-flags=--expose-gc', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.VSYNC === '0' ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : [])];
+export const med = a => [...a].sort((x, y) => x - y)[a.length >> 1], q = (a, p) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, a.length * p | 0)], r1 = v => +v.toFixed(2);
+export async function open(br, file, query, o = {}) {
+  const p = await br.newPage(); await p.setViewport({ width: 1728, height: 1080, deviceScaleFactor: o.dpr ?? DPR }); await p.setRequestInterception(true); const code = file && file !== 'live' ? fs.readFileSync(file, 'utf8') : null;
+  p.on('request', q => { if (code && /\/app\.js$/.test(new URL(q.url()).pathname)) q.respond({ contentType: 'text/javascript', body: code }); else q.continue(); });
+  p.on('pageerror', e => console.log('ERR', String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) console.log('  !', m.text().slice(0, 300)); });
+  if (o.pre) await p.evaluateOnNewDocument(o.pre); await p.goto(`http://127.0.0.1:${port}/?` + query + '&q=high', { waitUntil: 'domcontentloaded' }); await p.waitForFunction('window.__ready===true', { timeout: 120000, polling: 100 }); return p;
+}
+export const launch = () => puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, protocolTimeout: 900000, args: ARGS });
+if (process.argv[1].endsWith('perfab.mjs')) {
+  const F = files.split(',');
+  if (cmd === 'bundle') { const r = await bundle(); fs.writeFileSync(files, r.outputFiles[0].text); console.log('ok', files, r.outputFiles[0].text.length); process.exit(0); }
+  const br = await launch(), log = []; const say = o => { log.push(o); console.log(JSON.stringify(o)); if (OUT) fs.writeFileSync(OUT, JSON.stringify(log, null, 1)); };
+  try {
+    if (cmd === 'views') { const ids = a3 && a3 !== 'all' ? a3.split(',') : Object.keys(VIEWS), rounds = +(a4 || 6);
+      for (const id of ids) { const P = []; for (const f of F) { const p = await open(br, f, VIEWS[id]); await new Promise(r => setTimeout(r, 1500)); await p.evaluate(HELP); await p.evaluate('PB.hold()'); await p.evaluate('PB.run(30)'); P.push({ f, p, c: [], g: [], m: [] }); }
+        for (let r = 0; r < rounds; r++) for (const x of r & 1 ? [...P].reverse() : P) { const o = await x.p.evaluate(`PB.run(20,${process.env.STEP || .03})`); x.c.push(...o.c); x.g.push(...o.g); x.m.push(o.m); x.o = o; }
+        for (const x of P) { const m = {}; for (const k of Object.keys(x.m[0])) { const v = med(x.m.map(z => z[k] || 0)); if (v > .08) m[k] = r1(v); } say({ view: id, file: x.f.split('/').pop(), cpu: r1(med(x.c)), total: r1(med(x.g)), p90: r1(q(x.g, .9)), calls: x.o.calls, ktris: Math.round(x.o.tris / 1e3), m }); await x.p.close(); } } }
+    if (['walk', 'drive', 'fly'].includes(cmd)) { const sec = +(a3 || 25), start = { walk: 'p=1132,-866,35&t=15&season=2', drive: 'p=-300,-1470,90&t=12&season=2', fly: 'p=-1200,-1700,100&t=15&season=2' }[cmd];
+      for (let rep = 0; rep < +(a4 || 1); rep++) for (const f of rep & 1 ? [...F].reverse() : F) { const p = await open(br, f, start); await new Promise(r => setTimeout(r, 2500)); await p.evaluate(HELP);
+        const o = await p.evaluate(`(async()=>{const P=app.player,I=app.input,H=[],L=[];const T=PB.T;const F=app.frame;app.frame=dt=>{for(const k in T)T[k]=0;const t0=performance.now();F.call(app,dt);const t1=performance.now();const m={};for(const k in T)if(T[k]>2)m[k]=+T[k].toFixed(1);L.push([t0,t1-t0,m,app.scale,app.renderer.info.programs.length])};
+          I.keys.add('KeyW');${cmd === 'walk' ? "I.keys.add('ShiftLeft');P.cycleBoost();" : ''}${cmd === 'fly' ? "P.setMode('fly');P.pos.y+=70;P.pitch=-.12;P.cycleBoost();P.cycleBoost();I.keys.add('ShiftLeft');" : ''}
+          const x0=P.pos.x,z0=P.pos.z;let far=0;${cmd === 'drive' ? "const V=[];" : ''}
+          const T0=performance.now();let la=T0;while(performance.now()-T0<${sec * 1000}){await new Promise(requestAnimationFrame);const n=performance.now();${cmd === 'drive' ? "{const d=(n-la)/1000*32;P.teleportQuiet?0:0;P.pos.x+=Math.sin(P.yaw)*d;P.pos.z-=Math.cos(P.yaw)*d;}" : ''}la=n;far=Math.max(far,Math.hypot(P.pos.x-x0,P.pos.z-z0));if(${cmd === 'walk'}&&n%6000<20)P.yaw+=.5;if(${cmd === 'fly'}&&Math.abs(P.pos.x)>3000)P.yaw=Math.atan2(-P.pos.x,P.pos.z+1000)}
+          app.frame=F;return{L,far}})()`);
+        const L = o.L, dt = L.slice(1).map((x, i) => x[0] - L[i][0]), cpu = L.map(x => x[1]), H = L.slice(0, -1).map((x, i) => ({ dt: r1(dt[i]), cpu: r1(x[1]), m: x[2], pr: L[i + 1][4] - x[4] })).filter(x => x.dt > 40).sort((a, b) => b.dt - a.dt);
+        say({ run: cmd, file: f.split('/').pop(), frames: L.length, far: Math.round(o.far), dt: r1(med(dt)), p95: r1(q(dt, .95)), p99: r1(q(dt, .99)), max: r1(Math.max(...dt)), cpu: r1(med(cpu)), cpu99: r1(q(cpu, .99)), cpuMax: r1(Math.max(...cpu)), hitch40: H.length, scale: L.at(-1)[3], worst: H.slice(0, 8) }); await p.close(); } }
+    if (cmd === 'boot') for (let i = 0; i < +(a3 || 3); i++) for (const f of i & 1 ? [...F].reverse() : F) { const t = Date.now(), p = await open(br, f, 'p=1132,-866,35&t=15&season=2', { pre: `window.__t0=performance.now();(()=>{let first=0;const o=setInterval(()=>{const a=window.app;if(!a)return;const g=a.byName?.ground;if(!first&&a.renderer.info.render.calls>20){first=1;window.__first=performance.now()}if(!a.booting){window.__boot=performance.now();clearInterval(o)}},20)})()` }); const o = await p.evaluate('({first:__first,boot:__boot,dl:performance.getEntriesByType("resource").reduce((s,e)=>s+e.encodedBodySize,0),n:performance.getEntriesByType("resource").length})'); say({ boot: f.split('/').pop(), ready: r1(o.boot / 1000), first: r1(o.first / 1000), MB: r1(o.dl / 1e6), files: o.n }); await p.close(); }
+    if (cmd === 'soak') { const min = +(a3 || 10), p = await open(br, F[0], 'p=-1200,-1700,100&t=15&season=2'); const c = await p.createCDPSession(); const snap = async t => { await p.evaluate('gc()'); await new Promise(r => setTimeout(r, 300)); const o = await p.evaluate(`(()=>{const i=app.renderer.info.memory;let b=0;const S=new Set();app.scene.traverse(o=>{const g=o.geometry;if(!g||S.has(g))return;S.add(g);for(const k in g.attributes)b+=g.attributes[k].array?.byteLength||0;b+=g.index?.array.byteLength||0});return{heap:Math.round(performance.memory.usedJSHeapSize/1e6),geo:i.geometries,tex:i.textures,geoMB:Math.round(b/1e6),prog:app.renderer.info.programs.length,sh:app.shadow.items.size,kids:app.scene.children.length}})()`); const m = await c.send('Performance.getMetrics').catch(() => null); say({ min: t, ...o, nodes: m?.metrics.find(x => x.name === 'Nodes')?.value }); };
+      await c.send('Performance.enable'); await snap(0); for (let t = 1; t <= min; t++) { await p.evaluate(`(async()=>{const P=app.player,I=app.input;if(P.mode!=='fly'){P.setMode('fly');P.pos.y=60;P.cycleBoost();P.cycleBoost()}I.keys.add('KeyW');I.keys.add('ShiftLeft');const T0=performance.now();let k=0;while(performance.now()-T0<58000){await new Promise(requestAnimationFrame);P.pos.y=Math.min(P.pos.y,70);P.pitch=-.1;const a=(${t}*61+(performance.now()-T0)/1000)*.055;P.yaw=Math.atan2(Math.cos(a)*2200-P.pos.x,-(-900+Math.sin(a*1.31)*1500-P.pos.z));}I.keys.delete('KeyW')})()`); await snap(t); } }
+  } finally { await br.close(); }
+}

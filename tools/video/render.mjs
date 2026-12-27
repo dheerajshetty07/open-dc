@@ -1,0 +1,27 @@
+// node tools/video/render.mjs [--port 8080] [--only id,id] [--force] [--probe] [--out shots/video/open-dc.mp4]
+// Renders every shot in shots.json to H.264 and joins them. Shots already rendered with the same settings are kept. Details: README.md
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath } from 'url'; import puppeteer from 'puppeteer-core'; import { mp4 } from './mp4.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '../..'), A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; }, has = n => A.includes('--' + n);
+const C = JSON.parse(fs.readFileSync(path.join(here, 'shots.json'))), V = C.video, port = opt('port', '8080'), only = opt('only')?.split(','), probe = has('probe'), out = path.resolve(root, opt('out', 'shots/video/open-dc.mp4')), work = path.join(path.dirname(out), 'work'); fs.mkdirSync(work, { recursive: true });
+const js = fs.readFileSync(path.join(here, 'page.js'), 'utf8').trim(), total = C.shots.reduce((a, s) => a + Math.round(s.seconds * V.fps), 0); if (total !== V.seconds * V.fps) throw new Error(`the shots add up to ${total} frames, not ${V.seconds * V.fps}`);
+const hash = s => crypto.createHash('sha1').update(JSON.stringify([s, V, s.endcard !== undefined ? C.endcard : 0, port, js])).digest('hex').slice(0, 12), file = s => path.join(work, s.id + '.json');
+const done = s => { try { return JSON.parse(fs.readFileSync(file(s))).hash === hash(s); } catch { return false; } };
+const todo = C.shots.filter(s => only ? only.includes(s.id) && (has('force') || probe || !done(s)) : has('force') || probe || !done(s)); let bad = 0, br;
+const launch = () => puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, protocolTimeout: 1200000, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+for (const s of todo) {
+  const t0 = Date.now(); let p; for (let go = 1; go <= 2; go++) try {
+    br ||= await launch(); p = await br.newPage(); await p.setViewport({ width: V.width, height: V.height }); const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text().slice(0, 300)); });
+    const cam = s.at && !s.metro ? '&cam=' + [...s.at[0], ...s.look[0]].join(',') : ''; await p.goto(`http://127.0.0.1:${port}/?shot=1&${V.query}&${s.query}${cam}`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction('window.__ready===true', { timeout: 180000, polling: 200 });
+    const load = Date.now() - t0, r = await p.evaluate(`${js}(${JSON.stringify(s)},${JSON.stringify(V)},${JSON.stringify(C.endcard)},${probe})`); r.pics.forEach((b, i) => fs.writeFileSync(path.join(work, `${s.id}_${i}.jpg`), Buffer.from(b, 'base64')));
+    const lum = r.stats.map(q => q[0]), d = r.stats.map(q => q[1]), pop = d.map((x, i) => i > 1 && i < d.length - 1 && x > 2.5 + 2.2 * Math.max(d[i - 1], d[i + 1]) ? i : -1).filter(i => i >= 0);
+    console.log(`${s.id}: ${r.frames} frames, load ${(load / 1000).toFixed(0)} s, ${r.ms} ms a frame, brightness ${Math.min(...lum)}..${Math.max(...lum)}, largest step ${Math.max(...d)}${pop.length && !probe ? ', JUMP at ' + pop : ''}${r.late.length ? ', STILL LOADING at ' + r.late.length + ' frames' : ''}${r.loaded ? '' : ', NOT FULLY LOADED'}${errs.length ? '\n  page: ' + [...new Set(errs)].slice(0, 3).join(' | ') : ''}`);
+    if (!probe) { r.enc.forEach((e, i) => { if (e.err || e.sizes.length !== r.frames || e.ts.some((t, k) => k && t <= e.ts[k - 1])) throw new Error('encoder: ' + (e.err || e.sizes.length + ' frames or out of order')); fs.writeFileSync(path.join(work, `${s.id}.${i}.h264`), Buffer.from(e.data, 'base64')); delete e.data; delete e.ts; }); delete r.pics; fs.writeFileSync(file(s), JSON.stringify({ hash: hash(s), ...r })); }
+    await p.close(); break;
+  } catch (e) { console.log(`${s.id}: ${String(e).slice(0, 400)}${go < 2 ? ', trying again' : ''}`); await br?.close().catch(() => {}); br = null; if (go === 2) bad++; }
+}
+await br?.close(); if (probe) process.exit(bad ? 1 : 0);
+const miss = C.shots.filter(s => !done(s)).map(s => s.id); if (miss.length) { console.log('Not joined. Still to render: ' + miss.join(', ')); process.exit(1); }
+const R = C.shots.map(s => JSON.parse(fs.readFileSync(file(s)))), PR = { bt709: 1, smpte170m: 6, bt470bg: 5, 'iec61966-2-1': 13 }, MX = { bt709: 1, smpte170m: 6, bt470bg: 5, rgb: 0 };
+for (let i = 0; i < R[0].enc.length; i++) { const e = R[0].enc[i], cs = e.cs || {}; if (R.some(r => JSON.stringify(r.enc[i].desc) !== JSON.stringify(e.desc))) throw new Error('shots were encoded with different settings: render again with --force');
+  const f = i ? out.replace(/\.mp4$/, '-small.mp4') : out, b = mp4({ width: e.w, height: e.h, fps: V.fps, desc: e.desc, color: [PR[cs.primaries] ?? 1, PR[cs.transfer] ?? 1, MX[cs.matrix] ?? 1, !!cs.fullRange], parts: C.shots.map((s, k) => ({ data: fs.readFileSync(path.join(work, `${s.id}.${i}.h264`)), sizes: R[k].enc[i].sizes, keys: R[k].enc[i].keys })) });
+  fs.writeFileSync(f, b); console.log(`${f}  ${e.w}x${e.h}, ${total} frames, ${(b.length / 1e6).toFixed(1)} MB, colour ${JSON.stringify(cs)}`); }

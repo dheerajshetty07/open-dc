@@ -1,0 +1,1370 @@
+{
+"b1162":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1908"
+},
+"b1165":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b1172":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1931"
+},
+"b1177":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b26886":{
+"floors":2,
+"wallMat":"paint",
+"note":"from general knowledge, not checked against a photo: Takara 14",
+"wall":"#2e2c2b",
+"trim":"#d9d0bc",
+"awning":"black"
+},
+"b1160":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1889"
+},
+"b1164":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b8776":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b31308":{
+"floors":2,
+"note":"DC building record: storeys/material, 1912"
+},
+"b3373":{
+"floors":4,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b18056":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1877"
+},
+"b27768":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1908"
+},
+"b14264":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b29742":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b11513":{
+"wallMat":"limestone",
+"note":"DC record (year/architect/material); colours guessed: 1522 14th, 1920, stone",
+"wall":"#d5cbb5",
+"base":"#d5cbb5",
+"baseMat":"limestone",
+"trim":"#e0d8c6",
+"window":"tripartite",
+"bay":5.2,
+"winW":0.82,
+"winH":0.68,
+"sill":0.14,
+"panes":[
+3,
+3
+],
+"frame":"black",
+"cornice":"dentil",
+"awning":"none",
+"ground":"retail"
+},
+"b16624":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1917"
+},
+"b21388":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b19948":{
+"floors":2,
+"wallMat":"paint",
+"note":"from general knowledge, not checked against a photo: 1610 14th",
+"wall":"#d8d0c0",
+"trim":"#2b2b2b",
+"awning":"none"
+},
+"b19351":{
+"wallMat":"paint",
+"note":"from general knowledge, not checked against a photo: Pearl Dive",
+"wall":"#27405a",
+"trim":"#d9d0bc",
+"awning":"navy"
+},
+"b24312":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1878"
+},
+"b22607":{
+"floors":2,
+"note":"from general knowledge, not checked against a photo: Barcelona",
+"wall":"#7b4a3a",
+"trim":"#1f1d1c",
+"awning":"none",
+"wallMat":"paint"
+},
+"b5103":{
+"wallMat":"limestone",
+"note":"Wikimedia Commons photo (looked at only) Le Diplomate",
+"preset":"shop-1920s",
+"wall":"#cbc0a6",
+"base":"#cbc0a6",
+"baseMat":"limestone",
+"trim":"#3f5f52",
+"trimMat":"copper",
+"floors":1,
+"groundH":4.4,
+"cornice":"dentil",
+"awning":"red",
+"frame":"navy",
+"ground":"retail",
+"name":"Le Diplomate",
+"shops":[
+"Le Diplomate"
+]
+},
+"b9448":{
+"floors":4,
+"wallMat":"limestone",
+"note":"DC record (year/architect/material); colours guessed: 1352 R, 1922, stone",
+"wall":"#cfc4aa",
+"base":"#cfc4aa",
+"baseMat":"limestone",
+"trim":"#e0d8c6",
+"window":"punched",
+"bay":5.2,
+"winW":0.82,
+"winH":0.68,
+"sill":0.14,
+"panes":[
+3,
+3
+],
+"frame":"black",
+"cornice":"dentil",
+"awning":"none",
+"ground":"retail"
+},
+"b14430":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1892"
+},
+"b13178":{
+"floors":2,
+"note":"DC building record: storeys/material, 1925"
+},
+"b29495":{
+"floors":4,
+"wallMat":"brick",
+"note":"DC record (year/architect/material); colours guessed: 1800 14th, A. B. Mullett & Co 1909, brick",
+"wall":"#9d5741",
+"base":"#d5cab2",
+"baseMat":"limestone",
+"trim":"#e1d8c4",
+"cornice":"bracketed",
+"ground":"retail"
+},
+"b15179":{
+"floors":2,
+"wallMat":"wood",
+"note":"DC building record: storeys/material, 1894"
+},
+"b3379":{
+"floors":3,
+"note":"DC building record: storeys/material, 1903"
+},
+"b23116":{
+"floors":3,
+"note":"DC record (year/architect/material); colours guessed: 1840 14th, 1919, concrete (Room & Board)",
+"wall":"#cfc8b8",
+"wallMat":"limestone",
+"base":"#cfc8b8",
+"baseMat":"limestone",
+"trim":"#e0d8c6",
+"window":"tripartite",
+"bay":5.2,
+"winW":0.82,
+"winH":0.68,
+"sill":0.14,
+"panes":[
+3,
+3
+],
+"frame":"black",
+"cornice":"dentil",
+"awning":"none",
+"ground":"retail"
+},
+"b11108":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1891"
+},
+"b22936":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b22847":{
+"floors":1,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1937"
+},
+"b21244":{
+"floors":1,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1890"
+},
+"b18728":{
+"floors":1,
+"note":"DC building record: storeys/material, 1926"
+},
+"b17911":{
+"floors":1,
+"note":"DC building record: storeys/material, 1926"
+},
+"b15127":{
+"floors":1,
+"note":"DC building record: storeys/material, 1940"
+},
+"b21715":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1906"
+},
+"b23713":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b8563":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b22910":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1877"
+},
+"b3940":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1895"
+},
+"b20277":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1905"
+},
+"b11604":{
+"wallMat":"paint",
+"note":"from general knowledge, not checked against a photo: 2011 14th",
+"wall":"#2f3b52",
+"trim":"#d9d0bc",
+"awning":"none"
+},
+"b3936":{
+"floors":2,
+"note":"DC building record: storeys/material, 1906"
+},
+"b16151":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1876; closed: V14 lounge gone, Tessera not yet open (PoPville Dec 2026)",
+"shops":[]
+},
+"b15840":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1889"
+},
+"b14229":{
+"floors":1,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1911"
+},
+"b21575":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1882"
+},
+"b7088":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1939"
+},
+"b18989":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1886"
+},
+"b15853":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b4008":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1878"
+},
+"b15519":{
+"floors":2,
+"note":"DC building record: storeys/material, 1909"
+},
+"b14985":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b8232":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b15610":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b11552":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1883"
+},
+"b31461":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1886"
+},
+"b6941":{
+"floors":2,
+"note":"DC building record: storeys/material, 1919"
+},
+"b23963":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1921"
+},
+"b23407":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1921"
+},
+"b23866":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1891"
+},
+"b18776":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1891"
+},
+"b25715":{
+"wallMat":"brick",
+"note":"Wikimedia Commons photo (looked at only) Lincoln Theatre",
+"preset":"shop-1920s",
+"wall":"#c2a374",
+"base":"#d8ccae",
+"baseMat":"limestone",
+"trim":"#e0d7c0",
+"trimMat":"limestone",
+"window":"arched",
+"bay":4.4,
+"winW":0.55,
+"winH":0.75,
+"floors":2,
+"groundH":5.4,
+"cornice":"dentil",
+"corniceH":3.2,
+"shopBays":7,
+"pilasters":1,
+"awning":"burgundy",
+"frame":"red",
+"ground":"retail",
+"name":"LINCOLN THEATRE",
+"shops":[
+"Lincoln Theatre"
+]
+},
+"b19493":{
+"floors":3,
+"note":"DC building record: storeys/material, 1904"
+},
+"b27928":{
+"floors":3,
+"note":"DC building record: storeys/material, 1904"
+},
+"b31583":{
+"floors":4,
+"note":"DC building record: storeys/material, 1891"
+},
+"b29911":{
+"floors":4,
+"note":"DC building record: storeys/material, 1891"
+},
+"b19310":{
+"floors":4,
+"note":"DC building record: storeys/material, 1891"
+},
+"b11030":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1906"
+},
+"b22258":{
+"floors":2,
+"note":"DC building record: storeys/material, 1947"
+},
+"b9649":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1931"
+},
+"b12734":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1894"
+},
+"b18680":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1892"
+},
+"b3909":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1909"
+},
+"b30190":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1921"
+},
+"b13032":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1882"
+},
+"b13743":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b4021":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b10198":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b18031":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1895"
+},
+"b17354":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1895"
+},
+"b8052":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1895"
+},
+"b15320":{
+"floors":3,
+"note":"DC building record: storeys/material, 1892"
+},
+"b11778":{
+"floors":1,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1937"
+},
+"b3928":{
+"floors":1,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1922"
+},
+"b18288":{
+"floors":2,
+"note":"DC building record: storeys/material, 1911"
+},
+"b14785":{
+"floors":4,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1921"
+},
+"b20837":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1909"
+},
+"b3482":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1919"
+},
+"b9237":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1876"
+},
+"b25528":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b18062":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1876"
+},
+"b7754":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1882"
+},
+"b5076":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1887"
+},
+"b16105":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1924"
+},
+"b3576":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b8165":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1887"
+},
+"b3188":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1879"
+},
+"b29719":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1901"
+},
+"b7102":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1878"
+},
+"b28359":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1878"
+},
+"b10615":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1878"
+},
+"b5227":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1928"
+},
+"b25720":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b18530":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1912"
+},
+"b24702":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1910"
+},
+"b18555":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1881"
+},
+"b25769":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1881"
+},
+"b5047":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1881; closed: Dragon Hero, Nov 2026 (PoPville)",
+"shops":[]
+},
+"b11019":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1881"
+},
+"b15114":{
+"floors":1,
+"note":"DC building record: storeys/material, 1907"
+},
+"b24328":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1881"
+},
+"b23197":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1889"
+},
+"b3334":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1910; closed: Ambar will not reopen, Dec 2026 (PoPville, Fox5)",
+"shops":[]
+},
+"b21660":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1880"
+},
+"b3430":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1880"
+},
+"b12068":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1892"
+},
+"b10114":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1887"
+},
+"b26493":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1894"
+},
+"b9227":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1886"
+},
+"b11205":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1891"
+},
+"b28123":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b22820":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1888"
+},
+"b12007":{
+"floors":4,
+"note":"DC building record: storeys/material, 1920"
+},
+"b28934":{
+"floors":2,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1887"
+},
+"b31314":{
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1886"
+},
+"b3306":{
+"floors":3,
+"wallMat":"brick",
+"note":"Wikimedia Commons photo (looked at only) Studio Theatre; Slipstream left this space (PoPville Nov 2026)",
+"preset":"warehouse",
+"wall":"#8c6a4c",
+"base":"#8c6a4c",
+"baseMat":"brick",
+"trim":"#b8a888",
+"trimMat":"limestone",
+"window":"punched",
+"bay":4.6,
+"winW":0.78,
+"winH":0.7,
+"sill":0.14,
+"panes":[
+4,
+4
+],
+"frame":"black",
+"groundH":4.6,
+"cornice":"corbelled",
+"ground":"retail",
+"shopBays":2,
+"name":"Studio Theatre",
+"shops":[
+"Studio Theatre",
+"Kbird DC"
+]
+},
+"b13344":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b27806":{
+"floors":3,
+"wallMat":"brick",
+"note":"DC building record: storeys/material, 1885"
+},
+"b9983":{
+"floors":2,
+"note":"DC building record: storeys/material, 1947"
+},
+"b29641":{
+"preset":"shop-victorian",
+"wall":"#8a5a3c",
+"wallMat":"brick",
+"base":"#8a5a3c",
+"baseMat":"brick",
+"trim":"#3f7d5c",
+"trimMat":"paint",
+"cornice":"corbelled",
+"ground":"retail",
+"floors":2,
+"awning":"none",
+"frame":"darkgreen",
+"shops":[
+"Unity Lounge"
+],
+"note":"Wikimedia Commons photo (looked at only) DC9 Exterior"
+},
+"b7862":{
+"preset":"shop-victorian",
+"wall":"#c3d62f",
+"wallMat":"paint",
+"base":"#c3d62f",
+"baseMat":"paint",
+"trim":"#eeeae0",
+"trimMat":"paint",
+"cornice":"band",
+"ground":"retail",
+"floors":2,
+"awning":"none",
+"frame":"black",
+"note":"Wikimedia Commons photo (looked at only) DC9 Exterior"
+},
+"b6399":{
+"preset":"shop-victorian",
+"wall":"#b4463c",
+"wallMat":"paint",
+"base":"#a8423a",
+"baseMat":"paint",
+"trim":"#4a2a2a",
+"trimMat":"paint",
+"cornice":"band",
+"ground":"retail",
+"awning":"black",
+"frame":"black",
+"groundH":3.3,
+"floor":2.6,
+"bay":1.6,
+"shops":[
+"DC9"
+],
+"name":"DC9",
+"note":"Wikimedia Commons photo (looked at only) DC9 Exterior"
+},
+"b3970":{
+"preset":"shop-victorian",
+"wall":"#54473c",
+"wallMat":"brick",
+"base":"#b8892f",
+"baseMat":"brick",
+"trim":"#c99a3a",
+"trimMat":"paint",
+"cornice":"corbelled",
+"ground":"retail",
+"floors":2,
+"awning":"none",
+"frame":"black",
+"shops":[
+"Nineteen 42"
+],
+"note":"Wikimedia Commons photo (looked at only) DC9 Exterior"
+},
+"b10837":{
+"preset":"shop-victorian",
+"wall":"#e4dccb",
+"wallMat":"paint",
+"base":"#e4dccb",
+"baseMat":"paint",
+"trim":"#2e3448",
+"trimMat":"paint",
+"cornice":"bracketed",
+"ground":"retail",
+"floors":3,
+"awning":"none",
+"frame":"red",
+"window":"segmental",
+"lintel":"hood",
+"shops":[
+"Nellie's"
+],
+"note":"Wikimedia Commons photo (looked at only) DC9 Exterior (white Victorian corner, navy trim, red roof edge)"
+},
+"b5118":{
+"preset":"shop-victorian",
+"wall":"#7e2a2e",
+"wallMat":"paint",
+"base":"#3a2430",
+"baseMat":"paint",
+"trim":"#23222a",
+"trimMat":"paint",
+"cornice":"bracketed",
+"ground":"retail",
+"floors":3,
+"awning":"none",
+"frame":"black",
+"window":"arched",
+"lintel":"arch",
+"roof":"#2c2a30",
+"roofMat":"slate",
+"note":"Wikimedia Commons photo (looked at only) 1400 block of P Street"
+},
+"b17356":{
+"preset":"shop-victorian",
+"wall":"#b23a30",
+"wallMat":"paint",
+"base":"#b23a30",
+"baseMat":"brick",
+"trim":"#eeebe2",
+"trimMat":"paint",
+"window":"arched",
+"lintel":"arch",
+"bay":5.4,
+"winW":0.78,
+"winH":0.75,
+"sill":0.1,
+"floors":2,
+"groundH":3.6,
+"cornice":"dentil",
+"corniceH":0.6,
+"frame":"white",
+"awning":"yellow",
+"ground":"retail",
+"name":"BEN'S CHILI BOWL",
+"shops":[
+"Ben's Chili Bowl"
+],
+"note":"Wikimedia Commons photo (looked at only) Ben's Chili Bowl facade"
+},
+"b12172":{
+"preset":"shop-victorian",
+"wall":"#7d5a4c",
+"wallMat":"brick",
+"base":"#7d5a4c",
+"baseMat":"brick",
+"trim":"#cfc3aa",
+"trimMat":"paint",
+"cornice":"bracketed",
+"ground":"retail",
+"awning":"black",
+"note":"Wikimedia Commons photo (looked at only) Lincoln/Ben's views (brown brick beside Ben's)"
+},
+"b19063":{
+"preset":"shop-1920s",
+"wall":"#b99a70",
+"wallMat":"brick",
+"base":"#e6e2d8",
+"baseMat":"paint",
+"trim":"#eeebe4",
+"trimMat":"paint",
+"floors":2,
+"groundH":4.6,
+"cornice":"dentil",
+"frame":"white",
+"awning":"none",
+"ground":"retail",
+"name":"INDUSTRIAL BANK",
+"shops":[
+"Industrial Bank"
+],
+"note":"Wikimedia Commons photo (looked at only) Industrial Bank storefront; bank site lists the U Street branch"
+},
+"b7963":{
+"base":"#e6d3b4",
+"baseMat":"stucco",
+"awning":"none",
+"ground":"retail",
+"note":"Wikimedia Commons photo (looked at only) Jane Jane storefront (cream stucco, red-brown frames)"
+},
+"b21798":{
+"preset":"shop-victorian",
+"wall":"#1f1d1e",
+"wallMat":"paint",
+"base":"#1f1d1e",
+"baseMat":"paint",
+"trim":"#8d1f24",
+"trimMat":"paint",
+"cornice":"band",
+"ground":"retail",
+"floors":2,
+"awning":"black",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: Black Cat"
+},
+"b21840":{
+"preset":"shop-victorian",
+"wall":"#8a3b32",
+"wallMat":"brick",
+"base":"#8a3b32",
+"baseMat":"brick",
+"trim":"#2b2622",
+"trimMat":"paint",
+"cornice":"corbelled",
+"ground":"retail",
+"floors":3,
+"awning":"none",
+"frame":"black",
+"shops":[
+"Cafe Saint-Ex"
+],
+"note":"from general knowledge, not checked against a photo: Saint-Ex corner"
+},
+"b3884":{
+"preset":"warehouse",
+"wall":"#d8cdb4",
+"wallMat":"paint",
+"base":"#d8cdb4",
+"baseMat":"paint",
+"floors":2,
+"cornice":"band",
+"awning":"black",
+"ground":"retail",
+"name":"9:30 CLUB",
+"shops":[
+"9:30 Club"
+],
+"note":"from general knowledge, not checked against a photo: 9:30 Club plain painted brick box"
+},
+"b5540":{
+"preset":"shop-1920s",
+"wall":"#e3d8bd",
+"wallMat":"stucco",
+"base":"#e3d8bd",
+"baseMat":"stucco",
+"trim":"#f1ead8",
+"window":"arched",
+"bay":4.0,
+"floors":2,
+"groundH":6.0,
+"cornice":"balustrade",
+"corniceH":1.8,
+"awning":"none",
+"ground":"retail",
+"name":"HOWARD THEATRE",
+"shops":[
+"Howard Theatre"
+],
+"note":"from general knowledge, not checked against a photo: Howard Theatre cream stucco front"
+},
+"b24169":{
+"wall":"#c9bca2",
+"wallMat":"limestone",
+"base":"#c9bca2",
+"baseMat":"limestone",
+"trim":"#e0d8c6",
+"window":"tripartite",
+"bay":5.2,
+"winW":0.82,
+"winH":0.68,
+"sill":0.14,
+"panes":[
+3,
+3
+],
+"frame":"black",
+"cornice":"dentil",
+"awning":"none",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: 1512 14th, 1928, concrete & brick; closed: Bar Japonais is now Katsumi",
+"shops":[
+[
+"FedEx Office",
+269.1,
+-2289.5
+],
+[
+"Katsumi",
+269.1,
+-2305.3
+]
+]
+},
+"b22444":{
+"wall":"#c8bda4",
+"wallMat":"limestone",
+"base":"#c8bda4",
+"baseMat":"limestone",
+"trim":"#e0d8c6",
+"window":"tripartite",
+"bay":5.2,
+"winW":0.82,
+"winH":0.68,
+"sill":0.14,
+"panes":[
+3,
+3
+],
+"frame":"black",
+"cornice":"dentil",
+"awning":"none",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed; Red Light left in Dec 2026 (PoPville)",
+"shops":[]
+},
+"b28714":{
+"preset":"office-1980s-brick",
+"wall":"#a96e5a",
+"base":"#8d5f50",
+"ground":"retail",
+"note":"from general knowledge, not checked against a photo: Reeves Center, 1985 municipal block"
+},
+"b5893":{
+"preset":"apt-2000s-brick",
+"wall":"#a4573f",
+"base":"#d3c7ad",
+"baseMat":"limestone",
+"trim":"#d9cfb8",
+"cornice":"bracketed",
+"ground":"retail",
+"awning":"black",
+"note":"DC record (year/architect/material); colours guessed: The Ellington, Torti Gallas 2004; closed: We The Pizza space changing hands (search summary, Sep 2026)",
+"shops":[
+[
+"Alero Restaurant and Lounge",
+463.6,
+-3074.7
+],
+[
+"Eatopia Eatery",
+447.8,
+-3074.6
+],
+[
+"Roaming Rooster",
+418.4,
+-3070.6
+],
+[
+"354 Restaurant",
+418.0,
+-3070.6
+],
+[
+"United Bank",
+388.8,
+-3070.5
+]
+]
+},
+"b16662":{
+"preset":"apt-2000s-brick",
+"wall":"#9c5a44",
+"base":"#cdbfa4",
+"ground":"retail",
+"note":"from general knowledge, not checked against a photo: 13|U Apartments"
+},
+"b3868":{
+"preset":"apt-2010s-panel",
+"wall":"#9a4f3c",
+"wallMat":"brick",
+"base":"#33312f",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: The Louis at 14th, 2012"
+},
+"b3866":{
+"preset":"apt-2010s-glass",
+"wall":"#c9c2b3",
+"base":"#33312f",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: The Louis at U, 2012"
+},
+"b20282":{
+"preset":"apt-2010s-panel",
+"wall":"#8e8478",
+"base":"#3a3a3c",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: The Harper, 2013"
+},
+"b19278":{
+"preset":"apt-2010s-glass",
+"wall":"#b7b2a8",
+"base":"#2f3032",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"DC record (year/architect/material); colours guessed: Shalom Baranes 2013"
+},
+"b30785":{
+"preset":"apt-2010s-panel",
+"wall":"#a7604a",
+"wallMat":"brick",
+"base":"#d8d2c4",
+"ground":"retail",
+"frame":"black",
+"note":"DC record (year/architect/material); colours guessed: Eric Colbert 2015"
+},
+"b3300":{
+"preset":"apt-2000s-brick",
+"wall":"#9e5b45",
+"base":"#c9bda3",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: Eric Colbert 2007"
+},
+"b21115":{
+"preset":"apt-2010s-panel",
+"wall":"#b8ad9b",
+"base":"#2e2e30",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: 1400 14th, 2015"
+},
+"b27001":{
+"preset":"apt-2010s-glass",
+"wall":"#b9b3a6",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: Bonstra|Haresign 2007"
+},
+"b18828":{
+"preset":"apt-2010s-panel",
+"wall":"#8c8f91",
+"base":"#2f3032",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"DC record (year/architect/material); colours guessed: Bonstra|Haresign 2013"
+},
+"b22645":{
+"preset":"apt-2010s-glass",
+"wall":"#a8a196",
+"ground":"retail",
+"note":"from general knowledge, not checked against a photo: 2014 infill"
+},
+"b13284":{
+"preset":"apt-2000s-brick",
+"wall":"#a2553f",
+"base":"#8d4a38",
+"baseMat":"brick",
+"trim":"#cdbfa4",
+"ground":"retail",
+"awning":"none",
+"shops":[
+"Busboys and Poets"
+],
+"note":"from general knowledge, not checked against a photo: Langston Lofts (Busboys and Poets), brick 2005"
+},
+"b13434":{
+"preset":"apt-2000s-brick",
+"wall":"#a86a4e",
+"base":"#cfc2a8",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: SK & I 2007"
+},
+"b3857":{
+"preset":"apt-2010s-panel",
+"wall":"#8d5446",
+"wallMat":"brick",
+"base":"#38383a",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: Collection 14"
+},
+"b9138":{
+"preset":"apt-2010s-panel",
+"wall":"#a0523c",
+"wallMat":"brick",
+"base":"#8d4836",
+"baseMat":"brick",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: City Market at O, brick blocks 2013"
+},
+"b20663":{
+"preset":"apt-2010s-panel",
+"wall":"#c4bcae",
+"base":"#8d4836",
+"baseMat":"brick",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: City Market at O, 7th St side"
+},
+"b7664":{
+"preset":"apt-2010s-panel",
+"wall":"#8a4f42",
+"wallMat":"brick",
+"base":"#2f3032",
+"baseMat":"metal",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: 7th Flats, Devrouax & Purnell 2013"
+},
+"b6747":{
+"preset":"apt-2010s-panel",
+"wall":"#4c4a49",
+"wallMat":"brick",
+"base":"#2a2a2c",
+"baseMat":"metal",
+"ground":"retail",
+"frame":"black",
+"note":"from general knowledge, not checked against a photo: The Colonel, 2013, dark brick; closed: Ghostburger, Sep 2026 (PoPville)",
+"shops":[
+[
+"Fossette Focacceria",
+965.2,
+-1927.7
+],
+[
+"All Purpose",
+965.2,
+-1936.2
+]
+]
+},
+"b8268":{
+"preset":"apt-2000s-brick",
+"wall":"#a35a44",
+"base":"#cfc3a9",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: Eric Colbert 2003"
+},
+"b3303":{
+"preset":"apt-2000s-brick",
+"wall":"#b0765a",
+"base":"#d3c8b0",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: SK & I 2003"
+},
+"b3271":{
+"preset":"apt-2000s-brick",
+"wall":"#c2b49a",
+"wallMat":"brick",
+"base":"#8f6a55",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: RTKL 2008"
+},
+"b13379":{
+"preset":"shop-modern",
+"wall":"#a9664c",
+"wallMat":"brick",
+"base":"#a9664c",
+"baseMat":"brick",
+"trim":"#d6cbb2",
+"floors":2,
+"groundH":5.0,
+"awning":"green",
+"ground":"retail",
+"note":"from general knowledge, not checked against a photo: Whole Foods P Street"
+},
+"b9862":{
+"preset":"office-pomo",
+"wall":"#cfc4ad",
+"base":"#8a6a5c",
+"ground":"retail",
+"note":"from general knowledge, not checked against a photo: hotel over shops at 999 9th, precast"
+},
+"b16862":{
+"preset":"apt-2000s-brick",
+"wall":"#b98a6c",
+"base":"#cfc3a9",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: Perla, 1986"
+},
+"b1026":{
+"preset":"office-pomo-piers",
+"wall":"#cdbfa8",
+"wallMat":"granite",
+"base":"#7e5f55",
+"baseMat":"granite",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: Franklin Court, KPF 1992"
+},
+"b1041":{
+"preset":"office-1980s-brick",
+"ground":"retail",
+"note":"DC record (year/architect/material); colours guessed: 1101 14th, 1981"
+},
+"b1002":{
+"preset":"hotel-classic",
+"wall":"#a96d52",
+"base":"#d9cfb9",
+"baseMat":"limestone",
+"trim":"#e2d9c5",
+"floors":11,
+"cornice":"dentil",
+"ground":"retail",
+"name":"HAMILTON HOTEL",
+"shops":[
+"Via Sophia"
+],
+"note":"Wikimedia Commons photo (looked at only) Hamilton Hotel; de Sibour 1921, stone base"
+},
+"b31106":{
+"wall":"#33312f",
+"trim":"#c9bfa6",
+"awning":"none",
+"wallMat":"paint",
+"note":"from general knowledge, not checked against a photo: Chaplin's"
+},
+"b20289":{
+"shops":[
+[
+"Yum's Ii Carryout",
+301.9,
+-2214.8
+],
+[
+"Van Leeuwen",
+302.1,
+-2221.9
+]
+],
+"note":"; closed: Da Hong Pao, May 2026 (PoPville)"
+}
+}

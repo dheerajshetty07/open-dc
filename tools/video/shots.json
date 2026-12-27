@@ -1,0 +1,19 @@
+{
+  "video": { "width": 1920, "height": 1080, "fps": 30, "seconds": 30, "bitrate": 13000000, "supersample": 1.5, "query": "q=high&date=2026-06-17", "small": { "width": 1280, "height": 720, "bitrate": 2200000 } },
+  "endcard": { "title": "Build it with us.", "size": 150, "line": "", "address": "github.com/gregmiller00/open-dc", "credit": "Map data © OpenStreetMap contributors, DC Open Data (CC BY 4.0)" },
+  "shots": [
+    { "id": "mall", "seconds": 3, "query": "t=19.35&season=2", "fov": [40, 40], "at": [[-660, 150, 175], [-450, 118, 128]], "look": [[2271, 285, -35], [2271, 310, -35]],
+      "text": { "from": 0.35, "to": 3, "y": 0.09, "lines": [["Open DC", 190, 700]] } },
+    { "id": "capitol", "seconds": 2.5, "query": "t=19.1&season=2", "fov": [54, 51], "at": [[2118, "g2.4", -60], [2127, "g4.6", -45]], "look": [[2271, "g31", -37], [2271, "g33", -35]] },
+    { "id": "chinatown", "seconds": 2.5, "query": "t=10&season=2", "fov": [54, 54], "at": [[1217, "g1.7", -1145.6], [1204, "g2.1", -1146.4]], "look": [[1140, "g6.4", -1148], [1140, "g8", -1148]] },
+    { "id": "sidewalk", "seconds": 2.5, "query": "t=15.5&season=2&p=-2470.5,-1750.1,90,walk,4.2,6", "walk": 1, "follow": { "back": 4, "right": -0.9, "up": 1.75, "yaw": 3, "tilt": 0.5, "fov": 54 } },
+    { "id": "bikeway", "seconds": 2.2, "query": "t=15&season=3", "fov": [40, 40], "at": [[1171, "g1.7", -416.1], [1188, "g1.7", -410.3]], "look": [[2271, "g12", -35], [2271, "g12", -35]] },
+    { "id": "metro", "seconds": 2.5, "query": "metro=A01&t=8.5", "metro": { "station": "A01", "line": "RD", "dir": 2, "before": 13.3 }, "fov": [60, 60], "at": [[-5.2, 1.7, 28], [-5.2, 1.8, 25.8]], "look": [[-4.4, 2, -40], [-4.4, 2, -40]] },
+    { "id": "occidental", "seconds": 2.2, "query": "t=20.6&season=2", "fov": [62, 60], "at": [[187.6, "g1.7", -774], [190.3, "g2", -777.3]], "look": [[193, "g4", -791], [196, "g5", -791]] },
+    { "id": "hud", "seconds": 2.5, "query": "t=10.4&season=2", "fov": [46, 43], "at": [[1158, "g2", 633], [1153.5, "g2.8", 631]], "look": [[1120, "g13", 661], [1120, "g14", 661]] },
+    { "id": "lincoln", "seconds": 2.5, "query": "t=7.4&season=2", "fov": [28, 26], "at": [[-950, "g1.6", 23.2], [-985, "g3", 23.2]], "look": [[-1295, "g12", 23.3], [-1295, "g13", 23.3]] },
+    { "id": "wharf", "seconds": 2.5, "query": "t=18.2&season=2", "fov": [46, 46], "at": [[640, 7, 1150], [662, 9, 1166]], "look": [[790, 15, 1005], [806, 15, 1015]],
+      "text": { "from": 0.3, "to": 2.5, "y": 0.83, "lines": [["This is a start.", 64, 600]] } },
+    { "id": "night", "seconds": 5.1, "query": "t=20.45&season=2", "fov": [44, 44], "at": [[560, 120, -330], [760, 140, -290]], "look": [[2271, 30, -35], [2271, 40, -35]], "endcard": 1.7 }
+  ]
+}

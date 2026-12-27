@@ -1,0 +1,2010 @@
+{
+"b1202": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, tapestry brick, 1922; colours guessed"
+},
+"b1204": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b1208": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b1221": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "hood",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1882; colours guessed"
+},
+"b1223": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1882; colours guessed"
+},
+"b1224": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"ground": "retail",
+"groundH": 3.6,
+"floors": 4,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"base": "#1f3a30",
+"note": "DC building record: 4 storeys, pressed brick, 1894; colours guessed",
+"shopBays": 1,
+"bay": 1.7
+},
+"b1225": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#6d3a30",
+"base": "#6b5a48",
+"note": "DC building record: 3 storeys, brick, 1887; colours guessed"
+},
+"b1226": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1886; colours guessed"
+},
+"b1227": {
+"wallMat": "brick",
+"wall": "#8c9aa3",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 2.95,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#e4ded0",
+"base": "#6b5a48",
+"note": "DC building record: 1 storeys, brick, 1911; colours guessed"
+},
+"b1228": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#6d3a30",
+"base": "#e0d9c9",
+"note": "DC building record: 3 storeys, pressed brick, 1887; colours guessed"
+},
+"b1229": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 2.97,
+"floors": 1,
+"window": "none",
+"corniceH": 0.9,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#d5cab4",
+"base": "#1f3a30",
+"note": "DC building record: 1 storeys, brick, 1911; colours guessed"
+},
+"b1230": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#d5cab4",
+"base": "#c9bda6",
+"note": "DC building record: 3 storeys, pressed brick, 1887; colours guessed"
+},
+"b1233": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#e4ded0",
+"base": "#23324a",
+"note": "DC building record: 3 storeys, pressed brick, 1887; colours guessed"
+},
+"b1234": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"ground": "retail",
+"groundH": 3.81,
+"floors": 1,
+"window": "none",
+"corniceH": 0.9,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#3a3d3c",
+"base": "#e0d9c9",
+"note": "DC building record: 1 storeys, brick, 1911; colours guessed"
+},
+"b1236": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"ground": "retail",
+"groundH": 4.1,
+"cornice": "bracketed",
+"lintel": "soldier",
+"trim": "#d5cab4",
+"base": "#1f3a30",
+"note": "DC building record: 2 storeys, brick, 1916; colours guessed"
+},
+"b1239": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"base": "#23324a",
+"note": "DC building record: 3 storeys, brick, 1875; colours guessed"
+},
+"b2013": {
+"wallMat": "brick",
+"wall": "#4a5a6a",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, tapestry brick, 1922; colours guessed"
+},
+"b2015": {
+"wallMat": "brick",
+"wall": "#b9a58b",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, brick, 1924; colours guessed"
+},
+"b2655": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b3513": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1888; colours guessed"
+},
+"b3542": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1877; colours guessed"
+},
+"b4594": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, brick, 1920; colours guessed"
+},
+"b4597": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 1.89,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#5a2326",
+"note": "DC building record: 1 storeys, brick, 1946; colours guessed"
+},
+"b4598": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "soldier",
+"trim": "#e4ded0",
+"base": "#1f3a30",
+"note": "DC building record: 2 storeys, brick,iron, wood, 1909; colours guessed"
+},
+"b4599": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#23324a",
+"note": "DC building record: 2 storeys, concrete & brick, 1935; colours guessed"
+},
+"b4600": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 3.98,
+"floors": 3,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#d5cab4",
+"base": "#c9bda6",
+"note": "DC building record: 3 storeys, pressed brick, 1894; colours guessed"
+},
+"b4602": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "hood",
+"trim": "#2e2f30",
+"base": "#e0d9c9",
+"note": "DC building record: 2 storeys, pressed brick, 1883; colours guessed"
+},
+"b4682": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1880; colours guessed"
+},
+"b4737": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, brick, 1877; colours guessed"
+},
+"b4838": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b4869": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, tapestry brick, 1922; colours guessed"
+},
+"b4936": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b4964": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1880; colours guessed"
+},
+"b4974": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"ground": "retail",
+"groundH": 4.19,
+"floors": 1,
+"window": "none",
+"corniceH": 0.9,
+"cornice": "bracketed",
+"lintel": "soldier",
+"trim": "#e4ded0",
+"base": "#6b5a48",
+"note": "DC building record: 1 storeys, brick, 1914; colours guessed"
+},
+"b5759": {
+"wallMat": "brick",
+"wall": "#8a4636",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#c9bfae",
+"base": "#e8e6df",
+"note": "photo File:Call Your Mother - Barracks Row: red brick above, white shopfront with mint frames",
+"baseMat": "paint",
+"frame": "verdigris",
+"window": "arched",
+"awning": "none"
+},
+"b5764": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"base": "#c9bda6",
+"note": "DC building record: 2 storeys, pressed brick, 1912; colours guessed"
+},
+"b6064": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 4.34,
+"floors": 1,
+"window": "none",
+"corniceH": 0.9,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#3a3d3c",
+"base": "#5a2326",
+"note": "DC building record: 1 storeys, brick, 1914; colours guessed"
+},
+"b6272": {
+"wallMat": "brick",
+"wall": "#6f7d68",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b6362": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b6471": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 0.91,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#5a2326",
+"note": "DC building record: 1 storeys, brick & stone, 1921; colours guessed"
+},
+"b6521": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b6720": {
+"wallMat": "brick",
+"wall": "#d9d5ca",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1888; colours guessed"
+},
+"b6861": {
+"wallMat": "brick",
+"wall": "#6f7d68",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#6d3a30",
+"base": "#c9bda6",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b7111": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 3.6,
+"floors": 3,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#d5cab4",
+"base": "#6b5a48",
+"note": "DC building record: 3 storeys, pressed brick, 1896; colours guessed",
+"shopBays": 1,
+"bay": 1.7
+},
+"b7408": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 1.99,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#1f3a30",
+"note": "DC building record: 1 storeys, brick, 1945; colours guessed"
+},
+"b7448": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b7640": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 2.37,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#e0d9c9",
+"note": "DC building record: 1 storeys, brick & stone, 1921; colours guessed"
+},
+"b7708": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b7915": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b8012": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b8233": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 5,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"base": "#2d2f31",
+"note": "DC building record: 5 storeys, pressed brick, 1894; colours guessed"
+},
+"b8484": {
+"wallMat": "brick",
+"wall": "#b9a58b",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#d5cab4",
+"base": "#2d2f31",
+"note": "DC building record: 3 storeys, brick, 1905; colours guessed"
+},
+"b8810": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#6d3a30",
+"base": "#e0d9c9",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b8852": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"ground": "retail",
+"groundH": 4.1,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#c9bda6",
+"note": "DC building record: 2 storeys, fireproof, 1929; colours guessed"
+},
+"b9355": {
+"wallMat": "brick",
+"wall": "#d5b877",
+"ground": "retail",
+"groundH": 4.0,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#8e2034",
+"base": "#d5b877",
+"note": "photo File:Popeyes.BarracksRow (2005): yellow brick, red trim and parapet",
+"frame": "red",
+"window": "punched",
+"panes": [
+3,
+4
+],
+"bay": 2.0,
+"winW": 0.55,
+"winH": 0.7,
+"sill": 0.14,
+"corniceH": 1.4,
+"awning": "red"
+},
+"b9421": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"ground": "retail",
+"groundH": 3.6,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#d5cab4",
+"base": "#e0d9c9",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed",
+"shopBays": 1,
+"bay": 1.7
+},
+"b9427": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1877; colours guessed"
+},
+"b9543": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 3.6,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#2e2f30",
+"base": "#c9bda6",
+"note": "DC building record: 2 storeys, pressed brick, 1899; colours guessed",
+"shopBays": 1,
+"bay": 1.7
+},
+"b9692": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#3a3d3c",
+"note": "DC building record: 2 storeys, brick, 1907; colours guessed"
+},
+"b9847": {
+"wallMat": "brick",
+"wall": "#a8473c",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1887; colours guessed"
+},
+"b9959": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, brick, 1930; colours guessed; fire 11 June 2026, left unnamed"
+},
+"b10220": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b10371": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 3,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#3a3d3c",
+"note": "DC building record: 3 storeys, brick & stone, 1908; colours guessed"
+},
+"b10420": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 4.1,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#e4ded0",
+"base": "#e0d9c9",
+"note": "DC building record: 2 storeys, brick, 1912; colours guessed"
+},
+"b10707": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#e4ded0",
+"base": "#1f3a30",
+"note": "DC building record: 3 storeys, brick, 1878; colours guessed"
+},
+"b11390": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"base": "#3a3230",
+"note": "DC building record: 2 storeys, brick, 1884; colours guessed"
+},
+"b11526": {
+"wallMat": "brick",
+"wall": "#4a5a6a",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#2e2f30",
+"base": "#6b5a48",
+"note": "DC building record: 2 storeys, brick, 1882; colours guessed"
+},
+"b11595": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b11685": {
+"wallMat": "brick",
+"wall": "#8c9aa3",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 0.97,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#3a3230",
+"note": "DC building record: 1 storeys, brick, 1935; colours guessed"
+},
+"b11901": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#23324a",
+"note": "DC building record: 2 storeys, brick, 1930; colours guessed; fire 11 June 2026, left unnamed"
+},
+"b11952": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 3.95,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"base": "#e0d9c9",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b12158": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#6d3a30",
+"base": "#5a2326",
+"note": "DC building record: 2 storeys, brick, 1877; colours guessed"
+},
+"b12204": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b12283": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1894; colours guessed"
+},
+"b12784": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 3.92,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#e4ded0",
+"base": "#e0d9c9",
+"note": "DC building record: 3 storeys, brick, 1879; colours guessed"
+},
+"b12868": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, brick, 1888; colours guessed"
+},
+"b12890": {
+"wallMat": "brick",
+"wall": "#6f7d68",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b13469": {
+"wallMat": "brick",
+"wall": "#3a3c40",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 3,
+"window": "punched",
+"corniceH": 5.51,
+"cornice": "band",
+"lintel": "flat",
+"trim": "#d9d5cc",
+"base": "#2a2c2f",
+"note": "photo (p300_p4): dark painted front at 319",
+"preset": "shop-victorian",
+"bay": 2.0,
+"awning": "none"
+},
+"b13642": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 3,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#6d3a30",
+"note": "DC building record: 3 storeys, brick, 1880; colours guessed"
+},
+"b13847": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "soldier",
+"trim": "#e4ded0",
+"base": "#c9bda6",
+"note": "DC building record: 2 storeys, pressed brick, 1902; colours guessed"
+},
+"b14543": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b14600": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1888; colours guessed"
+},
+"b14868": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b15068": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b15139": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#3a3d3c",
+"note": "DC building record: 2 storeys, brick, 1907; colours guessed"
+},
+"b15906": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#e4ded0",
+"base": "#23324a",
+"note": "DC building record: 2 storeys, brick, 1889; colours guessed"
+},
+"b15938": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 1.96,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#1f3a30",
+"note": "DC building record: 1 storeys, brick, 1928; colours guessed"
+},
+"b15941": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b16154": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"base": "#5a2326",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b16195": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1889; colours guessed"
+},
+"b16216": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1886; colours guessed"
+},
+"b16265": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#3a3d3c",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b16309": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b16939": {
+"wallMat": "brick",
+"wall": "#bdb5a7",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d8d1c3",
+"base": "#5a2a28",
+"note": "photos of the 300 block: weathered pale brick with ornate gable at 317",
+"preset": "shop-victorian",
+"window": "arched",
+"corniceH": 1.9,
+"bay": 2.5
+},
+"b17228": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b17887": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "soldier",
+"trim": "#3a3d3c",
+"note": "DC building record: 3 storeys, brick, 1906; colours guessed"
+},
+"b18245": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#3a3d3c",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b18287": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 1,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 1 storeys, cinder block & brick&f, 1937; colours guessed"
+},
+"b18328": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1894; colours guessed"
+},
+"b18629": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b18706": {
+"wallMat": "brick",
+"wall": "#8c9aa3",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#6d3a30",
+"base": "#1f3a30",
+"note": "Kaiju Ramen closed (Barracks Row Main Street directory)",
+"shops": []
+},
+"b18836": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b19218": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b19512": {
+"wallMat": "brick",
+"wall": "#b9a58b",
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"note": "DC building record: 2 storeys, concrete & brick, 1935; colours guessed"
+},
+"b19620": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"ground": "retail",
+"groundH": 3.38,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#6d3a30",
+"base": "#5a2326",
+"note": "DC building record: 2 storeys, brick, 1887; colours guessed"
+},
+"b19813": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "soldier",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1900; colours guessed"
+},
+"b19900": {
+"wallMat": "wood",
+"wall": "#8c9aa3",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 2.32,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"base": "#e0d9c9",
+"note": "DC building record: 1 storeys, frame, 1872; colours guessed"
+},
+"b19904": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 3,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 3 storeys, pressed brick, 1891; colours guessed"
+},
+"b20157": {
+"wallMat": "brick",
+"wall": "#b9a58b",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b20212": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b20911": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b21128": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b21624": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 1.8,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#2d2f31",
+"note": "DC building record: 1 storeys, concrete & brick&stone, 1935; colours guessed"
+},
+"b21678": {
+"wallMat": "brick",
+"wall": "#4a5a6a",
+"ground": "retail",
+"groundH": 3.6,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"base": "#23324a",
+"note": "DC building record: 3 storeys, brick, 1895; colours guessed",
+"shopBays": 1,
+"bay": 1.7
+},
+"b21832": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b22332": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b22662": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#6d3a30",
+"base": "#1f3a30",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b22714": {
+"wallMat": "brick",
+"wall": "#b9a58b",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b22940": {
+"wallMat": "stucco",
+"wall": "#c9bda6",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 1.62,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#5a2326",
+"note": "DC building record: 1 storeys, stucco, 1924; colours guessed"
+},
+"b23099": {
+"wallMat": "brick",
+"wall": "#a8473c",
+"ground": "retail",
+"groundH": 4.1,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"base": "#1f3a30",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b23170": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 3,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#3a3d3c",
+"note": "DC building record: 3 storeys, brick, 1905; colours guessed"
+},
+"b23820": {
+"wallMat": "brick",
+"wall": "#cdbfa3",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 3,
+"window": "punched",
+"corniceH": 5.48,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#d9d0bc",
+"base": "#2f6b53",
+"note": "photos of 308 and 312: cream brick, green shopfront, limestone beside",
+"preset": "shop-victorian",
+"baseMat": "paint",
+"awning": "green",
+"shops": [
+[
+"Los Caballeros",
+2915,
+261
+],
+[
+"Young Chow",
+2921,
+265
+]
+]
+},
+"b23834": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b23969": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b24261": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#6d3a30",
+"base": "#3a3230",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b24463": {
+"wallMat": "brick",
+"wall": "#6f7d68",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b25000": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#e4ded0",
+"base": "#5a2326",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b25214": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#23324a",
+"note": "DC building record: 2 storeys, brick, 1928; colours guessed"
+},
+"b25770": {
+"wallMat": "brick",
+"wall": "#8c9aa3",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b26212": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#e4ded0",
+"base": "#3a3230",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b26216": {
+"wallMat": "brick",
+"wall": "#c7b48e",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#d5cab4",
+"base": "#1f3a30",
+"note": "DC building record: 2 storeys, brick, 1880; colours guessed"
+},
+"b26934": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 3,
+"cornice": "dentil",
+"lintel": "soldier",
+"trim": "#d5cab4",
+"note": "DC building record: 3 storeys, brick, 1905; colours guessed"
+},
+"b26986": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1899; colours guessed"
+},
+"b27321": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"ground": "retail",
+"groundH": 4.11,
+"floors": 1,
+"window": "none",
+"corniceH": 0.9,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#3a3230",
+"note": "DC building record: 1 storeys, brick & stone, 1921; colours guessed"
+},
+"b27534": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b27563": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1888; colours guessed"
+},
+"b27576": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1888; colours guessed"
+},
+"b27633": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "hood",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b27699": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#6d3a30",
+"base": "#23324a",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b27744": {
+"wallMat": "brick",
+"wall": "#3f4448",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b28011": {
+"wallMat": "brick",
+"wall": "#e2ded4",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b28106": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "soldier",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, brick, 1907; colours guessed"
+},
+"b28159": {
+"wallMat": "brick",
+"wall": "#88503f",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1889; colours guessed"
+},
+"b28267": {
+"wallMat": "brick",
+"wall": "#8e5546",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#6d3a30",
+"base": "#c9bda6",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b28424": {
+"wallMat": "brick",
+"wall": "#94594a",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 3,
+"cornice": "dentil",
+"lintel": "soldier",
+"trim": "#e4ded0",
+"base": "#c9bda6",
+"note": "DC building record: 3 storeys, brick, 1909; colours guessed"
+},
+"b28510": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#3a3d3c",
+"note": "DC building record: 2 storeys, brick, 1908; colours guessed"
+},
+"b28574": {
+"wallMat": "brick",
+"wall": "#8a4d3f",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b28869": {
+"wallMat": "brick",
+"wall": "#6f7d68",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 2 storeys, brick, 1907; colours guessed"
+},
+"b28936": {
+"wallMat": "brick",
+"wall": "#c9a45c",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#3a3d3c",
+"note": "DC building record: 2 storeys, brick & stone, 1908; colours guessed"
+},
+"b28994": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, brick, 1886; colours guessed"
+},
+"b29026": {
+"wallMat": "brick",
+"wall": "#94594a",
+"floors": 2,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, pressed brick, 1887; colours guessed"
+},
+"b29274": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#2e2f30",
+"base": "#5a2326",
+"note": "DC building record: 2 storeys, pressed brick, 1887; colours guessed"
+},
+"b29430": {
+"wallMat": "brick",
+"wall": "#a8473c",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "dentil",
+"lintel": "flat",
+"trim": "#6d3a30",
+"base": "#1f3a30",
+"note": "DC building record: 2 storeys, pressed brick, 1891; colours guessed"
+},
+"b29526": {
+"wallMat": "brick",
+"wall": "#4a5a6a",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "hood",
+"trim": "#d5cab4",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b30016": {
+"wallMat": "brick",
+"wall": "#b9a58b",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "flat",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, pressed brick, 1894; colours guessed"
+},
+"b30043": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "arch",
+"trim": "#2e2f30",
+"note": "DC building record: 2 storeys, brick, 1877; colours guessed"
+},
+"b30362": {
+"wallMat": "brick",
+"wall": "#7f4a3d",
+"ground": "retail",
+"groundH": 3.6,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#e4ded0",
+"base": "#3a3230",
+"note": "DC building record: 2 storeys, pressed brick, 1887; colours guessed",
+"shopBays": 1,
+"bay": 1.7
+},
+"b30405": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#3a3230",
+"note": "DC building record: 2 storeys, brick, 1937; colours guessed"
+},
+"b30428": {
+"wallMat": "brick",
+"wall": "#9a6650",
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#6d3a30",
+"note": "DC building record: 2 storeys, brick, 1891; colours guessed"
+},
+"b30766": {
+"wallMat": "brick",
+"wall": "#a8473c",
+"floors": 3,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#e4ded0",
+"note": "DC building record: 3 storeys, brick & stone, 1901; colours guessed"
+},
+"b31257": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "corbelled",
+"lintel": "arch",
+"trim": "#6d3a30",
+"base": "#23324a",
+"note": "DC building record: 2 storeys, pressed brick, 1886; colours guessed"
+},
+"b31280": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 6,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#2d2f31",
+"note": "DC building record: 6 storeys, brick & stone, 1926; colours guessed"
+},
+"b31565": {
+"wallMat": "brick",
+"wall": "#6f7d68",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "bracketed",
+"lintel": "hood",
+"trim": "#e4ded0",
+"base": "#3a3230",
+"note": "DC building record: 2 storeys, brick, 1885; colours guessed"
+},
+"b31581": {
+"wallMat": "brick",
+"wall": "#88503f",
+"ground": "retail",
+"groundH": 4.1,
+"floors": 2,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#e0d9c9",
+"note": "DC building record: 2 storeys, brick, 1928; colours guessed"
+},
+"b31683": {
+"wallMat": "brick",
+"wall": "#7a4338",
+"ground": "retail",
+"groundH": 4.09,
+"floors": 3,
+"cornice": "bracketed",
+"lintel": "flat",
+"trim": "#e4ded0",
+"base": "#1f3a30",
+"note": "DC building record: 3 storeys, brick, 1914; colours guessed"
+},
+"b31687": {
+"wallMat": "stucco",
+"wall": "#b8b2a4",
+"ground": "retail",
+"groundH": 4.4,
+"floors": 1,
+"window": "none",
+"corniceH": 3.07,
+"cornice": "band",
+"lintel": "soldier",
+"trim": "#cfc6b4",
+"base": "#23324a",
+"note": "DC building record: 1 storeys, stucco, 1924; colours guessed"
+},
+"b23606": {
+"preset": "shop-victorian",
+"wall": "#8c3d34",
+"trim": "#e6e2d8",
+"base": "#e6e2d8",
+"floors": 3,
+"window": "arched",
+"lintel": "hood",
+"cornice": "bracketed",
+"awning": "burgundy",
+"frame": "white",
+"bay": 2.1,
+"shops": [
+[
+"Torai",
+3472,
+1102
+]
+],
+"note": "photo File:751-755 8th Street SE: red brick, white window hoods and bracketed cornice, burgundy awnings"
+},
+"b31548": {
+"preset": "shop-victorian",
+"wall": "#7c3b31",
+"trim": "#e0dbd0",
+"base": "#eceae3",
+"floors": 3,
+"window": "arched",
+"lintel": "arch",
+"cornice": "bracketed",
+"bay": 2.4,
+"awning": "none",
+"shops": [],
+"note": "same photo: dark red brick corner with white shopfront, shown for lease"
+},
+"b18177": {
+"preset": "shop-victorian",
+"wall": "#d6d4cd",
+"wallMat": "brick",
+"trim": "#26282b",
+"base": "#c9c8c2",
+"baseMat": "paint",
+"frame": "black",
+"floors": 3,
+"window": "punched",
+"panes": [
+2,
+3
+],
+"lintel": "hood",
+"cornice": "bracketed",
+"bay": 2.3,
+"shopBays": 4,
+"awning": "none",
+"shops": [
+[
+"Santa Rosa Taqueria",
+2894,
+307
+],
+[
+"We the Pizza",
+2913,
+314
+]
+],
+"note": "photos of 301-315: white painted brick, black trim. Good Stuff at 303 closed Feb 2026 (PoPville)"
+},
+"b9633": {
+"shops": [
+[
+"Soleil 21 SalonSpa",
+3479,
+1060
+]
+],
+"note": "Little District Books moved to Pennsylvania Ave (Barracks Row directory)"
+},
+"b9714": {
+"preset": "apt-2000s-brick",
+"wall": "#8f5244",
+"floors": 6,
+"ground": "retail",
+"groundH": 5.0,
+"shopBays": 2,
+"note": "former Hine school site, mixed use opened Dec 2017 (dc.gov); storeys from LiDAR height, facade guessed"
+},
+"b2570": {
+"shops": [
+[
+"Penthouse Pool Club",
+3023.2,
+1526.3
+],
+[
+"Harris Teeter",
+3027.4,
+1471.8
+],
+[
+"Bang Salon & Aura spa Yards",
+3023.2,
+1526.3
+],
+[
+"Starbucks",
+3048.8,
+1460.6
+],
+[
+"sweetgreen",
+3027.4,
+1595.5
+],
+[
+"Vida Fitness",
+3027.4,
+1599.9
+]
+],
+"note": "TaKorean at 1212 4th St SE closed autumn 2026 (local round-up)"
+},
+"b18532": {
+"shops": [
+[
+"Compass Coffee",
+2398.5,
+1534.9
+],
+[
+"Royal Sands Social Club",
+2363.5,
+1635.5
+],
+[
+"Cold Stone Creamery",
+2398.5,
+1543.3
+],
+[
+"Caffè Nero",
+2398.5,
+1544.1
+],
+[
+"The Bullpen",
+2398.5,
+1544.1
+],
+[
+"Scolapasta",
+2398.5,
+1544.1
+],
+[
+"Insomnia Cookies",
+2398.5,
+1557.5
+],
+[
+"Atlas Brew Works",
+2398.5,
+1577.4
+],
+[
+"Problem Child",
+2398.7,
+1593.3
+],
+[
+"BaseBowl",
+2398.7,
+1607.6
+],
+[
+"Beresovsky's Deli",
+2398.7,
+1621.1
+]
+],
+"note": "Gatsby reported temporarily closed (2026 round-up)"
+},
+"b2538": {
+"shops": [
+[
+"Panera Bread",
+2971.9,
+1640.3
+],
+[
+"Chloe",
+2998.4,
+1644.8
+],
+[
+"Toastique",
+2997.0,
+1669.2
+],
+[
+"Cosmopolitan Nail Lounge",
+2998.2,
+1678.8
+],
+[
+"Conte's Bike Shop",
+2998.2,
+1710.1
+]
+],
+"note": "Shilling Canning reported closed May 2026"
+}
+}

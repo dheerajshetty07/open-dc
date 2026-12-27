@@ -1,0 +1,28 @@
+# installed and built
+node_modules/
+.venv/
+dist/
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+*.log
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# downloaded data (rebuild it with pipeline/fetch_*.py) and reference photos of other people: never publish
+raw/
+refs/
+
+# screenshots and working notes; pictures for the README live in docs/media
+shots/
+docs/wf/
+docs/internal/
+notes/
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md

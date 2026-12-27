@@ -1,0 +1,20 @@
+// Building blocks for The Wharf: street floor with named shops, upper masses with setbacks (outlines from the LiDAR surface model), roofs.
+import { Kit, wall, edges, grow, dist, mix, gy, frontage, roof, table, planter, rnd, lettering } from './_wharf_kit.mjs';
+const PI = Math.PI;
+const seg = (p, a, b) => { const l = dist(a, b) ** 2 || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l)); return dist(p, mix(a, b, t)); };
+/** ground floor of outline p up to level top (absolute). list: shops with at:[x,z]; edges shorter than 3 m are plain. opts.skip(mid) leaves an edge out; opts.plain(mid) = blank wall */
+export function street(k, p, top, list, o = {}) {
+  p = Kit.ccw(p); const n = p.length, on = list.map(s => { let b = 0, d = 1e9; for (let i = 0; i < n; i++) { const e = seg(s.at, p[i], p[(i + 1) % n]); if (dist(p[i], p[(i + 1) % n]) > (s.w || 5.5) * .55 && e < d) { d = e; b = i; } } return b; });
+  k.mat('roof', '#6a665f').prism(p, top - .05, top, { walls: false });
+  p.forEach((a, i) => { const b = p[(i + 1) % n], L = dist(a, b), m = mix(a, b, .5), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; if (o.skip?.(m, L)) return; const y = Math.max(gy(a[0] + nx * 1.5, a[1] + nz * 1.5), gy(b[0] + nx * 1.5, b[1] + nz * 1.5), gy(m[0] + nx * 1.5, m[1] + nz * 1.5)) + .04, S = list.filter((s, j) => on[j] === i);
+    if (L < 2.6) { wall(k, a, b, w => k.mat(o.pier || 'brick', o.pierT).quad([-w / 2, y - 2, 0], [w / 2, y - 2, 0], [w / 2, top, 0], [-w / 2, top, 0])); return; }
+    const band = o.band ?? .9; frontage(k, a, b, y, top - band - y, S, { ...o, band, blank: !S.length && o.plain?.(m, L) });
+    if (k.lod < 2) for (const s of S) if (s.tables) { const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], t = Math.max(2, Math.min(L - 2, (s.at[0] - a[0]) * u[0] + (s.at[1] - a[1]) * u[1])), nT = s.tables, row = Math.ceil(nT / (s.rows || 1)); for (let q = 0; q < nT; q++) { const r = Math.floor(q / row), c = t + ((q % row) - (row - 1) / 2) * 2.7, d = (s.off || 2.2) + r * 2.8; if (c < -2 || c > L + 2) continue; const x = a[0] + u[0] * c + nx * d, z = a[1] + u[1] * c + nz * d; table(k, x, gy(x, z), z, { umb: s.umb, a: Math.atan2(-u[1], u[0]) + (q % 3) * .1, t: '#2f3437' }); } if (s.fence && !k.lod) { const d = (s.off || 2.2) + (s.rows || 1) * 2.8 - 1, h = row * 1.4; for (let c = t - h; c <= t + h; c += 3.4) { const x = a[0] + u[0] * c + nx * d, z = a[1] + u[1] * c + nz * d; planter(k, x, gy(x, z), z, Math.atan2(-u[1], u[0]), { w: 1.9, d: .5, h: .7 }); } } }
+  }); }
+/** upper mass of outline p from y0 to y1. style(mid, len, i, normal) returns a facade function */
+export function mass(k, p, y0, y1, style, o = {}) { edges(p, (a, b, i, m) => { const L = dist(a, b), f = typeof style === 'function' && style.length !== 5 ? style(m, L, i, [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]) : style; if (f) wall(k, a, b, w => f(k, w, y0, y1, a[0] + a[1])); }); if (o.roof !== false) roof(k, p, y1, o); if (o.under) k.mat(o.under[0], o.under[1]).prism(p, y0, y0 + .02, { walls: false, bottom: true, top: false }); }
+/** thin overhanging roof plate */
+export const plate = (k, p, y, over, t = .5, tint = '#2f3438', soffit = '#8b6a4a') => { const g = grow(p, over); k.mat('paint', tint).prism(g, y, y + t, {}); k.mat('wood', soffit).prism(g, y - .01, y, { bottom: true, top: false, walls: false }); };
+/** glass and steel canopy projecting from a wall at t metres along a->b */
+export function canopy(k, a, b, w, d, y, tint = '#2c3134', name, o = {}) { wall(k, a, b, () => { k.mat('paint', tint).box(w, .28, d, 0, y, d / 2 + .15); if (k.lod < 2) { k.mat('iron', '#3a3f42').solid(false); for (const s of [-1, 1]) k.limb([s * w * .4, y + .25, d * .85], [s * w * .4, y + 2, .15], .03, .03, 4); k.solid(true); } if (name && !k.lod) { k.mat('emissive', '#ffd9a0').glow(1); for (let x = -w / 2 + .6; x < w / 2; x += 1.2) k.box(.16, .03, .16, x, y - .02, d * .6); k.glow(.2); k.at(0, y + .28 + (o.size || .5) * .55, d + .1, () => lettering(k, name, { size: .5, ...o })); } }); }
+export { seg };

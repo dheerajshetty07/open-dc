@@ -1,0 +1,325 @@
+{
+ "b5329": {
+  "preset": "shop-victorian",
+  "wall": "#7f4b3e",
+  "trim": "#8d5a4a",
+  "base": "#5c3d34",
+  "window": "arched",
+  "floors": 5,
+  "groundH": 4.4,
+  "bay": 2.2,
+  "winW": 0.5,
+  "winH": 0.62,
+  "frame": "black",
+  "lintel": "arch",
+  "cornice": "corbelled",
+  "corniceH": 2.0,
+  "topFloors": 1,
+  "topType": "arched",
+  "ground": "retail",
+  "note": "red brick Germuiller block with arches and corbels, seen in the 2023 corner photo"
+ },
+ "b8716": {
+  "preset": "shop-victorian",
+  "wall": "#8c5a4a",
+  "frame": "black",
+  "floors": 3,
+  "cornice": "bracketed",
+  "shops": [
+   "Reren"
+  ],
+  "note": "front not seen in a photo; kept plain; shop from OpenStreetMap"
+ },
+ "b17174": {
+  "preset": "shop-victorian",
+  "wall": "#c9c1b0",
+  "frame": "black",
+  "floors": 3,
+  "cornice": "bracketed",
+  "note": "front not seen in a photo; kept plain"
+ },
+ "b15594": {
+  "preset": "shop-victorian",
+  "wall": "#a5563f",
+  "frame": "white",
+  "floors": 3,
+  "cornice": "dentil",
+  "note": "front not seen in a photo; kept plain"
+ },
+ "b5731": {
+  "preset": "shop-victorian",
+  "wall": "#8a5a4a",
+  "frame": "black",
+  "cornice": "bracketed",
+  "note": "front not seen in a photo; kept plain"
+ },
+ "b14917": {
+  "preset": "shop-victorian",
+  "wall": "#b9ad98",
+  "frame": "black",
+  "cornice": "bracketed",
+  "note": "front not seen in a photo; kept plain"
+ },
+ "b19495": {
+  "preset": "shop-victorian",
+  "wall": "#7d5145",
+  "frame": "black",
+  "cornice": "bracketed",
+  "note": "front not seen in a photo; kept plain"
+ },
+ "b17704": {
+  "preset": "shop-victorian",
+  "wall": "#8a5547",
+  "trim": "#cfc7b5",
+  "frame": "white",
+  "floors": 4,
+  "groundH": 4.3,
+  "window": "segmental",
+  "lintel": "arch",
+  "cornice": "bracketed",
+  "corniceH": 1.3,
+  "shops": [
+   "Dos Toros"
+  ],
+  "note": "front not seen in a photo; kept plain; brick 1872 corner building, shop from OpenStreetMap"
+ },
+ "b24059": {
+  "preset": "shop-victorian",
+  "wall": "#5d6f6c",
+  "trim": "#d8d2c2",
+  "frame": "white",
+  "floors": 3,
+  "window": "arched",
+  "winH": 0.6,
+  "cornice": "bracketed",
+  "corniceH": 1.1,
+  "ground": "plain",
+  "note": "green-grey painted front with round-headed windows, part hidden by trees in the photo"
+ },
+ "b9188": {
+  "preset": "shop-victorian",
+  "wall": "#43484d",
+  "base": "#3b4045",
+  "trim": "#8d9193",
+  "frame": "white",
+  "floors": 2,
+  "window": "punched",
+  "panes": [
+   1,
+   2
+  ],
+  "cornice": "none",
+  "ground": "retail",
+  "shops": [
+   "Chinatown Liquor"
+  ],
+  "note": "dark grey two-storey corner, photo 2023"
+ },
+ "b15130": {
+  "preset": "apt-balcony",
+  "wall": "#b7aea3",
+  "base": "#a59c92",
+  "trim": "#c6beb3",
+  "floors": 9,
+  "ground": "plain",
+  "window": "balcony",
+  "cornice": "overhang",
+  "note": "Wah Luck House, exposed aggregate precast with long balconies, photo"
+ },
+ "b20809": {
+  "preset": "row-federal",
+  "wall": "#4f7a5f",
+  "wallMat": "brick",
+  "frame": "white",
+  "floors": 2,
+  "cornice": "band",
+  "note": "small painted houses of 6th Street, colours from photo, order partly guessed"
+ },
+ "b22701": {
+  "preset": "row-federal",
+  "wall": "#3f5a48",
+  "wallMat": "brick",
+  "frame": "white",
+  "floors": 2,
+  "cornice": "band",
+  "note": "small painted houses of 6th Street, colours from photo, order partly guessed"
+ },
+ "b16591": {
+  "preset": "row-federal",
+  "wall": "#c9a94f",
+  "wallMat": "brick",
+  "frame": "white",
+  "floors": 2,
+  "cornice": "band",
+  "note": "small painted houses of 6th Street, colours from photo, order partly guessed"
+ },
+ "b3411": {
+  "preset": "row-federal",
+  "wall": "#cfc6b0",
+  "wallMat": "brick",
+  "frame": "white",
+  "floors": 2,
+  "cornice": "band",
+  "note": "small painted houses of 6th Street, colours from photo, order partly guessed"
+ },
+ "b3363": {
+  "preset": "row-federal",
+  "wall": "#8c5a4c",
+  "wallMat": "brick",
+  "frame": "white",
+  "floors": 2,
+  "cornice": "band",
+  "note": "small painted houses of 6th Street, colours from photo, order partly guessed"
+ },
+ "b3352": {
+  "preset": "row-federal",
+  "wall": "#a9b0b0",
+  "wallMat": "brick",
+  "frame": "white",
+  "floors": 2,
+  "cornice": "band",
+  "note": "small painted houses of 6th Street, colours from photo, order partly guessed"
+ },
+ "b24719": {
+  "preset": "shop-victorian",
+  "wall": "#94584a",
+  "trim": "#c9bfae",
+  "frame": "white",
+  "floors": 3,
+  "window": "segmental",
+  "cornice": "corbelled",
+  "shops": [
+   "Sharetea"
+  ],
+  "note": "brick, photo"
+ },
+ "b22986": {
+  "preset": "row-stone",
+  "wall": "#8f8c86",
+  "base": "#85827c",
+  "trim": "#a7a39b",
+  "baseMat": "limestone",
+  "wallMat": "limestone",
+  "frame": "black",
+  "floors": 3,
+  "window": "paired",
+  "cornice": "bracketed",
+  "ground": "retail",
+  "note": "grey stone Victorian row with bays and gables, photo 2023; bays and gables are not modelled",
+  "shops": [
+   "Golden Nails"
+  ]
+ },
+ "b16422": {
+  "preset": "row-stone",
+  "wall": "#8f8c86",
+  "base": "#85827c",
+  "trim": "#a7a39b",
+  "baseMat": "limestone",
+  "wallMat": "limestone",
+  "frame": "black",
+  "floors": 3,
+  "window": "paired",
+  "cornice": "bracketed",
+  "ground": "rowhouse",
+  "note": "grey stone Victorian row with bays and gables, photo 2023; bays and gables are not modelled"
+ },
+ "b5949": {
+  "preset": "row-stone",
+  "wall": "#8f8c86",
+  "base": "#85827c",
+  "trim": "#a7a39b",
+  "baseMat": "limestone",
+  "wallMat": "limestone",
+  "frame": "black",
+  "floors": 3,
+  "window": "paired",
+  "cornice": "bracketed",
+  "ground": "retail",
+  "note": "grey stone Victorian row with bays and gables, photo 2023; bays and gables are not modelled",
+  "shops": [
+   "Focus Travel"
+  ]
+ },
+ "b25857": {
+  "preset": "row-stone",
+  "wall": "#8f8c86",
+  "base": "#85827c",
+  "trim": "#a7a39b",
+  "baseMat": "limestone",
+  "wallMat": "limestone",
+  "frame": "black",
+  "floors": 3,
+  "window": "paired",
+  "cornice": "bracketed",
+  "ground": "rowhouse",
+  "note": "grey stone Victorian row with bays and gables, photo 2023; bays and gables are not modelled"
+ },
+ "b4865": {
+  "preset": "shop-victorian",
+  "wall": "#9a7a62",
+  "trim": "#a5463a",
+  "frame": "white",
+  "floors": 2,
+  "window": "punched",
+  "cornice": "band",
+  "awning": "yellow",
+  "shops": [
+   "Full Kee"
+  ],
+  "note": "brick with yellow awning, photo 2023"
+ },
+ "b10637": {
+  "preset": "shop-victorian",
+  "wall": "#cdbd9c",
+  "trim": "#ddd2ba",
+  "frame": "white",
+  "floors": 3,
+  "window": "punched",
+  "panes": [
+   1,
+   2
+  ],
+  "cornice": "bracketed",
+  "awning": "blue",
+  "shops": [
+   "Royal Thai"
+  ],
+  "note": "tan front, blue awning, photo 2023"
+ },
+ "b3386": {
+  "preset": "shop-victorian",
+  "wall": "#d5d4cf",
+  "base": "#cfcec9",
+  "trim": "#8d3a34",
+  "frame": "black",
+  "floors": 2,
+  "window": "punched",
+  "cornice": "band",
+  "balcony": true,
+  "shops": [
+   "Momiji"
+  ],
+  "note": "white front with iron balcony, photo 2023"
+ },
+ "b13830": {
+  "preset": "shop-victorian",
+  "wall": "#7a443b",
+  "base": "#d9d8d2",
+  "trim": "#6d3d35",
+  "frame": "white",
+  "floors": 3,
+  "window": "segmental",
+  "panes": [
+   1,
+   2
+  ],
+  "lintel": "arch",
+  "cornice": "corbelled",
+  "corniceH": 1.5,
+  "shops": [
+   "All About Burger"
+  ],
+  "note": "dark red brick corner, photo 2023"
+ }
+}

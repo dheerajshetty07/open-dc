@@ -1,0 +1,16 @@
+// Wharf Street from Pearl Street to M Street Landing: waterside walk, 7th Street Park's splash fountain, The Grove's fire pit, terracotta-roofed kiosks.
+import { W, gy, mix, table, planter, bench, lettering, lights, Kit, grow, rail, wall, rect } from './_wharf_kit.mjs';
+import { walk, S, at, fr, firepit, adirondack } from './_wharf_walk.mjs';
+export const meta = { name: 'Wharf Street and 7th Street Park', x: 1040, y: 3.9, z: 1322, front: 180, glow: .22, lod: [25, 260], replaces: ['b3150', 'b3151'], info: '7th Street Park has a lawn and a splash fountain; The Grove, further on, a timber deck round a fire pit.' };
+export const build = k => W(k, meta, () => {
+  const L = k.lod; walk(k, S([941, 1224]), S([1122, 1406]), { arches: [S([956, 1239]), S([1032, 1315]), S([1092, 1376])] });
+  // splash fountain and white block seats
+  { const [x, z] = [1009, 1274.6], y = gy(x, z); k.at(x, y, z, -.79, () => { k.mat('granite', '#4d5154').box(11, .06, 8, 0, -.03, 0, 'd'); if (!L) { k.mat('cloth', '#eef6f8').glow(.25).solid(false); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const h = .7 + rnd2(i, j) * 1.3; k.limb([-4 + i * 2, .03, -2.7 + j * 1.8], [-4 + i * 2, h, -2.7 + j * 1.8], .05, .02, 5); } k.solid(true).glow(.22); } }); for (const [a, b] of [[1005, 1265.6], [999.6, 1269.2], [1003.6, 1277.6], [1008.6, 1283.4], [1013.6, 1288.6]]) k.at(a, gy(a, b), b, -.79, () => k.mat('precast', '#e7e5df').box(4, .5, .7, 0, -.06, 0, 'd')); }
+  // kiosks with terracotta roofs
+  for (const [x, z, t] of [[1032, 1313, 'WATERING HOLE'], [1038.4, 1320, 'THE WHARF']]) k.at(x, gy(x, z), z, -.79, () => { k.mat('wood', '#7a5b42').box(4.2, 2.7, 3, 0, -.2, 0, 'd'); k.mat('paint', '#a9583f').lathe([[3.7, 2.5], [3.7, 2.62], [.2, 3.4], [0, 3.4]], { seg: 4, a0: 0 }); for (const s of [0, Math.PI]) k.at(0, 0, 0, s, () => { if (L < 2) { k.mat('emissive', '#ffd9a0').glow(.7).box(3, 1, .04, 0, 1.05, 1.51, 'b'); k.glow(.22); k.mat('wood', '#a98a63').box(3.3, .06, .45, 0, 1, 1.7); } if (!L) k.at(0, 2.27, 1.54, () => lettering(k, t, { size: .27, color: '#ffffff' })); }); });
+  // The Grove
+  firepit(k, 1106.5, 1362.6, 1); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .2; adirondack(k, 1106.5 + Math.cos(a) * 2.6, 1362.6 + Math.sin(a) * 2.6, -a + Math.PI / 2 + Math.PI, undefined, '#a5714c'); } for (const [a, b] of [[1103, 1357.8], [1112, 1369], [1108.6, 1372.4]]) bench(k, a, gy(a, b), b, .79, { back: false, l: 2.6 });
+  { const p = [[1100.6, 1359.6], [1107, 1355.6], [1118, 1367.6], [1110.6, 1376]]; k.mat('iron', '#24282a').solid(false); for (const q of p) k.at(q[0], gy(...q), q[1], 0, () => k.cylinder(.07, 5.2, { seg: 6 })); k.solid(true); for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]]) lights(k, [p[a][0], 9, p[a][1]], [p[b][0], 9, p[b][1]], { n: 13, sag: .7 }); }
+  for (const [p, t] of [[[996, 1263.6], 'RECREATION PIER']]) k.at(p[0], gy(...p), p[1], .785, () => { k.mat('iron', '#23384a').box(.62, 2.7, .16, 0, 0, 0, 'd'); if (!L) for (const s of [0, Math.PI]) k.at(0, 0, 0, s, () => k.at(0, 2.2, .1, () => t.split(' ').forEach((w, i) => k.at(0, -i * .2, 0, () => lettering(k, w, { size: Math.min(.15, .5 / w.length / .62), color: '#ffffff' }))))); });
+});
+const rnd2 = (i, j) => { const v = Math.sin(i * 12.99 + j * 78.2) * 43758.5; return v - Math.floor(v); };

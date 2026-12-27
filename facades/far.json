@@ -1,0 +1,14 @@
+{
+ "b42237": {
+  "preset": "federal-stripped",
+  "wall": "#cbc2ae",
+  "trim": "#d5cdbc",
+  "bay": 3.7,
+  "winW": 0.34,
+  "winH": 0.5,
+  "floors": 5,
+  "roof": "#8b8983",
+  "name": "",
+  "note": "written by bld_skyline.py"
+ }
+}

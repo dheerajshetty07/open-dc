@@ -1,0 +1,3 @@
+// node tools/views.mjs [ids,comma,separated|all] [WxH] [out prefix] : screenshots of the named views in tools/views.json, two at a time
+import fs from 'fs'; import { execFile } from 'child_process'; const [ids = 'all', wh = '1280x720', pre = 'shots/art/view_'] = process.argv.slice(2), V = JSON.parse(fs.readFileSync(new URL('./views.json', import.meta.url))).filter(v => ids === 'all' || ids.split(',').includes(v.id)), Q = [...V];
+const one = async () => { while (Q.length) { const v = Q.shift(); await new Promise(r => execFile('node', [new URL('./shot.mjs', import.meta.url).pathname.replace(/%20/g, ' '), pre + v.id + '.jpg', v.q, wh, ...(v.js ? ['--js', v.js] : [])], (e, o) => { console.log(v.id, o.trim().slice(0, 400)); r(); })); } }; await Promise.all([one(), one()]);
