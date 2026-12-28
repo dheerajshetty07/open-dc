@@ -5,7 +5,7 @@ import { MAT, TINT } from '../core/surfaces.glsl.js';
 const V = (x, y, z) => new Vector3(x, y, z), TAU = Math.PI * 2;
 const hex = {}; const rgb = h => hex[h] ||= (() => { const c = new Color(h).convertLinearToSRGB(); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)]; })();
 export class Kit {
-  constructor({ lod = 0 } = {}) { this.lod = lod; this.P = []; this.N = []; this.C = []; this.U = []; this.X = []; this.S = []; this.m = new Matrix4(); this.st = []; this._mat = 0; this._col = rgb(TINT.paint); this._glow = 0; this._solid = 1; this.texts = []; this.lights = []; this.flags = []; this._nm = new Matrix3(); }
+  constructor({ lod = 0 } = {}) { this.lod = lod; this.P = []; this.N = []; this.C = []; this.U = []; this.X = []; this.S = []; this.m = new Matrix4(); this.st = []; this._mat = 0; this._col = rgb(TINT.paint); this._glow = 0; this._solid = 1; this.texts = []; this.lights = []; this.flags = []; this.panes = []; this._nm = new Matrix3(); }
   // ---- state
   /** set material (see MAT in surfaces.glsl.js) and optional tint '#rrggbb'. Returns this. */
   mat(name, tint) { if (!(name in MAT)) throw new Error('unknown material ' + name); this._mat = MAT[name]; this._col = rgb(tint || TINT[name]); return this; }
@@ -120,6 +120,8 @@ export class Kit {
   // ---- extras resolved at runtime
   /** engraved or raised lettering: flat textured quad facing +z, centred at the current origin. size = cap height */
   text(str, { size = 0.4, color = '#3b372f', font = 'serif', weight = 600, spacing = 0.06, emissive = 0, bg } = {}) { this.texts.push({ s: str, z: size, c: color, f: font, w: weight, sp: spacing, e: emissive, bg, m: this.m.toArray().map(v => +v.toFixed(5)) }); return this; }
+  /** clear glass: see-through at level 0, so model what stands behind it. Levels 1 and 2, and the collision mesh taken from level 1, get a solid quad in the current material. */
+  pane(a, b, c, d) { if (this.lod) return this.quad(a, b, c, d); this.panes.push([a, b, c, d].flatMap(p => V(...p).applyMatrix4(this.m).toArray().map(v => +v.toFixed(3)))); return this; }
   /** light pool on the ground at night (and a hint for the lamp map) */
   light(x = 0, y = 0, z = 0, { r = 14, color = '#ffd9a0', s = 1 } = {}) { const p = V(x, y, z).applyMatrix4(this.m); this.lights.push([+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), r, ...rgb(color).map(v => +(v / 255).toFixed(3)), s]); return this; }
   /** animated US flag on a pole of height h (pole drawn here, cloth at runtime) */
