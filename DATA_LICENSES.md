@@ -18,6 +18,8 @@ The MIT licence in [LICENSE](LICENSE) covers the code. It does not cover the dat
 
 Photographs from Wikimedia Commons, Panoramax and similar sites were looked at to see what buildings look like. None is included, and no texture is made from one.
 
+For One Franklin Square, we adapted DC OCTO footprint 2656, the 2025 aerial and 2024 survey heights. We checked the façade against [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:One_Franklin_Square) and the entrance against [The Washington Post’s exterior photo](https://www.washingtonpost.com/pr/2025/03/06/posts-investigations-team-announces-expansion/), [door detail](https://www.washingtonpost.com/opinions/2024/11/01/washington-post-digital-subscribers-endorsement/) and [west tower description](https://www.washingtonpost.com/news/digger/wp/2015/09/04/inside-the-wild-ride-that-landed-the-washington-post-on-k-street/). The lettering uses system fonts. No photos or logo files are distributed.
+
 ### Overture Maps places, by source
 
 - Data from Meta, Microsoft, PinMeTo, RenderSEO, DAC, BrightQuery, Birdeye, Uberall and OpenTravel Alliance: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/).
