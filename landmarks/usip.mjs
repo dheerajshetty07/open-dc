@@ -117,9 +117,10 @@ export function build(k) {
   k.at(29.8, 0, -23.3, Math.PI / 2, () => { k.at(0, 7.1, .03, () => k.text('UNITED STATES INSTITUTE OF PEACE', { size: .34, color: '#5c6068' })); k.at(5.5, 4.1, .03, () => k.text('2301', { size: .13, color: '#3c3a36' }));
     if (L < 2) { k.at(-2.1, 4.05, -1.05, () => { k.mat('paint', '#23539c').scale(1.28); emblem(); }); k.at(3.5, BASE, -1, () => door()); k.mat('iron').solid(false); for (const x of [-.7, .8, 2.2]) k.box(.12, 2.75, .1, x, BASE, -1.05); k.solid(true); } });
   // ---- great hall: clear glass on a shallow curve between the two blocks, under the front shell
-  const bow = 2.9, R = (12.7 ** 2 + bow ** 2) / (2 * bow), hall = Array.from({ length: 9 }, (_, i) => { const x = B[0] + (C[0] - B[0]) * i / 8; return [x, 17.2 + Math.sqrt(R * R - (x - 1.8) ** 2) - (R - bow)]; });
-  glazed(hall, FLOOR, (x, z) => under(front, x, z)); for (const i of [1, 5]) k.at((hall[i][0] + hall[i + 1][0]) / 2, FLOOR, (hall[i][1] + hall[i + 1][1]) / 2 + .08, Math.atan2(hall[i][1] - hall[i + 1][1], hall[i + 1][0] - hall[i][0]), () => door());
-  if (L < 2) { k.mat('paint', WHITE).solid(false); for (const [p, q] of [[[-8.6, 7.2, 18.7], [.1, .97]], [[-6, 7.4, 19.5], [.32, .97]], [[-3.2, 7.6, 20], [.54, .97]]]) k.limb(p, front(1 - .02, q[0], -.35), .13, .13, 8); k.solid(true); } // struts to the overhang
+  const bow = 1.25, R = (12.7 ** 2 + bow ** 2) / (2 * bow), hall = Array.from({ length: 8 }, (_, i) => { const x = B[0] + (C[0] - B[0]) * i / 7; return [x, 17.2 + Math.sqrt(R * R - (x - 1.8) ** 2) - (R - bow)]; });
+  glazed(hall, FLOOR, (x, z) => under(front, x, z), { rows: 1.86 }); for (const i of [1, 5]) k.at((hall[i][0] + hall[i + 1][0]) / 2, FLOOR, (hall[i][1] + hall[i + 1][1]) / 2 + .08, Math.atan2(hall[i][1] - hall[i + 1][1], hall[i + 1][0] - hall[i][0]), () => door());
+  // three parallel struts, straight out from a glazing bar on mullions 1 to 3 to the overhang; triangulated from three photographs
+  if (L < 2) { k.mat('paint', WHITE).solid(false); for (const [x, z] of hall.slice(1, 4)) k.limb([x, FLOOR + 2.4 + 5 * 1.86, z + .1], [x - .3, under(front, x - .3, z + 6.5), z + 6.5], .11, .11, 8); k.solid(true); }
   // ---- west atrium: clear glass over a stone base, under the arched end of the north shell
   const w0 = [-36, -22], w1 = [-25, -6]; along(w0, w1, len => { const o = []; if (L < 2) for (let i = 0; i < 8; i++) o.push({ x: (i - 3.5) * 2.1, y: 6.3, w: 1.05, h: 1.4, reveal: .5, fill: small }); k.glow(.25).mat('paint', STONE); k.at(0, -3, 0, () => k.wall(len, 9.4, o, { t: 1, top: true })); });
   glazed(Array.from({ length: 9 }, (_, i) => [w0[0] + (w1[0] - w0[0]) * i / 8, w0[1] + (w1[1] - w0[1]) * i / 8]), 6.4, (x, z) => under(north, x, z), { first: 1.65 });
