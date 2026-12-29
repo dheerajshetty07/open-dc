@@ -5,7 +5,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/"pipeline"))
 import config,dcb
-from facade_spec import DEFAULT,P,encode
+from facade_spec import DEFAULT,P,encode,front,split
 
 class Config(unittest.TestCase):
     def test_origin_is_the_washington_monument(self):
@@ -49,9 +49,8 @@ class FacadeFiles(unittest.TestCase):
                 with self.subTest(file=f.name,building=b):
                     self.assertRegex(b,r"^b\d+$")
                     if "preset" in s: self.assertIn(s["preset"],P)
-                    encode({**DEFAULT,**P.get(s.get("preset"),{}),**{k:v for k,v in s.items() if k not in("floors","fronts")}})
-                    for w in s.get("fronts",[]): # single walls, each with a spec of its own
-                        x,z=w["at"]; encode({**P[w["preset"]],**{k:v for k,v in w.items() if k!="at"}}); walls+=1
+                    fields,_,fronts=split(s); encode({**DEFAULT,**P.get(s.get("preset"),{}),**fields})
+                    for w in fronts: encode(front(w)[2]); walls+=1
         self.assertLessEqual(walls,16,"at most 16 fronts in the whole city, see docs/FACADES.md")
 
 if __name__=="__main__": unittest.main()

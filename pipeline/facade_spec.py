@@ -23,6 +23,12 @@ def pick(table,v,name):
         return table[v]
     if v not in table: raise ValueError("%s: %r is not one of %s"%(name,v,table))
     return table.index(v)
+def split(entry):
+    "an entry of facades/*.json -> the fields for encode(), and the fields facades.py handles itself: floors, fronts"
+    s=dict(entry); floors=s.pop("floors",None); fronts=s.pop("fronts",[]); return s,floors,fronts
+def front(w):
+    "an entry of fronts -> x, z and the complete spec of that wall"
+    s=dict(w); x,z=s.pop("at"); return x,z,{**P[s["preset"]],**s}
 def encode(spec,seed=0):
     unknown=set(spec)-set(DEFAULT)-set("preset base baseMat trim trimMat spandrel spandrelMat seed roof roofMat name shops nameAt nameStyle note entrance".split())
     if unknown: raise ValueError("unknown fields %s"%sorted(unknown))
