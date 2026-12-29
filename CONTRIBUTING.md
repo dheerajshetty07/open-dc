@@ -2,7 +2,7 @@
 
 Corrections from people who know the streets are the most useful thing you can send.
 
-**Report a mistake.** Open an issue with the place (use "Copy a link to this spot" in Settings), what is wrong, and how you know: you were there on a date, or a public source.
+**Report a mistake.** Choose "Spotted a mistake?" in Settings. It opens an issue on GitHub with the place filled in. Say what is wrong and how you know: you were there on a date, or a public source. Nothing is sent until you press the button there. Reports are public and need a free GitHub account.
 
 **Send a change**
 
@@ -12,7 +12,7 @@ Corrections from people who know the streets are the most useful thing you can s
 4. Look at it in the browser by day and at night, and add a before and after picture to the pull request.
 5. Say where your facts come from, and what is a guess.
 
-**Sources.** Use only data whose licence allows it, and add it to [DATA_LICENSES.md](DATA_LICENSES.md). Do not copy measurements, names or images from Google Maps, Street View, Apple Maps or similar services. You may look at a photo to learn how a building looks. Do not add the photo itself, a texture made from it, or someone else's 3D model, unless its licence allows it and you name it.
+**Sources.** Use only data whose licence allows it, and add it to [DATA_LICENSES.md](DATA_LICENSES.md). Do not copy measurements, names or images from Google Maps, Street View, Apple Maps or similar services. "Street photo" in Settings opens Street View at the spot where you stand: look, but do not copy measurements, names or images. You may look at a photo to learn how a building looks. Do not add the photo itself, a texture made from it, or someone else's 3D model, unless its licence allows it and you name it.
 
 **Leave out** anything about private people, and details of security arrangements at any building.
 
