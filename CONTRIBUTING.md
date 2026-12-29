@@ -8,8 +8,9 @@ Corrections from people who know the streets are the most useful thing you can s
 
 1. `npm install`, `npm start`, and read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). For a building front read [docs/FACADES.md](docs/FACADES.md), for a landmark [docs/LANDMARKS.md](docs/LANDMARKS.md).
 2. Keep the change small and about one thing. Include the rebuilt files in `public/data` that belong to it.
-3. Look at it in the browser by day and at night, and add a before and after picture to the pull request.
-4. Say where your facts come from, and what is a guess.
+3. Run `npm run lint` and `npm test`. For `pipeline/` or `facades/`, run the [Python checks](README.md#check-a-change) too. The pull request runs them all again.
+4. Look at it in the browser by day and at night, and add a before and after picture to the pull request.
+5. Say where your facts come from, and what is a guess.
 
 **Sources.** Use only data whose licence allows it, and add it to [DATA_LICENSES.md](DATA_LICENSES.md). Do not copy measurements, names or images from Google Maps, Street View, Apple Maps or similar services. You may look at a photo to learn how a building looks. Do not add the photo itself, a texture made from it, or someone else's 3D model, unless its licence allows it and you name it.
 

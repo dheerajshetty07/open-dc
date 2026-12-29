@@ -1,0 +1,63 @@
+# Lint, tests and a full build. Runs on every pull request; pages.yml runs it again on main before it deploys.
+name: CI
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      pages:
+        description: Keep the build as the GitHub Pages artifact of this run
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  javascript:
+    name: JavaScript lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+        if: ${{ !cancelled() }}
+  python:
+    name: Python lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check --output-format=github .
+      - run: python -m unittest discover -s test
+        if: ${{ !cancelled() }}
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check the size (Pages allows 1 GB)
+        run: test "$(du -sm dist | cut -f1)" -lt 950
+      - uses: actions/upload-pages-artifact@v5
+        if: inputs.pages
+        with:
+          path: dist

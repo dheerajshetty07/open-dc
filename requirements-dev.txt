@@ -1,0 +1,3 @@
+# Python lint and tests: ruff check . && python -m unittest discover -s test
+-r requirements.txt
+ruff==0.17.7
