@@ -236,7 +236,7 @@ def main():
     OV={}
     for f in sorted((ROOT/"facades").glob("*.json")):
         for b,s in json.loads(f.read_text()).items(): OV.setdefault(b,{}).update(s)
-    rec=np.zeros((n,32),np.uint8); roof=np.zeros((n,4),np.uint8); ent=np.zeros(n,np.uint8); signs={}; use=collections.Counter(); bad=0; default=encode(P["shop-modern"]); rec[:]=default
+    rec=np.zeros((n,32),np.uint8); roof=np.zeros((n,4),np.uint8); ent=np.zeros(n,np.uint8); signs={}; use=collections.Counter(); bad=0; default=encode(P["shop-modern"]); rec[:]=default; own=[] # records of single walls ("fronts" of a spec), appended after those of the buildings
     BIG={"office","hotel","government","embassy","museum","school","church","apartments"}
     for k,m in enumerate(M):
         i=ids[k]; s,y=spec(m)
@@ -252,8 +252,10 @@ def main():
             fl=s.pop("floors",None)
             if fl:
                 b={**DEFAULT,**P.get(s.get("preset"),{}),**s}; g,cp=b["groundH"],b["corniceH"]; nn=fl if b["ground"]=="rowhouse" else fl-1; s["floor"]=round((m["h"]-max(0,min((m.get("g") or [0,m["base"]])[1]-m["base"],m["h"]*.35))-g-cp)/max(1,nn),3)
+        fronts=s.pop("fronts",[]); wl=[]
         try:
             f=fitted(s,m); rec[i]=encode(f,i*37)
+            for w in fronts: o={**P[w["preset"]],**{a:v for a,v in w.items() if a!="at"}}; wl.append([*w["at"],len(rec)+len(own)]); own.append(encode(o,i*37))
             if f["ground"]=="retail" and k in shops and "shops" not in (ov or {}):
                 by=collections.Counter(q["st"] for q in shops[k])
                 while f["shopBays"]>1:
@@ -291,7 +293,10 @@ def main():
                 lost=CE.place(shops[k],cells); sst["no room"]+=len(lost); sh=[q for q in shops[k] if "cell" in q]; sst["placed"]+=len(sh)
             if sh: sg["s"]=[[q["n"][:34],round(q["cell"]["x"],1),round(q["cell"]["z"],1),q["k"]]+([z] if (z:=brand_of(q["n"],q["k"])) and not z.startswith("i:") else []) for q in sh][:40]
         elif k in shops: sst["ground floor is "+f["ground"]]+=len(shops[k])
+        if wl: sg["w"]=wl
         if sg: signs[m["id"]]=sg
-    write(OUT/"bldrec.bin",dict(n=n),dict(rec=rec.reshape(-1,4),roof=roof,ent=ent)); (OUT/"bldsigns.json").write_text(json.dumps(signs,ensure_ascii=False,separators=(",",":")))
+    assert len(own)<=16,"at most 16 fronts: the shader has 16 numbers for them"
+    if own: rec=np.vstack([rec,np.array(own,np.uint8)])
+    write(OUT/"bldrec.bin",dict(n=n,own=len(own)),dict(rec=rec.reshape(-1,4),roof=roof,ent=ent)); (OUT/"bldsigns.json").write_text(json.dumps(signs,ensure_ascii=False,separators=(",",":")))
     print("buildings",len(M),"assessor",hit,"overrides",len(OV),"bad",bad,"signs",len(signs),"shops",len(S),dict(sst)); print(use.most_common(60)); print((OUT/"bldrec.bin").stat().st_size,(OUT/"bldsigns.json").stat().st_size)
 if __name__=="__main__": main()

@@ -11,14 +11,15 @@ const pal = (name, a) => `const vec3 ${name}[${a.length}]=vec3[${a.length}](${a.
 
 export const VERT_PARS = /* glsl */`
 attribute float bid;attribute vec2 wuv,wdim;attribute vec4 kind,wx;
-uniform highp sampler2D uRec,uRoof,uBState;uniform float uFar;
+uniform highp sampler2D uRec,uRoof,uBState;uniform float uFar;uniform int uOwn;
 flat varying vec4 r0,r1,r2,r3,r4,r5,r6,r7,vK,vF,vG,vX;varying vec2 vUV;flat varying vec2 vWH;
 vec3 bLin(vec3 c){return pow(c,vec3(2.2));}
 float bHash(float p){return fract(sin(p*127.1)*43758.5453);}
 `;
 export const HIDE = /* glsl */`{int b=int(bid+.5);float st=texelFetch(uBState,ivec2(b&255,b>>8),0).r*255.;if(st>1.5||(uFar>.5&&st>.5))transformed=vec3(0.);}`;
 export const VERT = /* glsl */`
-{int b=int(bid+.5);ivec2 tc=ivec2((b&255)*8,b>>8);vK=kind;vX=wx;vUV=wuv/64.;vWH=wdim/64.;
+{int b=int(bid+.5);if(wx.y>239.5)b=uOwn+int(wx.y+.5)-240; /* this wall has a record of its own ("fronts" in the spec) */
+ ivec2 tc=ivec2((b&255)*8,b>>8);vK=kind;vX=wx;vUV=wuv/64.;vWH=wdim/64.;
  float sd=bHash(float(b)*.0137+.11);
  if(kind.x>.5&&kind.x<2.5){r0=texelFetch(uRoof,ivec2(b&255,b>>8),0);r0.rgb=bLin(r0.rgb);r0.a*=255.;r1=r2=r3=r4=r5=r6=r7=vec4(0.);vF=vG=vec4(sd);}
  else{
@@ -77,6 +78,33 @@ vec3 bShop(vec2 p,float xc,float hw,vec3 d,float hgt,float depth,int ty,float hs
   float zm=ty==5?1.9:2.5;vec2 m=p+sl*zm;if(zm<t*d.z&&zm<depth){vec4 a=bArt(ty*3+1,vec2(m.x+off,m.y),lod+.2);float g=gk*bGlow(a.rgb);col=mix(col,a.rgb*(sky*exp(-zm*.5)*1.1+lampE*1.05)+a.rgb*g*(.8*D+1.2*uNight),a.a);}
   /* display just behind the glass */
   float zf=.42;m=p+sl*zf;if(zf<t*d.z){vec4 a=bArt(ty*3,vec2(m.x+off,m.y),lod);a.a*=clear_;float g=gk*bGlow(a.rgb);disp=vec4(a.rgb,a.a*(1.-g));col=mix(col,a.rgb*lampE*.8+a.rgb*g*(.8*D+1.3*uNight),a.a);}
+  return col;}
+/* a stairwell going down right behind a street door: 12 steps, a landing, and a wall of record sleeves at the bottom. The flight is shallow so that it can be seen from the pavement.
+   p on the glass (x from the middle of the door, y above the pavement), d = ray into the wall */
+vec3 bStair(vec2 p,vec3 d,float px){
+  const float Z0=.10,RUN=.32,RISE=.15,HW=.85,RX=.50,ZB=5.2,YT=5.;const int NS=12;const float DROP=RISE*float(NS);
+  d=vec3(abs(d.x)<1e-3?1e-3:d.x,abs(d.y)<1e-3?1e-3:d.y,max(d.z,.03));vec3 o=vec3(p,0.);
+  float tx=((d.x>0.?HW:-HW)-p.x)/d.x,t=min(tx,ZB/d.z);int hit=t==tx?1:0;
+  if(d.y>0.){float ty=(YT-p.y)/d.y;if(ty<t){t=ty;hit=2;}}
+  else{float ty=-p.y/d.y;if(ty*d.z<Z0){if(ty<t){t=ty;hit=3;}}
+    else for(int i=0;i<NS;i++){float zr=Z0+RUN*float(i),y1=-RISE*float(i+1),tr=(y1-p.y)/d.y,zt=tr*d.z;if(zt>=zr&&(zt<zr+RUN||i==NS-1)){if(tr<t){t=tr;hit=3;}break;}}}
+  vec3 q=o+d*t;float w=px*(1.+q.z*.35)+.003;
+  float drop=clamp((q.z-Z0)/RUN*RISE,0.,DROP),up=q.y+drop;
+  vec3 col;
+  if(hit==0){vec2 g=vec2(q.x+HW,q.y+DROP)/.34,id=floor(g),f=fract(g)-.5;float h=H2(id.x+3.,id.y+11.),h2=fract(h*37.),r=length(f);
+    vec3 a=mix(mix(vec3(.50,.10,.05),vec3(.62,.42,.16),fract(h*5.)),mix(vec3(.09,.17,.30),vec3(.66,.63,.55),fract(h*11.)),step(.45,h2));
+    a=mix(a,a.brg*.55+.03,bx(f.y+(h-.5)*.4,.10+.12*h2,w*3.)*step(.3,h));float disc=step(.78,h2);a=mix(a,mix(vec3(.02),vec3(.70,.66,.58),bx(r,.13,w*3.)),disc*bx(r,.45,w*3.));
+    float on=bx(f.x,.47,w*3.)*bx(f.y,.47,w*3.)*step(1.,id.y);col=mix(vec3(.035),a,on);}
+  else if(hit==1){float n=dcN(vec2(q.z*.23,q.y*.21)+.3).g;col=d.x>0.?mix(vec3(.60,.56,.47),vec3(.40,.31,.20),smoothstep(.58,.64,n)):vec3(.46,.46,.45);col*=.9+.2*n;col=mix(vec3(.035),col,smoothstep(1.45,1.5,q.z));col=mix(col,vec3(.42,.20,.075),bx(up-.10,.13,w));} /* black by the door, then plaster; a wooden skirting follows the steps down */
+  else if(hit==2)col=vec3(.07);
+  else{float k=(q.z-Z0)/RUN,f=fract(k);bool st=k>0.&&k<float(NS);col=vec3(.42,.39,.32)*(.88+.24*dcN(q.xz*.31).r);if(st){col*=1.-.72*smoothstep(.45,1.,f);col=mix(col,vec3(.80,.74,.58),bx(f-.07,.08,w*3.));}}
+  /* light: spots over the landing wash the sleeves, a softer lamp over the flight, daylight through the door */
+  float D=1.-uNight,sp=hit==0?.75+.5*smoothstep(-1.6,1.6,q.y):hit==3?1.7:up<.24?1.5:.42+.38*exp(-abs(q.z-2.2)*.6);
+  vec3 L=vec3(1.,.84,.62)*(.34*D+.46*uNight)*sp+uHorizon*.42*D*exp(-q.z*.8);col*=L;
+  /* black steel railings with wire mesh, one each side of the flight */
+  float tr=((d.x>0.?RX:-RX)-p.x)/d.x;vec3 m=o+d*tr;
+  if(tr>0.&&tr<t&&m.z>.12&&m.z<ZB-1.){float wr=px*(1.+m.z*.35)+.003,wz=wr*min(1./max(abs(d.x),.12),6.),h=m.y+clamp((m.z-Z0)/RUN*RISE,0.,DROP);
+    float c=max(bx(h-.95,.028,wr),bx(h-.14,.016,wr));c=max(c,step(h,.95)*step(0.,h)*max(pc(m.z-.3,1.1,.022,wz),step(.14,h)*max(pc(m.z,.075,.004,wz),pc(h,.075,.004,wr))));col=mix(col,vec3(.012)+L*.02,c);}
   return col;}
 /* interior mapping: p = point on the glass (x from the room centre, y above the floor), d = ray into the wall (z>0). kind 0 office 1 home 2 shop 3 lobby */
 vec3 bRoom(vec2 p,vec3 d,vec3 sz,float seed,float kind,float lit,float px){
@@ -220,6 +248,17 @@ else{
       }else if(fill==1){ /* storefront: kick rail or panelled bulkhead, glazing bars, transom, one of four doors, things stuck on the glass. Joinery and colours come from uShop rows +256 and +512 (core/signart.js) */
         int si=int(vX.z+vX.w*256.+.5)+int(ci+.5);vec4 sh=vX.z+vX.w>.5?texelFetch(uShop,ivec2(si&255,si>>8),0)*255.:vec4(floor(H2(ci,seed)*7.),H2(seed,ci)*255.,1.,0.);shT=int(sh.r+.5);shH=sh.g/255.;
         ivec2 sc_=ivec2(si&255,si>>8);bool sty=vX.z+vX.w>.5;vec4 sF=sty?texelFetch(uShop,sc_+ivec2(0,256),0):vec4(0.);acc=sty?texelFetch(uShop,sc_+ivec2(0,512),0):vec4(0.);acc.rgb=pow(acc.rgb,vec3(2.2));int sw=sty?int(sF.a*255.+.5):5;int wK=sw&3,wT=(sw>>2)&3,wP=(sw>>4)&3,wD=(sw>>6)&3;if(sty)frC=pow(sF.rgb,vec3(2.2));if(shT==12){wK=1;wD=0;}
+        if(shT==15){ /* stairs: behind the glazed door at the right-hand end a flight goes down; the rest of the painted front is another tenant's: glass with a door in it, and a side door */
+          float yy=q.y+b,hh=2.*b-.04,ax=abs(q.x),dx=ax-(al-.52),ww=al-1.31;
+          bool club=q.x>al-1.1;float jx=q.x+.12,jd=bx(jx,.50,fx.x),y0=mix(.16,.02,step(abs(jx),.50));
+          float gw=bx(ax,ww,fx.x)*bx(yy-.5*(hh+y0),.5*(hh-y0),fx.y),dLeaf=bx(dx,.47,fx.x)*bx(yy-1.11,1.11,fx.y),dTop=bx(dx,.47,fx.x)*bx(yy-.5*(hh+2.42),.5*(hh-2.42),fx.y);
+          fr=gw*max(max(1.-bx(ax,ww-.05,fx.x),1.-bx(yy-.5*(hh+y0),.5*(hh-y0)-.05,fx.y)),max(max(bx(ax-ww+.34,.028,fx.x),bx(yy-2.52,.035,fx.y)),step(yy,2.52)*max(bx(abs(jx)-.50,.03,fx.x),jd*max(1.-bx(jx,.40,fx.x),1.-bx(yy-1.35,1.12,fx.y)))));
+          fr+=dLeaf*(1.-bx(dx,.385,fx.x)*bx(yy-1.11,1.025,fx.y))+dTop*(1.-bx(dx,.425,fx.x)*bx(yy-.5*(hh+2.42),.5*(hh-2.42)-.045,fx.y)*(1.-bx(yy-2.80,.03,fx.y)));
+          solid=1.-min(1.,gw+dLeaf+dTop);solC=acc.rgb*(1.-.35*bx(ax-al+1.15,.008,fx.x)*near);solM=0;pull=max(bx(jx-.34,.014,fx.x)*bx(yy-1.15,.45,fx.y),bx(dx+.31,.015,fx.x)*bx(yy-1.12,.42,fx.y));
+          pane=vec2(ax>ww?9.*sign(q.x):floor(jx+.5)+3.*sign(q.x)*step(ww-.34,ax),step(2.52,yy));acc=vec4(0.);
+          if(ax<ww){shT=8;shp=vec4(q.x,yy,0.,ww+.5);shHt=3.2;shClr=0.;}else shp=vec4(q.x-(al-.52),yy,club?1.:0.,0.);
+          if(club){vec2 e=vec2(xl-(al-.52),yl+b-1.52);float ed=length(max(abs(e)-vec2(.165,.09),0.))-.03;dcl=vec4(mix(vec3(.62,.70,.68),vec3(.05,.06,.065),bx(ed+.016,.004,px)),clamp(.5-ed/px,0.,1.));} /* the club's card on the door glass */
+        }else{
         float hh=2.*b,yy=q.y+b;float bulk=wK==0?.14:wK==1?(shT==12?.30:.46):wK==2?.74:.05,ft=wK==3?.028:.05;float tr=wT>0&&hh>2.8?hh-(wT==3?.98:.62):hh+1.;float dside=fract(shH*7.3)<.5?-1.:1.;float dbl=step(2.2,al)*step(.45,fract(shH*17.));float dw=al<1.?min(.5,al-.07):mix(.50,.96,dbl);float dx=q.x-dside*(al-dw-(al<1.3?.05:.18));bool dr=sh.b>.5&&abs(dx)<dw+.05;
         float pcnt=max(1.,floor((2.*al)/(wP==0?2.3:wP==1?1.6:wP==2?1.05:.68)+.5)),pw=2.*al/pcnt;fr=max(1.-bx(q.x,al-ft,fx.x),max(bx(yy-tr,.03,fx.y),1.-bx(q.y,b-ft,fx.y)));if(wT==2)fr=max(fr,pc(q.x+al,pw/max(1.,floor(pw/.42+.5)),.014,fx.x)*step(tr,yy));
         if(!dr)fr=max(fr,pc(q.x+al,pw,wK==3?.009:wP==3?.04:.024,fx.x)*step(bulk,yy)*step(yy,wT==2?tr:99.));
@@ -234,7 +273,7 @@ else{
         if(near>.2&&yy<tr){float pn=floor((q.x+al)/pw),hp=H2(ci*3.1+pn,shH*91.),hq=fract(shH*53.);int id=-1;vec2 lp=vec2(mod(q.x+al,pw)-.5*pw,yy-.62);bool pv=shT==12||shT==8;
           if(dr){lp=vec2(dbl>.5?dx-.48:dx,yy-.58);id=pv?-1:hq<.35?6:hq<.6?12:-1;if(dbl>.5&&dx<0.){id=pv?-1:hq<.5?5:hq<.75?8:9;lp.x=dx+.48;}else if(id<0&&!pv)id=dbl>.5?12:hq<.8?8:9;}
           else if(hp<.44&&!pv)id=shT==0?(hp<.12?1:hp<.24?5:hp<.34?15:11):shT==1?(hp<.12?7:hp<.22?2:hp<.32?11:8):shT==4?(hp<.2?3:14):shT==6?(hp<.14?0:hp<.28?13:9):shT==5?(hp<.10?3:hp<.24?9:hp<.34?14:5):shT==2?(hp<.2?13:10):shT==13||shT==3||shT==11?(hp<.10?2:hp<.20?4:hp<.32?11:8):shT==14?(hp<.2?13:10):hp<.14?4:hp<.28?9:-1;
-          if(id>=0&&abs(lp.x)<min(.6,.5*pw+(dr?1.:0.))&&lp.y>0.&&lp.y<1.6)dcl=bArt(${DECAL}+(id>>3),vec2(float(id&3)*1.2+.6+lp.x,lp.y+((id&7)<4?1.6:0.)),max(0.,log2(px)+uShopLod));}
+          if(id>=0&&abs(lp.x)<min(.6,.5*pw+(dr?1.:0.))&&lp.y>0.&&lp.y<1.6)dcl=bArt(${DECAL}+(id>>3),vec2(float(id&3)*1.2+.6+lp.x,lp.y+((id&7)<4?1.6:0.)),max(0.,log2(px)+uShopLod));}}
       }else if(fill==2||fill==8){ /* lobby glazing, entrance doors */
         float hh=2.*b,yy=q.y+b;float p=2.*al/max(1.,floor(2.*al/(fill==8?1.:1.55)+.5));fr=max(1.-bx(q.x,al-.05,fx.x),1.-bx(q.y,b-.05,fx.y));fr=max(fr,pc(q.x+al,p,fill==8?.045:.025,fx.x)*(fill==8?1.:1.));fr=max(fr,bx(yy-2.5,.05,fx.y));
         if(fill==8){fr=max(fr,bx(yy-.12,.12,fx.y));fr=max(fr,pc(q.x+al-.5*p,p*2.,.0,fx.x));pull=(pc(q.x+al-p,2.*p,.12,fx.x)-pc(q.x+al-p,2.*p,.09,fx.x))*bx(yy-1.1,.35,fx.y);}
@@ -259,8 +298,8 @@ else{
       vec3 Ng=N;if(px<.5){vec2 j=vec2(H2(pane.x+seed*1.3+ci,pane.y+3.),H2(pane.x*3.+7.,pane.y+seed+ci))-.5;float am=1.-smoothstep(.12,.5,px);vec2 wv=vec2(sin(u*2.1+j.x*40.+1.7*sin(v*1.3+j.y*9.)),sin(v*2.6+j.y*50.+1.5*sin(u*1.1+j.x*13.)))*.35;float old=rk>.5&&rk<1.5&&!shop?3.4:1.;Ng=normalize(N+am*(T*(j.x*.030+wv.x*.009*old)+vec3(0.,j.y*.026+wv.y*.007*old,0.)));}
       vec3 R=reflect(-V,Ng);if(dot(R,N)<0.)R=reflect(R,N);float cs=clamp(dot(Ng,V),0.,1.);float F=F0+(1.-F0)*pow(1.-cs,5.);
       vec3 inC;float D1=1.-uNight,wL=clamp(1.-px*(shop?4.:7.),0.,1.);vec3 warm=roomK<.5?vec3(1.,.88,.70):roomK<1.5?vec3(1.,.70,.40):vec3(1.,.80,.55);warm=mix(warm,warm.zyx*vec3(.9,1.,1.1),step(.88,wid3)*.35);vec4 dsp=vec4(0.);
-      vec3 av=vec3(.40,.36,.31)*(uHorizon*.10*D1+warm*lit*((roomK>1.5||shop?.10:.045)*D1+(shT==12?.02:.34)*uNight)*(.7+.6*wid3));if(shop)av*=shT==12?.6:1.1;
-      if(wL>0.){vec3 rd=vec3(-vt.xy,vt.z);inC=mix(av,shop?bShop(shp.xy,shp.z,shp.w,rd,shHt,shT==7||shT==8?6.5:5.2,shT,shH,px,shClr,acc,dsp):bRoom(rp,rd,rs,wid*91.+seed,roomK,lit,px+.01)*1.15,wL);dsp.a*=wL;}else inC=av;
+      vec3 av=vec3(.40,.36,.31)*(uHorizon*.10*D1+warm*lit*((roomK>1.5||shop?.10:.045)*D1+(shT==12?.02:.34)*uNight)*(.7+.6*wid3));if(shop)av*=shT==12?.6:shT==15?(shp.z>.5?1.1:.08):1.1;
+      if(wL>0.){vec3 rd=vec3(-vt.xy,vt.z);inC=mix(av,shT==15?(shp.z>.5?bStair(shp.xy,rd,px):av):shop?bShop(shp.xy,shp.z,shp.w,rd,shHt,shT==7||shT==8?6.5:5.2,shT,shH,px,shClr,acc,dsp):bRoom(rp,rd,rs,wid*91.+seed,roomK,lit,px+.01)*1.15,wL);dsp.a*=wL;}else inC=av;
       inC*=tint*(1.-F);
       vec3 mir=bMirror(R,v,shop?0.:clamp(log2(px*60.),0.,3.))*mix(vec3(1.),tint,.25);
       oC=vec3(.004);oR=.09;if(shop){inC*=1.-dcl.a;oC=mix(dsp.rgb*dsp.a*.80,dcl.rgb*.85,dcl.a)*(1.-F);inC+=oC*(1.-dsp.a*0.)*vec3(1.,.8,.55)*.10*uNight+dcl.rgb*bGlow(dcl.rgb)*dcl.a*.5;}

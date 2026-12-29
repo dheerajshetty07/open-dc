@@ -10,7 +10,7 @@ import { RU, StreetCube } from '../core/reflect.js';
 import { AU, loadShopArt } from '../core/shopart.js';
 const tex = (a, w, h, fmt) => { const t = new THREE.DataTexture(a, w, h, fmt); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
 const hex = h => { const n = parseInt((h || '#1f4a33').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
-const U = { uRec: { value: null }, uRoof: { value: null }, uBState: { value: null }, uShop: { value: null }, ...RU, ...AU };
+const U = { uRec: { value: null }, uRoof: { value: null }, uBState: { value: null }, uShop: { value: null }, uOwn: { value: 0 }, ...RU, ...AU };
 const mk = far => patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'facade', vertexPars: VERT_PARS, vertex: VERT, fragmentPars: FRAG_PARS, surface: SURF, uniforms: { ...U, uFar: { value: far } } });
 const mkShadow = far => { const m = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uFar: { value: far } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float bid;uniform highp sampler2D uBState;uniform float uFar;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HIDE); }; m.customProgramCacheKey = () => 'facadeshadow'; return m; };
 const detMat = () => { const m = patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'facadedetail',
@@ -34,14 +34,14 @@ export default {
     this.app = app; this.pend = 1; const test = app.params.get('bld') === 'test', sfx = test ? 'test' : '';
     const [rec, lm, signs, brands] = await Promise.all([loadDCB(`data/bldrec${test ? '_test' : ''}.bin`), fetch('data/landmarks/index.json').then(r => r.ok ? r.json() : []).catch(() => []), test ? null : fetch('data/bldsigns.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('data/brands.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
     if (!rec) { this.pend = 0; return console.warn('no bldrec.bin'); }
-    const ra = new Uint8Array(rec.bufs.rec.array), n = ra.length / 32, h = Math.ceil(n / 256); this.n = n; this.signs = signs || {}; this.shopD = new Uint8Array(65536 * 12); U.uShop.value = tex(this.shopD, 256, 768, THREE.RGBAFormat);
+    const ra = new Uint8Array(rec.bufs.rec.array), n = ra.length / 32, h = Math.ceil(n / 256); this.n = n; U.uOwn.value = n - (rec.meta.own || 0); this.signs = signs || {}; this.shopD = new Uint8Array(65536 * 12); U.uShop.value = tex(this.shopD, 256, 768, THREE.RGBAFormat);
     const full = new Uint8Array(2048 * h * 4); full.set(ra); U.uRec.value = tex(full, 2048, h, THREE.RGBAFormat); const rf = new Uint8Array(256 * h * 4); rf.set(rec.bufs.roof.array); U.uRoof.value = tex(rf, 256, h, THREE.RGBAFormat);
     this.state = new Uint8Array(256 * h); this.hidden = []; if (!test) for (const m of Array.isArray(lm) ? lm : lm.landmarks || []) for (const b of m.replaces || []) { const i = +String(b).slice(1); if (i < n) { this.state[i] = 2; this.hidden.push(i); } } U.uBState.value = tex(this.state, 256, h, THREE.RedFormat);
     this.mat = mk(0); this.fmat = mk(1); this.smat = mkShadow(0); this.fsmat = mkShadow(1); this.dmat = detMat();
     this.farG = new THREE.Group(); this.farG.name = 'bldfar'; this.detG = new THREE.Group(); this.detG.name = 'blddetail'; app.scene.add(this.farG, this.detG);
     const src = `const SIGN=(${signArt.toString()})();(${bldWorker.toString()})()`; this.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); this.w.onmessage = e => this.msg(e.data); this.w.onerror = e => { console.error('bldworker', e.message, e.lineno); this.pend = 0; };
     const t = test ? null : app.terrain; const entA = rec.bufs.ent ? rec.bufs.ent.array.slice() : new Uint8Array(n);
-    this.w.postMessage({ t: 'init', rec: full, ent: entA, awn: AWN_PAL.map(hex), frames: FRAME_PAL.map(hex), hide: this.hidden, signs, brands, terrain: t ? { w: t.w, h_: t.h_, step: t.step, scale: t.scale, h: t.h, xmin: XMIN, zmin: ZMIN } : { w: 2, h_: 2, step: 1e5, scale: 1, h: new Float32Array(4).fill(10), xmin: XMIN, zmin: ZMIN } });
+    this.w.postMessage({ t: 'init', rec: full, own: U.uOwn.value, ent: entA, awn: AWN_PAL.map(hex), frames: FRAME_PAL.map(hex), hide: this.hidden, signs, brands, terrain: t ? { w: t.w, h_: t.h_, step: t.step, scale: t.scale, h: t.h, xmin: XMIN, zmin: ZMIN } : { w: 2, h_: 2, step: 1e5, scale: 1, h: new Float32Array(4).fill(10), xmin: XMIN, zmin: ZMIN } });
     this.layer = app.tiles.register({ name: 'bld', dir: 'bld' + sfx, radius: 620, hyst: 90, build: (d, i, j, g) => this.build(d, i, j, g), unload: r => this.unload(r) }); await app.tiles.loadIndex(this.layer);
     if (!test) this.loadFar(app); this.cube = new StreetCube(app); this.pend++; loadShopArt(app.quality.name).then(() => { this.pend--; }); this.pend--;
   },
