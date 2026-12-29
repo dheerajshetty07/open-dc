@@ -54,6 +54,11 @@ def build(r):
                 for k in offs: boxy(p+v*k,u,.65,.65,y0-.6,y1,6,(150,145,134))
                 boxy(p,u,.8,hv,y1-1.1,y1+.1,6,(154,149,138))
             else: done.append(p); boxy(p,u,1.1,hv,-1.5,y1-1.,6,(156,150,138)); boxy(p,u,1.5,hv+.6,-1.5,1.6,3,(140,136,128)); boxy(p,u,1.,hv+.3,y1-1.1,y1+.1,6,(154,149,138))
+    from ground_marks import BASKET # the iron kerb pieces behind the slotted grates
+    for x,z,hood in BASKET:
+        if not hood: continue
+        E=min((r.f[k][0].boundary for k in r.t.query(Point(x,z),predicate="dwithin",distance=1.5) if r.f[k][5] in("street","inter")),key=lambda g:g.distance(Point(x,z))); s=E.project(Point(x,z)); e,f=[np.array(E.interpolate(s+d).coords[0]) for d in(-.3,.3)]; u=(f-e)/np.linalg.norm(f-e); e=(e+f)/2; k=np.array([-u[1],u[0]]); k=k if k@(np.array([x,z])-e)>0 else -k; y=float(r.h("Hr",(e+k*.3)[None])[0])
+        boxy(e-k*.13,u,.68,.15,y-.1,y+.168,0,(30,30,31)); a,b=e+k*.026-u*.6,e+k*.026+u*.6; q([[a[0],y+.12,a[1]],[b[0],y+.12,b[1]],[b[0],y+.01,b[1]],[a[0],y+.01,a[1]]],np.array([k[0],0,k[1]]),0,(3,3,3))
     return B
 def quads(out,X,N,mat,col):
     """X n x 4 x 3 corners, N n x 3 outward normals"""

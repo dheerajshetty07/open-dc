@@ -91,4 +91,4 @@ if __name__=='__main__':
     a=sys.argv[1]
     if a=='crowns': crowns()
     else:
-        import trees_build,metro_trees; trees_build.build(); metro_trees.main()
+        import trees_build,metro_trees,tree_fixes; trees_build.build(); metro_trees.main(); tree_fixes.main()

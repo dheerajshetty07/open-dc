@@ -13,6 +13,7 @@ from config import *
 TYPES=json.load(open(ROOT/"src/models/props/types.json")); TID={n:i for i,n in enumerate(TYPES)}
 RES=.25; MG=32; N=int((TILE+2*MG)/RES); PI=math.pi
 D=None; CEN=(-1700,2900,-2700,800)  # downtown box for denser furniture
+LAMPS=[(-1977.7,-1286.6,{"highway":"street_lamp"})]  # posts neither the city nor OSM lists, off the 2025 orthophoto: at the bridge to Thompson Boat Center
 rot=lambda dx,dz: math.atan2(dx,dz)  # yaw whose local +z points along (dx,dz)
 def hsh(*a):
     v=0.0
@@ -335,7 +336,7 @@ def tile(ij):
             wood=pt=="WP" or a["POLECOMPOSITION"]=="Wood"; s=min(max((h or 30)/30,.8),1.34); add("cobra2" if two else "cobrawood" if wood else "cobra",*q,yaw,sx=s,sy=s,a=cc)
         LG.append((*q,up,n))
     if LG: LP=np.array([(q[0],q[1]) for q in LG])
-    for x,z,t in mine(D["poi"]):
+    for x,z,t in mine(D["poi"]+LAMPS):
         if t.get("highway")=="street_lamp" and (not LG or np.hypot(LP[:,0]-x,LP[:,1]-z).min()>9):
             q=snap(x,z,.4,2.5,.4)
             if q: add("globe1",*q,hsh(x,z)*6.28,sx=.8,sy=.8,a=1)
