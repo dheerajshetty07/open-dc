@@ -20,6 +20,8 @@ Photographs from Wikimedia Commons, Panoramax and similar sites were looked at t
 
 For the United States Institute of Peace, we adapted the 2025 aerial and 2024 survey heights. We checked the façades, lettering and forecourt against [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:United_States_Institute_of_Peace_Headquarters). The emblem is a simplified drawing. No photos or logo files are included.
 
+For Anderson House, we adapted DC OCTO footprint 5445, the detailed roof shapes, the 2025 aerial and 2024 survey heights. We checked the façades, court and garden front against [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Larz_Anderson_House_-_Society_of_the_Cincinnati_%2853822777583%29.jpg) and the [Historic American Buildings Survey](https://www.loc.gov/pictures/item/dc0009/) photos hosted there. No photos are included.
+
 For One Franklin Square, we adapted DC OCTO footprint 2656, the 2025 aerial and 2024 survey heights. We checked the façade against [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:One_Franklin_Square) and the entrance against [The Washington Post’s exterior photo](https://www.washingtonpost.com/pr/2025/03/06/posts-investigations-team-announces-expansion/), [door detail](https://www.washingtonpost.com/opinions/2024/11/01/washington-post-digital-subscribers-endorsement/) and [west tower description](https://www.washingtonpost.com/news/digger/wp/2015/09/04/inside-the-wild-ride-that-landed-the-washington-post-on-k-street/). The lettering uses system fonts. No photos or logo files are distributed.
 
 ### Overture Maps places, by source
