@@ -1,5 +1,5 @@
 # Puts the static copy on GitHub Pages after every push to main, once CI has passed. To deploy by hand: Actions tab, "Deploy to GitHub Pages", Run workflow.
-# First set Settings > Pages > Source to "GitHub Actions".
+# Forks skip the automatic deploy. To deploy a fork by hand, first set its Settings > Pages > Source to "GitHub Actions".
 name: Deploy to GitHub Pages
 on:
   push:
@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ci:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.fork # when this is skipped, deploy is too
     uses: ./.github/workflows/ci.yml
     with:
       pages: true
