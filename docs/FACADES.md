@@ -88,7 +88,7 @@ An 1880s painted rowhouse: only three facts known, the rest stays automatic.
 ```
 
 ## How it fits together (for maintainers)
-`facade_spec.py encode()` packs a spec into 32 bytes; `bldrec.bin` holds `rec` (8 RGBA texels per id, 256 ids per row; the last `own` records belong to single walls, listed as `w` in `bldsigns.json`), `roof` (roof colour and material), `ent` (front bearing / 2 + 1). The vertex shader in `src/core/facade.glsl.js` reads the record and fits bays; `fit()` in `src/modules/bldworker.js` must mirror it, because the worker places doors, stoops, awnings and signs. Order of truth: `facades/*.json` > names in `NAMED` > rules.
+`facade_spec.py encode()` packs a spec into 32 bytes; `bldrec.bin` holds `rec` (8 RGBA texels per id, 256 ids per row; the last `own` records belong to single walls, listed as `w` in `bldsigns.json`), `roof` (roof colour and material), `ent` (front bearing / 2 + 1). The vertex shader in `src/core/facade.glsl.js` reads the record and fits bays; `fit()` in `src/modules/bldworker.js` must mirror it, because the worker places doors, stoops, awnings and signs. Order of truth: `facades/*.json` > names in `NAMED` > rules. A new field that `facades.py` handles itself, like `floors` and `fronts`, is taken out in `split()` in `facade_spec.py`; the tests use the same function.
 
 | Byte | Content |
 |---|---|

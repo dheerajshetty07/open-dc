@@ -7,7 +7,7 @@ from shapely.geometry import Polygon,Point
 from shapely.strtree import STRtree
 from config import RAW,OUT,ROOT,loc,ll,TILE,E0,N1,XMIN,ZMIN
 from dcb import write
-from facade_spec import P,DEFAULT,encode,rgb,MATS
+from facade_spec import P,DEFAULT,encode,front,rgb,split,MATS
 def H(*k):
     return int.from_bytes(hashlib.blake2b("|".join(map(str,k)).encode(),digest_size=6).digest(),"big")/2**48
 def ch(k,opts):
@@ -244,18 +244,16 @@ def main():
             s={"preset":ch((m["id"],"sv"),[("shop-victorian",4),("shop-1920s",1)]),"wall":s.get("wall",BRICK[0][0]),"wallMat":s.get("wallMat","brick"),"base":ch((m["id"],"sb"),["#2d2f31","#1f3a30","#5a2326","#23324a","#e0d9c9","#6b5a48","#3a3230"]),"frame":s.get("frame","white"),"awning":ch((m["id"],"aw"),[("none",3),"green","burgundy","navy","black","cream","red"])}
             if s["preset"]=="shop-1920s": s["bay"]=2.6
         if s.get("ground",P[s["preset"]].get("ground"))!="retail" and m.get("nshops",0) and (m["id"] in FRONTS or m["use"] in("hotel","office","apartments","retail","other") and (m["nshops"]>1 or max(q["score"] for q in shops[k])>=3)): s["ground"]="retail"
-        ov=OV.get(m["id"])
+        ov=OV.get(m["id"]); fronts=[]; wl=[]
         if ov:
             if "preset" in ov: s={}
-            s={**s,**ov}; 
+            fields,fl,fronts=split(ov); s={**s,**fields}
             if "floor" in ov or "floors" in ov: s["_ov"]=1
-            fl=s.pop("floors",None)
             if fl:
                 b={**DEFAULT,**P.get(s.get("preset"),{}),**s}; g,cp=b["groundH"],b["corniceH"]; nn=fl if b["ground"]=="rowhouse" else fl-1; s["floor"]=round((m["h"]-max(0,min((m.get("g") or [0,m["base"]])[1]-m["base"],m["h"]*.35))-g-cp)/max(1,nn),3)
-        fronts=s.pop("fronts",[]); wl=[]
         try:
             f=fitted(s,m); rec[i]=encode(f,i*37)
-            for w in fronts: o={**P[w["preset"]],**{a:v for a,v in w.items() if a!="at"}}; wl.append([*w["at"],len(rec)+len(own)]); own.append(encode(o,i*37))
+            for w in fronts: x,z,o=front(w); wl.append([x,z,len(rec)+len(own)]); own.append(encode(o,i*37))
             if f["ground"]=="retail" and k in shops and "shops" not in (ov or {}):
                 by=collections.Counter(q["st"] for q in shops[k])
                 while f["shopBays"]>1:
