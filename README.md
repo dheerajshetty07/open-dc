@@ -59,7 +59,25 @@ npm run build
 
 This writes `dist/`: the page, one script and the data, about 400 MB in some 4,300 files. Put the folder on any web host. All paths are relative, so it also works in a subfolder. To try it: `python3 -m http.server 8000 -d dist`. The browser loads only the parts near you: in one test on the Mall the first view took about 80 MB.
 
-`.github/workflows/pages.yml` puts the same folder on GitHub Pages. It runs only when someone starts it by hand.
+`.github/workflows/pages.yml` puts the same folder on GitHub Pages after every push to `main`, if the checks pass. Forks skip this. To publish your fork, set its Settings > Pages > Source to "GitHub Actions" and start the workflow by hand.
+
+### Check a change
+
+```sh
+npm run lint
+npm test
+```
+
+If you changed `pipeline/` or `facades/`, also run the Python checks:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/ruff check .
+.venv/bin/python -m unittest discover -s test
+```
+
+`.github/workflows/ci.yml` runs all of these and a full build on every pull request.
 
 ## What is real and what is not
 
@@ -111,6 +129,7 @@ Python scripts in `pipeline/` turn the downloaded data into small binary tiles, 
 | `facades/` | descriptions of ordinary building fronts |
 | `pipeline/` | scripts that make the data |
 | `tools/` | server, static build, landmark baking, screenshots |
+| `test/` | automatic tests |
 | `docs/` | how the parts work. Start with [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 
 ### Rebuild the data
