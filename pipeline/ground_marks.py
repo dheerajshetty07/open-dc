@@ -5,6 +5,7 @@ from shapely.geometry import LineString,Point,box
 from shapely.strtree import STRtree
 import ground as g_,ground_bike
 from config import *
+BASKET=[(-1977.75,-1285.15,0),(-1976.55,-1281.95,1)] # large slotted grates (x,z, 1 with an iron opening in the kerb) that the survey lacks: at the bridge to Thompson Boat Center, off the 2025 orthophoto and a 2010 photo
 W=(205,204,197); Y=(196,142,38); RED=(112,48,42); GRN=(48,104,70)
 class M:
     def __init__(s,r,i,j,out,dout):
@@ -226,6 +227,12 @@ def kerbs(m,out):
         c=Point(g[q]); i=T.query_nearest(c,max_distance=3.,all_matches=False)
         if not len(i): continue
         i=i[0]; u=(p1[i]-p0[i])/ln[i]; e=p0[i]+u*np.clip((np.array(g[q])-p0[i])@u,.5,max(.5,ln[i]-.5))+n[i]*.05; w=n[i]*.48; m.quads([[e-u*.6,e+u*.6,e+u*.6+w,e-u*.6+w]],"grate",(70,68,66),.004)
+    for x,z,_ in BASKET:
+        if not m.mine(x,z): continue
+        c=np.array([x,z]); i=T.nearest(Point(x,z)); u=(p1[i]-p0[i])/ln[i]; k=n[i]; e=p0[i]+u*((c-p0[i])@u)+k*.05; R=lambda a0,a1,b0,b1:[e+u*a0+k*b0,e+u*a1+k*b0,e+u*a1+k*b1,e+u*a0+k*b1]; L,W=.55,.92; a=np.linspace(-L,L,10) # half length along the kerb, width, slats
+        ends=np.array(R(-L,L,.35,W)); yr=m.r.h("Hr",ends); C=np.c_[ends,np.ones(4)]; pl=np.linalg.lstsq(C,yr,rcond=None)[0]; iron=(74,67,60) # one plane at road level: at the kerb the surface under a corner may be the kerb's
+        for A,col,up in(([R(-L-.05,L+.05,-.02,W+.05)],iron,.006),([R(-L,L,.03,W)],(9,9,9),.0145),([R(q-.012,q+.012,.03,W) for q in a[1:-1]]+[R(a[q],a[q+1],b-.014,b+.014) for q in range(9) for b in((.26,.49,.72) if q%2 else (.15,.38,.61,.84))],iron,.023)):
+            A=np.array(A); m.quads(A,"paint",col,up,A@pl[:2]+pl[2])
 def courts(m):
     r=m.r
     if not hasattr(r,"ct"): r.cq=[(k,g) for k,g in r.V["rec"] if k in("Basketball court","Tennis court")]; r.ct=STRtree([g for k,g in r.cq])

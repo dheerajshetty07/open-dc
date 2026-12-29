@@ -5,7 +5,7 @@ deck bufs  dpos dnrm dcol didx (bridges, casts shadow)      mark bufs mpos mcol 
 import json,pickle,sys,time,math,numpy as np,shapely,triangle
 from shapely.strtree import STRtree
 from shapely.geometry import Polygon,LineString,Point,box
-import dcb
+import dcb,ground_bridges
 from config import *
 C=RAW/"cache"/"ground"; Q=240.; G64=1/64
 MAT=dict(paint=0,granite=3,brick=4,concrete=6,asphalt=14,sidewalk=15,paver=16,grass=17,gravel=18,water=19,wood=20,cobble=25,mulch=28,lineWhite=31,lineYellow=32,busRed=33,bikeGreen=34,plaza=35,flowers=36,exposed=37,court=38,sand=39,turf=40,dark=41,ramp=42,cover=43,grate=44,elm=45,limestone=2)
@@ -331,7 +331,7 @@ def tile(r,i,j):
     barriers(r,out,bx)
     dout=Out(cx,cz)
     if DF: deck(r,dout,dk,DF,bx)
-    import ground_bridges; ground_bridges.emit(r,dout,i,j)
+    ground_bridges.emit(r,dout,i,j)
     b=out.bufs(); b.update(dout.bufs("d")); from ground_marks import marks; mk=marks(r,i,j,out,dout); b.update(mk.bufs("m")); b.pop("mnrm",None)
     wl=getattr(out,"wall",[])+getattr(dout,"wall",[])
     if wl: b["wall"]=np.vstack(wl).astype(np.float32)
@@ -350,7 +350,7 @@ def barriers(r,out,bx):
     if not hasattr(r,"bt"): r.bt=STRtree([g for k,g in r.V["barrier"]])
     for k in r.bt.query(bx,predicate="intersects"):
         kind,g=r.V["barrier"][k]
-        if kind.startswith("Hidden"): continue
+        if kind.startswith("Hidden") or any(g.distance(Point(*s["at"]))<4 for s in ground_bridges.CABLE): continue
         g=g.intersection(bx)
         if not hasattr(r,"wat"): r.wat=shapely.STRtree([x[0] for x in r.f if x[4]=="W"]); r.watg=[x[0] for x in r.f if x[4]=="W"]
         for w in r.wat.query(g,predicate="intersects"): q=r.watg[w].intersection(bx.buffer(3)).buffer(-.8); dn=[r.deck[d].buffer(.4) for d in r.dt.query(q,predicate="intersects")] if not q.is_empty else []; g=g.difference(q.difference(shapely.unary_union(dn)) if dn else q)
@@ -371,23 +371,17 @@ def barriers(r,out,bx):
 def out_y(o): return np.vstack(o.p)[:,1]/Q
 FOOT=("footway","path","steps","pedestrian","cycleway")
 def bare(r,dk,DF):
-    """surface for road bridges over which the survey draws no road or sidewalk: a lane where an OSM road crosses, and the sidewalk carried on from where the surveyed one meets the deck.
+    """surface for road bridges over which the survey draws no road or sidewalk: a concrete lane as wide as the road that meets the deck where an OSM road crosses, and a raised walk on what is left at its sides.
     Other bare decks stay open: railways are drawn by life.py and metro.js, links between buildings are not streets, and on the footbridges left the laser saw tree tops or a ramp that ends above the path"""
     if not hasattr(r,"hwb"): r.hwb=[(t,l) for t,l in r.V["hw"] if t.get("bridge") not in(None,"no") and t.get("highway") not in(None,"construction","proposed","corridor")]; r.hbt=STRtree([l for t,l in r.hwb]); r.rwt=STRtree([g for k,g in r.V["railroads"]])
     o=[]
     for D in parts(dk):
         if any(q.area>.05 for g,_,_ in DF if g.intersects(D) for q in parts(g.intersection(D))) or len(r.rwt.query(D,predicate="intersects")): continue
-        B=shapely.unary_union([r.deck[k] for k in r.dt.query(D,predicate="intersects") if r.deck[k].intersection(D).area>.05]); foot=[];road=[]
-        for k in r.hbt.query(B,predicate="intersects"):
-            t,l=r.hwb[k]
-            if l.intersection(B).length>3: E=shapely.get_coordinates(l)[[0,-1]]; (foot if t["highway"] in FOOT else road).append((E[1]-E[0])/np.linalg.norm(E[1]-E[0]))
-        if not road: continue
-        ang=lambda u:int(round((math.atan2(u[1],u[0])%math.pi)/math.pi*255)); on=sorted(((B.boundary.intersection(r.f[k][0].buffer(.02)),r.f[k]) for k in r.t.query(B,predicate="dwithin",distance=.02) if r.f[k][5] in("street","inter","drive","alley","lot","walk")),key=lambda q:-q[0].length); on=[q for q in on if q[0].length>.5]
-        m,c=next((f[2:4] for e,f in on if f[5]!="walk"),("asphalt",(82,83,85))); o.append((D,34,(m,c,"D",0,ang(road[0]))))
-        for e,f in on:
-            if f[5]!="walk" or not foot: continue
-            u=foot[0]*B.length; p=shapely.get_coordinates(e); g=shapely.MultiPoint(np.vstack([p-u,p+u])).convex_hull.intersection(D)
-            if g.area>.3: o.append((g,30,(f[2],f[3],"D+",0,ang(u)))); r.hold.append((e,f[0]))
+        B=shapely.unary_union([r.deck[k] for k in r.dt.query(D,predicate="intersects") if r.deck[k].intersection(D).area>.05])
+        if not any(r.hwb[k][0]["highway"] not in FOOT and r.hwb[k][1].intersection(B).length>3 for k in r.hbt.query(B,predicate="intersects")): continue
+        c=shapely.get_coordinates(B.minimum_rotated_rectangle); u=max(c[1]-c[0],c[2]-c[1],key=np.linalg.norm); u=u/np.linalg.norm(u); ang=int(round((math.atan2(u[1],u[0])%math.pi)/math.pi*255)); on=[(B.boundary.intersection(r.f[k][0].buffer(.02)),r.f[k]) for k in r.t.query(B,predicate="dwithin",distance=.02) if r.f[k][5] in("street","inter","drive","alley","lot","walk")]; walk=[q for q in on if q[1][5]=="walk" and q[0].length>.5]
+        e=min((q[0] for q in on if q[1][5]!="walk" and q[0].length>2.5),key=lambda e:e.length,default=None); p=shapely.get_coordinates(e if e is not None else B); lane=shapely.MultiPoint(np.vstack([p-u*B.length,p+u*B.length])).convex_hull.intersection(D)
+        o.append((lane,34,("concrete",(132,130,124),"D",0,ang))); o+=[(g,30,(*(walk[0][1][2:4] if walk else ("sidewalk",(160,154,143))),"D+",0,ang)) for g in parts(D.difference(lane)) if g.area>.3]; r.hold+=[(e,f[0]) for e,f in walk]
     return o
 def deck(r,out,dk,DF,bx):
     for D in parts(dk):
@@ -401,12 +395,13 @@ def deck(r,out,dk,DF,bx):
             if not len(wp): return y
             d=np.linalg.norm(P[:,None]-wp[None],axis=2) if len(P)*len(wp)<4e7 else np.linalg.norm(P[:,None]-wp[None,::4],axis=2); g_=wg if d.shape[1]==len(wg) else wg[::4]; k=d.argmin(1); m=d[np.arange(len(P)),k]; return y+g_[k]*(1-sst(np.clip(m/14,0,1)))
         P,y,li,vi,be,idx,inv=emit(r,out,V,t,tl,labels,fix)
-        th=1.1 if D.area>1500 else .7; n=len(P); yu=y-th-np.array([.15 if labels[l][2]=="D+" else 0. for l in li]); out.add(np.c_[P[:,0],yu,P[:,1]],np.tile([0,-1,0],(n,1)),MAT["concrete"],0,(150,145,134),0,idx[:,[0,2,1]])
+        S=next((s for s in ground_bridges.CABLE if D.contains(Point(*s["at"]))),None); th=.14 if S else 1.1 if D.area>1500 else .7; n=len(P); yu=y-th-np.array([.15 if labels[l][2]=="D+" else 0. for l in li]); out.add(np.c_[P[:,0],yu,P[:,1]],np.tile([0,-1,0],(n,1)),MAT["concrete"],0,(150,145,134),0,idx[:,[0,2,1]])
         # sides: fascia, and a parapet unless welded
         p0,p1=P[be[:,0]],P[be[:,1]]; mid=(p0+p1)/2; ob=(np.abs(mid[:,0]-bx.bounds[0])<.03)|(np.abs(mid[:,0]-bx.bounds[2])<.03)|(np.abs(mid[:,1]-bx.bounds[1])<.03)|(np.abs(mid[:,1]-bx.bounds[3])<.03)
         be=be[~ob]; p0,p1=P[be[:,0]],P[be[:,1]]; dv=p1-p0; ln=np.linalg.norm(dv,axis=1); ok=ln>.02; be,p0,p1,dv,ln=be[ok],p0[ok],p1[ok],dv[ok],ln[ok]; no=np.c_[-dv[:,1],dv[:,0]]/ln[:,None]; mid=(p0+p1)/2; outp=mid+no*1.0; ym=(y[be[:,0]]+y[be[:,1]])/2; dRo=r.h("dR",outp); gnd=np.where(dRo<1.2,r.h("Hr",outp),r.h("Hb",outp)); other=np.array([len(r.dt.query(Point(*q),predicate="intersects"))>0 for q in mid+no*.6])
         weld=((np.abs(gnd-ym)<.95)&(dRo<3))|other
         quad(out,p0,p1,y[be[:,0]]-th-.16,y[be[:,1]]-th-.16,y[be[:,0]]+.0,y[be[:,1]]+.0,no,MAT["concrete"],(164,158,146))
+        if S: ground_bridges.cable(r,out,S,D,P,y); continue
         s=~weld
         if s.any():
             hgt=.95; q0,q1,m=p0[s],p1[s],no[s]; a,b=y[be[s,0]],y[be[s,1]]; out.__dict__.setdefault("wall",[]).append(np.c_[q0,q1,np.minimum(a,b)-.8,np.maximum(a,b)+hgt]); w=.28; i0,i1=q0-m*w,q1-m*w; c=(186,180,168)

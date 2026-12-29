@@ -92,7 +92,7 @@ Counted from the data files on 27 December 2026:
 |---|---|
 | Buildings | 35,246 |
 | Landmarks and other sites modelled one by one | 185 |
-| Trees | 90,960 |
+| Trees | 90,966 |
 | Shop signs with a real name | 2,797 |
 | Metro stations | 25 |
 | Bus routes / stops | 41 / 631 |
