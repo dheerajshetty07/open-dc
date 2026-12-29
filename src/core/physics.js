@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { loadDCB } from './dcb.js';
 const { min, max, abs, hypot, floor, sqrt, sin, cos } = Math, V3 = THREE.Vector3;
-const CELL = 8, STEP = 0.45;
+export const STEP = 0.45; const CELL = 8;
 const ray = new THREE.Ray(), box = new THREE.Box3(), seg = new THREE.Line3(), tp = new V3(), cp = new V3(), nrm = new V3(), tmp = new V3();
 
 /** 2D grid over primitives (CSR). kind: 0 segs stride 6, 1 boxes stride 7, 2 cyl stride 5 */
@@ -33,19 +33,19 @@ class Soup {
 
 export class Physics {
   constructor(app) {
-    this.app = app; this.soups = new Map(); this.grids = new Map(); this.holes = new Map(); this.lm = new Map(); this.queue = []; this.t = 0; this.dyn = []; this.roofs = new Map();
+    this.app = app; this.soups = new Map(); this.grids = new Map(); this.holes = new Map(); this.lm = new Map(); this.queue = []; this.t = 0; this.dyn = []; this.roofs = new Map(); this.rev = 0; // rev counts changes to the finished meshes
     const R = app.colliders; R.onadd = (k, v) => this.add(k, v); R.onremove = k => this.remove(k); for (const [k, v] of R.items) this.add(k, v);
     app.waterDepth ||= (x, z, y) => y !== undefined && y > app.terrainY(x, z) + .9 ? 0 : this.wade(x, z); loadDCB('data/waterdepth.bin').then(d => { if (d) this.wd = { ...d.meta, a: d.bufs.d.array }; }).catch(() => {});
   }
   /** metres of water over the bed at (x,z), 0 on land */
   wade(x, z) { const w = this.wd; if (!w) return 0; const u = (x - w.x) / w.s - .5, v = (z - w.z) / w.s - .5, i = floor(u), j = floor(v); if (i < 0 || j < 0 || i >= w.w - 1 || j >= w.h - 1) return 0; const o = j * w.w + i, a = w.a, fu = u - i, fv = v - j; return ((a[o] * (1 - fu) + a[o + 1] * fu) * (1 - fv) + (a[o + w.w] * (1 - fu) + a[o + w.w + 1] * fu) * fv) / 64; }
   add(k, v) { this.remove(k); if (v.mesh) { const g = v.mesh.isMesh ? v.mesh.geometry : v.mesh, s = new Soup(k, { array: g.attributes.position.array, itemSize: g.attributes.position.isInterleavedBufferAttribute ? 3 : g.attributes.position.itemSize }, g.index?.array, v.mesh.isMesh ? v.mesh.matrixWorld.clone() : v.matrix || null); this.soups.set(k, s); this.queue.push(s); } const G = []; if (v.segs?.length) G.push(new Grid(v.segs, 0)); if (v.boxes?.length) G.push(new Grid(v.boxes, 1)); if (v.cyl?.length) G.push(new Grid(v.cyl, 2)); if (G.length) this.grids.set(k, G); if (v.holes?.length) this.holes.set(k, new Grid(Float32Array.from({ length: v.holes.length / 5 * 7 }, (_, i) => i % 7 < 5 ? v.holes[(i / 7 | 0) * 5 + i % 7] : 0), 1)); }
-  remove(k) { const s = this.soups.get(k); if (s) { s.dead = true; this.soups.delete(k); } this.grids.delete(k); this.holes.delete(k); }
+  remove(k) { const s = this.soups.get(k); if (s) { s.dead = true; this.soups.delete(k); this.rev++; } this.grids.delete(k); this.holes.delete(k); }
   get busy() { return this.queue.length > 0 || [...this.lm.values()].some(v => v === 1); }
   /** stream landmark collision meshes around p and advance BVH building within a small time budget */
   update(p) {
     if (this.t++ % 20 === 0) for (const L of this.app.byName.landmarks?.list || []) { const d = hypot(p.x - L.m.x, p.z - L.m.z) - L.m.radius, id = L.m.id, s = this.lm.get(id); if (!s && d < 170) { this.lm.set(id, 1); loadDCB(`data/landmarks/${id}.c.bin`).then(q => { if (this.lm.get(id) !== 1) return; L.g.updateMatrixWorld(true); const u = new Soup('lm:' + id, { array: q.bufs.pos.array, itemSize: 3 }, q.bufs.idx.array, L.g.matrixWorld.clone()); this.soups.set('lm:' + id, u); this.queue.push(u); this.lm.set(id, 2); }).catch(() => this.lm.set(id, 3)); } else if (s && d > 420) { this.remove('lm:' + id); this.lm.delete(id); } }
-    if (this.queue.length) { const t0 = performance.now(), lim = this.app.booting ? 12 : this.app.player?.hold ? 9 : 2.2; while (this.queue.length && performance.now() - t0 < lim) { const s = this.queue[0]; if (s.dead || s.gen.next().done) this.queue.shift(); } }
+    if (this.queue.length) { const t0 = performance.now(), lim = this.app.booting ? 12 : this.app.player?.hold ? 9 : 2.2; while (this.queue.length && performance.now() - t0 < lim) { const s = this.queue[0]; if (s.dead || s.gen.next().done) { this.queue.shift(); this.rev++; } } }
     this.dyn = this.app.traffic?.near?.(p.x, p.z, 26) || [];
   }
   *chunks(b) { for (const s of this.soups.values()) if (s.chunks.length && s.box.intersectsBox(b)) for (const c of s.chunks) if (c.b.intersectsBox(b)) yield c; }
@@ -54,6 +54,10 @@ export class Physics {
   terrain(x, z, y) { if (this.app.underground) return this.app.undergroundY ? this.app.undergroundY(x, z, y) : -Infinity; if (this.holes.size && this.inHole(x, z)) return -Infinity; const g = this.app.groundY(x, z, y), d = this.wd ? this.wade(x, z) : 0; return d > .03 && g < this.app.terrainY(x, z) + .9 ? g - d : g; }
   /** highest walkable mesh surface at (x,z) between y0 and y1; sets this.ny */
   meshY(x, z, y1, y0) { box.min.set(x, y0, z); box.max.set(x, y1, z); let best = -Infinity; ray.origin.set(x, y1, z); ray.direction.set(0, -1, 0); this.ny = 1; for (const c of this.chunks(box)) { const h = c.bvh.raycastFirst(ray, THREE.DoubleSide, 0, y1 - y0); if (h && h.point.y > best) { best = h.point.y; this.ny = abs(h.face.normal.y); } } return best; }
+  /** floor for somebody the crowd simulation moves, feet at y: a mesh within one step, else the ground. Sets this.onMesh */
+  floorY(x, z, y) { const g = this.app.groundY(x, z, y + .3), h = this.soups.size ? this.meshY(x, z, y + STEP, y - 1.2) : -Infinity; this.onMesh = h > g && this.ny > .5; return this.onMesh ? h : g; }
+  /** top of the landmark solid that (x,y,z) is buried in, NaN in the open: the first face overhead looks up only from inside. far = how high to look */
+  cover(x, z, y, far) { box.min.set(x, y, z); box.max.set(x, y + far, z); let best = Infinity, n = 0; ray.origin.set(x, y + .02, z); ray.direction.set(0, 1, 0); for (const s of this.soups.values()) if (s.key.startsWith('lm:') && s.box.intersectsBox(box)) for (const c of s.chunks) { if (!c.b.intersectsBox(box)) continue; const h = c.bvh.raycastFirst(ray, THREE.DoubleSide, 0, far); if (h && h.point.y < best) { best = h.point.y; n = h.face.normal.y; } } return n > .5 ? best : NaN; }
   /** tops of boxes, cylinders and building roofs that can carry feet */
   topY(x, z, y1, y0) { let best = -Infinity; for (const G of this.grids.values()) for (const g of G) if (g.k) g.each(x, z, x, z, (o, a) => { let top; if (g.k === 1) { const dx = x - a[o], dz = z - a[o + 1], c = cos(a[o + 4]), s = sin(a[o + 4]); if (abs(dx * c + dz * s) > a[o + 2] || abs(dx * s - dz * c) > a[o + 3]) return; top = a[o + 6]; } else { if (hypot(x - a[o], z - a[o + 1]) > a[o + 2]) return; top = a[o + 4]; } if (top <= y1 && top > y0 && top > best) best = top; }); return best; }
   /** roof of an ordinary building, from the visible tile mesh. Only used well above the street. */

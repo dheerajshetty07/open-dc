@@ -5,7 +5,8 @@ import { loadSignals } from '../core/signalclock.js';
 import { makeCrowd, randomLook, CLIPS, PERIOD, STRIDE } from '../models/avatar.js';
 import { Walks, People, MODE } from '../workers/simpeds.js';
 import { ll } from '../core/frame.js';
-const { sin, cos, abs, min, max, hypot, PI, atan2, exp } = Math, RID = 48; const rng = s => () => { s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0; return ((s ^ (s >>> 13)) >>> 0) / 4294967296; };
+import { STEP } from '../core/physics.js';
+const { sin, cos, abs, min, max, hypot, PI, atan2, exp } = Math, RID = 48, LEDGE = 1.2; const rng = s => () => { s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0; return ((s ^ (s >>> 13)) >>> 0) / 4294967296; };
 // what visitors look at
 const SIGHTS = [[0, 0], [...ll(-77.0502, 38.8893)], [...ll(-77.0365, 38.8976)], [...ll(-77.0091, 38.8899)], [...ll(-77.0365, 38.8814)], [...ll(-77.0259, 38.8888)], [...ll(-77.0260, 38.8913)], [...ll(-77.0199, 38.8913)], [...ll(-77.0199, 38.8882)], [...ll(-77.0045, 38.8906)], [...ll(-77.0443, 38.8862)], [...ll(-77.0405, 38.8894)]];
 // where they stand about: [box or ring, how many, what they face, what some turn to instead]
@@ -31,6 +32,26 @@ export default { name: 'peds', busy: true, shown: true, cost: 0,
     const h = (p.seed * 57.3) % 1, u = (p.seed * 131.7) % 1, bag = /brief|tote/.test(k.gear), free = !k.kid && !p.kid && !k.old && pl !== 'school' && pl !== 'ranger'; p.gait = p.kid || pl === 'school' ? 'walk' : free && !bag && h < .11 ? 'walkPhone' : free && h > .91 ? 'walkCup' : k.gait || 'walk'; p.rest = p.gait === 'walkPhone' ? 'phone' : p.gait === 'walkCup' ? 'standCup' : /pack/.test(k.gear) && u < .45 ? 'straps' : k.fem ? u < .72 ? 'idleF' : 'cross' : u < .35 ? 'pocket' : u < .55 ? 'cross' : 'idle'; if (k.old) p.sp *= .74; else if (p.gait === 'walkBrisk') p.sp *= 1.14; else if (p.gait === 'walkPhone') p.sp *= .88; },
   /** what the body does for what the simulation says */
   still(q) { const c = q.mode === MODE.stand ? q.clip : q.mode === MODE.wait && q.seed > .72 ? 'phone' : 'idle', u = (q.seed * 91.3) % 1; return c === 'idle' ? q.rest || 'idle' : c === 'talk' ? u < .5 ? 'talk' : 'listen' : c === 'photo' ? u < .22 && !q.kid ? 'selfie' : 'photo' : c === 'look' ? u < .40 ? 'look' : u < .58 ? 'point' : q.rest === 'phone' ? 'look' : q.rest || 'look' : c; },
+  /** floor under somebody. The street comes from the ground module; the stairs, terraces and plazas of a landmark exist only in its collision mesh, with the bare terrain running through them */
+  floor(q) {
+    const A = this.app, P = A.physics, old = q.y === q.y; if (!P) return A.groundY(q.x, q.z, old ? q.y + .3 : undefined);
+    if (old) { const y = P.floorY(q.x, q.z, q.gy); if (P.onMesh) return y; if (q.rev === P.rev) return this.lift(q, y); }
+    q.rev = P.rev; const g = A.groundY(q.x, q.z, old ? q.y + .3 : undefined); if (!(P.cover(q.x, q.z, g, 10) - g > LEDGE)) return this.lift(q, g); const y = this.climb(q); return y === y ? y : g;
+  },
+  /** up on to a slab laid over the ground at g. Anything higher than a step has to reach across the walk as well, or it is a planter or a plinth beside it */
+  lift(q, g) { const P = this.app.physics, c = P.cover(q.x, q.z, g, LEDGE); if (c !== c) return g; if (c - g > STEP && q.g < 0) { const o = this.fo ||= new Float32Array(4); this.W.at(q.e, q.s, o); if (Number.isNaN(P.cover(o[0], o[1], this.app.groundY(o[0], o[1], g + .3), 10))) return g; } return P.floorY(q.x, q.z, c); },
+  /** floor for somebody who turns up deep inside a landmark, on its stairs or a terrace: follow the walk to where it is open and climb back from there. NaN if no steps lead here */
+  climb(q) {
+    const W = this.W, P = this.app.physics, o = this.fo ||= new Float32Array(4), seen = new Set(), line = (e, s, t, L) => { const n = max(1, Math.ceil(abs(t - s) / .3)); for (let i = 0; i <= n; i++) { W.at(e, s + (t - s) * i / n, o); L.push(o[0], o[1]); } return L; };
+    const S = []; { W.at(q.e, q.s, o); const dx = o[0] - q.x, dz = o[1] - q.z, n = Math.ceil(hypot(dx, dz) / .3); for (let i = 0; i < n; i++) S.push(q.x + dx * i / n, q.z + dz * i / n); } // q.s is where they are heading, a step or two away
+    const Q = [[W.a[q.e], line(q.e, q.s, 0, S.slice())], [W.b[q.e], line(q.e, q.s, W.len[q.e], S)]];
+    for (let i = 0; i < Q.length && i < 24; i++) {
+      const [n, L] = Q[i]; if (seen.has(n)) continue; seen.add(n); let k = L.length - 2; const g = this.app.groundY(L[k], L[k + 1]), c = P.cover(L[k], L[k + 1], g, 10);
+      if (!(c - g > LEDGE)) { let y = c === c ? P.floorY(L[k], L[k + 1], c) : g; while ((k -= 2) >= 0) y = P.floorY(L[k], L[k + 1], y); if (Number.isNaN(P.cover(q.x, q.z, y, 2))) return y; continue; }
+      if (L.length < 320) for (let j = W.no[n]; j < W.no[n + 1]; j++) { const e = W.ne[j], a = W.a[e] === n; if (W.kind[e] !== 1) Q.push([a ? W.b[e] : W.a[e], line(e, a ? 0 : W.len[e], a ? W.len[e] : 0, L.slice())]); }
+    }
+    return NaN;
+  },
   settle(x, z) { const S = this.S; for (const p of S.P) if (p.on) S.kill(p); S.ax = 1e9; S.onX.clear(); const t = G.uTime.value, c = S.cars; S.populate(x, z, null, true); S.cars = null; for (let i = 0; i < 150; i++) S.step(1 / 20, t - (150 - i) / 20); S.cars = c; S.populate(x, z, null, true); },
   update(dt, app) {
     if (!this.S || !this.shown) return; const T0 = performance.now(), S = this.S, C = this.crowd, cam = app.camera, cp = cam.position, T = app.byName.traffic, hr = this.hours(); this.tick++; S.mix = hr; if (this.lastH === undefined || abs(app.sky.hour - this.lastH) > .3) { this.lastH = app.sky.hour; S.mixDirty = true; }
@@ -40,7 +61,7 @@ export default { name: 'peds', busy: true, shown: true, cost: 0,
     const boot = app.booting; for (const q of S.P) { if (!q.on) { if (!q.off_) { C.hide(q.i); q.off_ = true; } continue; } if (q.fresh) { q.fresh = false; q.off_ = false; q.jog = q.jog || (!q.follow && q.mode === MODE.walk && q.seed > .955 && this.W.kind[q.e] === 2); if (q.jog) q.sp = 2.7 + q.seed; this.dress(q); q.y = NaN; }
       { const ax = q.x - cp.x, az = q.z - cp.z, a2 = ax * ax + az * az; if (a2 > 23000 || (a2 > 500 && T?.fr && !T.visible(q.x, (q.y === q.y ? q.y : cp.y - 1.6) + .9, q.z))) { if (q.mode !== MODE.sit) { q.phase += (q.dist || 0) / ((STRIDE[q.gait] || STRIDE.walk) * q.k); q.lost = true; } C.hide(q.i); continue; } if (q.lost) { q.lost = false; q.y = NaN; } }
       if (q.mode === MODE.sit) { const s = q.seat, sy = sin(s[3]), cy = cos(s[3]); if (q.y !== q.y || boot) { q.y = s[2]; const gy = app.groundY(s[0], s[1], s[2] + .4); if (abs(gy - s[2]) < .6) q.y = gy; } C.set(q.i, s[0] + cy * s[4] + sy * .02, q.y, s[1] - sy * s[4] + cy * .02, PI - s[3], CLIPS[q.clip], q.seed + q.idle / PERIOD[CLIPS[q.clip]]); continue; }
-      const dx = q.x - cp.x, dz = q.z - cp.z, d2 = dx * dx + dz * dz; q.far = d2 > 3600; if (q.y !== q.y || d2 < 1600 || (this.tick + q.i) % 5 === 0 || boot) { q.gy = app.groundY(q.x, q.z, q.y === q.y ? q.y + .3 : undefined); if (q.y !== q.y || boot || abs(q.gy - q.y) > 2) q.y = q.gy; } q.y += (q.gy - q.y) * min(1, dt * 13);
+      const dx = q.x - cp.x, dz = q.z - cp.z, d2 = dx * dx + dz * dz; q.far = d2 > 3600; if (q.y !== q.y || d2 < 1600 || (this.tick + q.i) % 5 === 0 || boot) { q.gy = this.floor(q); if (q.y !== q.y || boot || abs(q.gy - q.y) > 2) q.y = q.gy; } q.y += (q.gy - q.y) * min(1, dt * 13);
       const run = q.jog && q.v > 2, gt = run ? 'run' : q.gait || 'walk'; q.phase += (q.dist || 0) / (STRIDE[gt] * q.k); const still = 1 - min(1, q.v / .55), ic = this.still(q), I = CLIPS[ic]; if (still > .98) C.set(q.i, q.x, q.y, q.z, PI - q.yaw, I, q.seed + q.idle / PERIOD[I]); else C.set(q.i, q.x, q.y, q.z, PI - q.yaw, CLIPS[gt], q.phase, I, still); }
     // cyclists and scooter riders come from the traffic module
     const R = app.traffic.riders || []; for (let i = 0; i < RID; i++) { const r = R[i], s = this.cap + i; if (!r) { if (this.rid[i] !== -1) { C.hide(s); this.rid[i] = -1; } continue; } if (this.rid[i] !== r.id) { this.rid[i] = r.id; const h = rng(r.id * 7919 + 13); C.look(s, randomLook(h, { place: h() < .3 ? 'jogger' : 'street', season: Math.round(G.uSeason.value) })); } C.set(s, r.x, r.y, r.z, r.yaw, r.bike ? CLIPS.cycle : CLIPS.idle, r.bike ? r.crank : .2 + r.seed); }
