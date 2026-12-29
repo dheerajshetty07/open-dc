@@ -54,6 +54,7 @@ All lengths in metres. "Bay" = one repeat of the window pattern along the wall. 
 | `entrance` | 0 to 359 | compass direction of the wall that has the main door, if not the automatic one |
 | `name` | text | carved or metal lettering over the entrance (max 44 characters) |
 | `shops` | `["Name", ...]` or `[["Name", x, z], ...]` | shop signs, placed left to right or at the shop nearest to x,z. Replaces the OpenStreetMap shops. What the shop looks like inside follows from its name (see "Shops") |
+| `fronts` | `[{"at": [x, z], "preset": ..., ...}]` | walls that look different from the rest of the building, such as an old front kept in a new block. `at` is a point on the wall; the other fields are a complete spec of its own, so give `floor` and `groundH`. At most 16 in the whole city; not drawn in the distant city model |
 | `seed` | 0 to 255 | changes the random details (which blinds, which side the rowhouse door is on: odd = left, even = right) |
 | `note` | text | ignored; say where the information came from |
 
@@ -63,7 +64,7 @@ All lengths in metres. "Bay" = one repeat of the window pattern along the wall. 
 
 **Ground floors.** `plain` same rhythm as above plus a door. `retail` shop fronts, doors, sign band. `lobby` tall glass between piers, glass entrance doors. `arcade` round arches. `rowhouse` low basement windows, stoop, panelled door. `monumental` rusticated wall, small windows, big door. `colonnade` ground floor set back behind columns. `service` garage doors.
 
-**Shops.** Every shop front is one of 14 kinds, in the order of `SHOP` in `src/core/shopart.js`: coffee, food, bank, pharmacy, bar, restaurant, clothes, hotel, office, gym, books, market, lease, salon. `kindof()` in `pipeline/facades.py` picks the kind from OpenStreetMap tags and the name, and writes it as the 4th field of each entry in `bldsigns.json` (`[name, x, z, kind]`). Fronts without a known shop get a kind by chance and a plain category word ("COFFEE", "BANK"); never write a brand there that is not in the data.
+**Shops.** Every shop front is one of 14 kinds, in the order of `SHOP` in `src/core/shopart.js`: coffee, food, bank, pharmacy, bar, restaurant, clothes, hotel, office, gym, books, market, lease, salon. `kindof()` in `pipeline/facades.py` picks the kind from OpenStreetMap tags and the name, and writes it as the 4th field of each entry in `bldsigns.json` (`[name, x, z, kind]`). Fronts without a known shop get a kind by chance and a plain category word ("COFFEE", "BANK"); never write a brand there that is not in the data. One more kind, `stairs`, is only for a business that is just a street door with a staircase down to a basement (Players Club, 1400 14th Street NW). It has no texture layers: `bStair()` in the facade shader draws the flight behind the glazed right-hand door, and `stairs()` in `bldworker.js` the posts, cornice, wedge sign and chalkboard. Give it with `"k":"stairs"` in `pipeline/brands.json`, and `"next"` for the name of the tenant behind the rest of the glass; the front must be at least 4 m wide.
 
 ## Presets
 `row-victorian` `row-brick-flat` `row-federal` `row-wardman` `row-stone` `row-new` `house-frame` `garage` `apt-1920s-brick` `apt-1920s-limestone` `apt-garden` `apt-artdeco` `apt-1960s` `apt-balcony` `apt-2000s-brick` `apt-2010s-glass` `apt-2010s-panel` `office-beauxarts` `office-1930s` `federal-classical` `federal-stripped` `federal-brutalist` `kst-concrete-grid` `kst-ribbon` `kst-piers` `kst-steelglass` `office-1980s-brick` `office-pomo` `office-pomo-piers` `office-glass` `office-glass-fins` `office-stone-glass` `hotel-classic` `hotel-modern` `shop-victorian` `shop-1920s` `shop-modern` `warehouse` `church` `school-brick` `embassy-mansion` `parking` `institution-modern` `blank-stone`
@@ -87,7 +88,7 @@ An 1880s painted rowhouse: only three facts known, the rest stays automatic.
 ```
 
 ## How it fits together (for maintainers)
-`facade_spec.py encode()` packs a spec into 32 bytes; `bldrec.bin` holds `rec` (8 RGBA texels per id, 256 ids per row), `roof` (roof colour and material), `ent` (front bearing / 2 + 1). The vertex shader in `src/core/facade.glsl.js` reads the record and fits bays; `fit()` in `src/modules/bldworker.js` must mirror it, because the worker places doors, stoops, awnings and signs. Order of truth: `facades/*.json` > names in `NAMED` > rules.
+`facade_spec.py encode()` packs a spec into 32 bytes; `bldrec.bin` holds `rec` (8 RGBA texels per id, 256 ids per row; the last `own` records belong to single walls, listed as `w` in `bldsigns.json`), `roof` (roof colour and material), `ent` (front bearing / 2 + 1). The vertex shader in `src/core/facade.glsl.js` reads the record and fits bays; `fit()` in `src/modules/bldworker.js` must mirror it, because the worker places doors, stoops, awnings and signs. Order of truth: `facades/*.json` > names in `NAMED` > rules.
 
 | Byte | Content |
 |---|---|

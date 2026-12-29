@@ -6,11 +6,12 @@ Fields of a brand: n names it is recognised by ("=x" only the whole name), k wha
  s letters: sans grot geo geob fut cond condi slab serif serifb didone copper script scriptb round hand type deco, u 1 capitals 0 as written 2 lower case, c letter colour, d letter colour on a pale wall, b board colour,
  m mount: letters box band awning window raceway, g at night: face halo neon box spot none, f shopfront frame colour, a awning colour ("" none), p projecting sign: 0 none 1 square 2 round 3 shield, pb pc its colours, x colour used inside,
  w joinery, four digits: bulkhead 0 kick rail 1 knee high 2 panelled 3 none; transom 0 none 1 plain 2 small panes 3 tall; pane width 0 wide 1 medium 2 narrow 3 folding; door 0 framed glass 1 half glazed 2 all glass 3 panelled wood.
+Kind stairs is a glazed street door with a staircase going down behind it, a wedge sign over it and a chalkboard outside: x is the colour of the posts, f of the door frames, no the number over the door, next the name of the other tenant behind the rest of the glass. It ignores m, g, a, p and w.
 Independent styles have lists to choose from, k the kinds they suit, q weights in low and tall buildings, "b" as f or a means the board colour."""
 import json,re,sys,unicodedata,collections,math
 import numpy as np
 from config import RAW,OUT,ROOT
-HERE=ROOT/"pipeline"; KIND="coffee food bank pharmacy bar restaurant clothes hotel office gym books market lease salon tech".split()
+HERE=ROOT/"pipeline"; KIND="coffee food bank pharmacy bar restaurant clothes hotel office gym books market lease salon tech stairs".split()
 FONTS="sans grot geo geob fut cond condi slab serif serifb didone copper script scriptb round hand type deco".split(); MOUNT="letters box band awning window raceway".split(); NIGHT="face halo neon box spot none".split()
 D=json.loads((HERE/"brands.json").read_text()); BR=D["brands"]; IND=D["indie"]
 def norm(s):

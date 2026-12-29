@@ -61,6 +61,7 @@
 "masons":{"n":["masons famous lobster rolls","masons"],"k":"food","t":"MASON'S|FAMOUS LOBSTER ROLLS","s":"deco","c":"#f4f1e6","b":"#a92a26","m":"band","g":"spot","f":"#ece8dc","p":3,"x":"#7fa3b8","w":"1111"},
 "andyspizza":{"n":["andys pizza"],"k":"food","t":"ANDY'S PIZZA","s":"hand","c":"#f6efdd","b":"#b92b27","m":"band","g":"neon","f":"#2b2a29","p":2,"x":"#b92b27","w":"1100"},
 "wiseguy":{"n":["wiseguy pizza","wiseguy"],"k":"food","t":"WISEGUY PIZZA","s":"cond","c":"#ffffff","b":"#161616","m":"letters","g":"face","f":"#161616","p":2,"pb":"#c42424","x":"#c42424","w":"0100"},
+"playersclub":{"n":["players club"],"k":"stairs","t":"PLAYERS|CLUB","s":"round","c":"#ffffff","m":"letters","g":"none","f":"#b4b8ba","p":0,"x":"#8c5a3e","w":"0100","no":"1404 B","next":"THE JOINT|chiropractic"},
 "ledo":{"n":["ledo pizza"],"k":"food","t":"Ledo PIZZA","s":"script","c":"#ffffff","b":"#b3202b","m":"box","g":"box","f":"#2e3b33","a":"#1f5a3a","p":1,"x":"#1f5a3a","w":"1100"},
 "wawa":{"n":["wawa"],"k":"market","t":"Wawa","s":"script","c":"#c8202e","b":"#f3ecd8","m":"letters","g":"face","f":"#6b4a34","p":1,"x":"#e0b23a","w":"0100"},
 "smoothieking":{"n":["smoothie king"],"k":"food","t":"SMOOTHIE KING","s":"round","c":"#ffffff","b":"#c01f38","m":"letters","g":"face","f":"#d9dadb","p":2,"x":"#c01f38","w":"0000"},

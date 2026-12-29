@@ -506,6 +506,7 @@ def tile(ij):
             wood=t.get("material")=="wood" or bool(len(NP.query(Point(*q),predicate="within"))) ; add("benchwood" if wood else "bench",*q,yaw)
     # sidewalk cafes
     cm=(S>0)&(dB>1.0)&(dB<1.7)&(dR>3.4)&(bad==0)
+    bare=lambda x,z: 269<x<273 and -2182<z<-2173.6 # 1404 14th Street NW: nothing stands in front of Players Club and its neighbour (photos)
     for x,z,t in mine(D["poi"]):
         am=t.get("amenity")
         if am not in("restaurant","cafe","bar","pub","ice_cream","fast_food"): continue
@@ -519,10 +520,10 @@ def tile(ij):
         nx,nz=gx/l,gz/l; ux,uz=-nz,nx; k=0; m=3+int(h*97)%3; col=int(h*1000)%6
         for s in range(-m//2,m//2+2):
             p=(c[0]+ux*s*1.95,c[1]+uz*s*1.95); q=nearest("cafe",cm,*p,.6)
-            if q and free(*q,.75) and inside(*q): take(*q,.8); add("cafe",*q,rot(ux,uz)); k+=1; (os=="yes" or h<.12) and s%2==0 and add("umbrella",*q,0,a=col)
+            if q and not bare(*q) and free(*q,.75) and inside(*q): take(*q,.8); add("cafe",*q,rot(ux,uz)); k+=1; (os=="yes" or h<.12) and s%2==0 and add("umbrella",*q,0,a=col)
         for s in(-m//2-.75,m//2+1.75):
             p=(c[0]+ux*s*1.95+nx*.3,c[1]+uz*s*1.95+nz*.3)
-            if k and ok(*p,.4) and dR[px(*p)]>3 and free(*p,.35): take(*p,.35); add("planter",*p,rot(nx,nz),a=int(h*50)%4)
+            if k and not bare(*p) and ok(*p,.4) and dR[px(*p)]>3 and free(*p,.35): take(*p,.35); add("planter",*p,rot(nx,nz),a=int(h*50)%4)
         if k and h*100%1<.6: # sandwich board at the kerb end of the terrace
             for s in(m//2+2.7,-m//2-1.7):
                 p=(c[0]+ux*s*1.95+nx*.2,c[1]+uz*s*1.95+nz*.2)
