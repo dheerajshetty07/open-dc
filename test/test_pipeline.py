@@ -42,12 +42,16 @@ class FacadeFiles(unittest.TestCase):
                 if k in d: raise ValueError("written twice: %s"%k)
                 d[k]=v
             return d
+        walls=0
         for f in sorted((ROOT/"facades").glob("*.json")):
             with self.subTest(file=f.name): entries=json.loads(f.read_text(),object_pairs_hook=once)
             for b,s in entries.items():
                 with self.subTest(file=f.name,building=b):
                     self.assertRegex(b,r"^b\d+$")
                     if "preset" in s: self.assertIn(s["preset"],P)
-                    encode({**DEFAULT,**P.get(s.get("preset"),{}),**{k:v for k,v in s.items() if k!="floors"}})
+                    encode({**DEFAULT,**P.get(s.get("preset"),{}),**{k:v for k,v in s.items() if k not in("floors","fronts")}})
+                    for w in s.get("fronts",[]): # single walls, each with a spec of its own
+                        x,z=w["at"]; encode({**P[w["preset"]],**{k:v for k,v in w.items() if k!="at"}}); walls+=1
+        self.assertLessEqual(walls,16,"at most 16 fronts in the whole city, see docs/FACADES.md")
 
 if __name__=="__main__": unittest.main()
