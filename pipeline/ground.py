@@ -93,7 +93,7 @@ class R:
                     for l in shapely.get_parts(shapely.line_merge(d) if d.geom_type=="MultiLineString" else d):
                         if l.length>1.6: s.drop.append((shapely.ops.substring(l,.55,l.length-.55),0.))
             elif x[5] in("drive","alley"): s.drop.append((x[0],.0))
-        s.drt=STRtree([d[0] for d in s.drop]); s.bed={}; s.lc={}; s.LN=[None]
+        s.drt=STRtree([d[0] for d in s.drop]); s.hold=[]; s.bed={}; s.lc={}; s.LN=[None]
     def h(s,k,P):
         """bilinear sample of raster k at Nx2 points"""
         A=s.H[k]; fx=np.clip(P[:,0]-XMIN-.5,0,A.shape[1]-1.001); fy=np.clip(P[:,1]-ZMIN-.5,0,A.shape[0]-1.001); i=fx.astype(int); j=fy.astype(int); u=fx-i; v=fy-j
@@ -108,7 +108,10 @@ class R:
         if cl.any(): # a strip between two road levels belongs to the upper one
             q=P[cl]; a=np.array([s.h("Hr",q+o) for o in((1.7,0),(-1.7,0),(0,1.7),(0,-1.7),(1.2,1.2),(-1.2,1.2),(1.2,-1.2),(-1.2,-1.2))]); hi,lo=a.max(0),a.min(0); r=r.copy(); r[cl]=np.where(hi-lo>.8,hi,r[cl])
         b=s.h("Hb",P); d=s.h("dR",P); off=.15*(s.dropf(P) if drops else 1.); off=np.where(off<.02,.012,off)
-        w=np.clip((d-.6)/4.2,0,1); w=w*w*(3-2*w); k=np.clip((np.abs(b-r-.15)-.9)/.7,0,1)*(d<6); return np.where(d>6,b,((r+off)*(1-w)+b*w)*(1-k)+b*k)
+        w=np.clip((d-.6)/4.2,0,1); w=w*w*(3-2*w); k=np.clip((np.abs(b-r-.15)-.9)/.7,0,1)*(d<6); y=np.where(d>6,b,((r+off)*(1-w)+b*w)*(1-k)+b*k)
+        for e,g in s.hold: # a walk that leads onto a deck keeps its level there instead of following the bank down
+            q=shapely.points(P); m=(1-sst(np.clip((shapely.distance(q,e)-3)/4,0,1)))*shapely.dwithin(q,g,.05); y=y*(1-m)+(r+off)*m
+        return y
     def H_(s,kind,P,const=0.):
         if kind=="R": return s.h("Hr",P)
         if kind=="G": return s.raised(P)
@@ -316,7 +319,8 @@ def tile(r,i,j):
                 else: F.append((g,pr,("sidewalk",(158,152,141),"G",0,ang)))
                 continue
             F.append((g,pr,(m,c,kd,ln,ang)))
-    if dk is not None: F.append((dk,58,("mulch",(128,118,104),"L",0,0)))
+    r.hold=[]
+    if dk is not None: DF+=bare(r,dk,DF); F.append((dk,58,("mulch",(128,118,104),"L",0,0)))
     shore=[s for s in shore if s is not None and not s.is_empty]; r.shore=shapely.unary_union(shore) if shore else None
     # ramp helper points
     dr=[r.drop[k][0] for k in r.drt.query(bx)]
@@ -326,7 +330,7 @@ def tile(r,i,j):
     emit(r,out,V,t,tl,labels,None,tun); main=(np.vstack(out.p),np.concatenate(out.i))
     barriers(r,out,bx)
     dout=Out(cx,cz)
-    if dk is not None and DF: deck(r,dout,dk,DF,bx)
+    if DF: deck(r,dout,dk,DF,bx)
     import ground_bridges; ground_bridges.emit(r,dout,i,j)
     b=out.bufs(); b.update(dout.bufs("d")); from ground_marks import marks; mk=marks(r,i,j,out,dout); b.update(mk.bufs("m")); b.pop("mnrm",None)
     wl=getattr(out,"wall",[])+getattr(dout,"wall",[])
@@ -365,6 +369,26 @@ def barriers(r,out,bx):
                 quad(out,A,B,L0,L1,H0,H1,nn,mt,c) if s_>0 else quad(out,B,A,L1,L0,H1,H0,nn,mt,c)
             m=len(P)-1; X=np.empty((m*4,3)); X[0::4]=np.c_[q0[:-1,0],T[:-1],q0[:-1,1]]; X[1::4]=np.c_[q0[1:,0],T[1:],q0[1:,1]]; X[2::4]=np.c_[q1[1:,0],T[1:],q1[1:,1]]; X[3::4]=np.c_[q1[:-1,0],T[:-1],q1[:-1,1]]; b4=np.arange(m)[:,None]*4; out.add(X,np.tile([0,1,0],(m*4,1)),mt,0,c,0,np.hstack([b4,b4+1,b4+2,b4,b4+2,b4+3]).reshape(-1))
 def out_y(o): return np.vstack(o.p)[:,1]/Q
+FOOT=("footway","path","steps","pedestrian","cycleway")
+def bare(r,dk,DF):
+    """surface for road bridges over which the survey draws no road or sidewalk: a lane where an OSM road crosses, and the sidewalk carried on from where the surveyed one meets the deck.
+    Other bare decks stay open: railways are drawn by life.py and metro.js, links between buildings are not streets, and on the footbridges left the laser saw tree tops or a ramp that ends above the path"""
+    if not hasattr(r,"hwb"): r.hwb=[(t,l) for t,l in r.V["hw"] if t.get("bridge") not in(None,"no") and t.get("highway") not in(None,"construction","proposed","corridor")]; r.hbt=STRtree([l for t,l in r.hwb]); r.rwt=STRtree([g for k,g in r.V["railroads"]])
+    o=[]
+    for D in parts(dk):
+        if any(q.area>.05 for g,_,_ in DF if g.intersects(D) for q in parts(g.intersection(D))) or len(r.rwt.query(D,predicate="intersects")): continue
+        B=shapely.unary_union([r.deck[k] for k in r.dt.query(D,predicate="intersects") if r.deck[k].intersection(D).area>.05]); foot=[];road=[]
+        for k in r.hbt.query(B,predicate="intersects"):
+            t,l=r.hwb[k]
+            if l.intersection(B).length>3: E=shapely.get_coordinates(l)[[0,-1]]; (foot if t["highway"] in FOOT else road).append((E[1]-E[0])/np.linalg.norm(E[1]-E[0]))
+        if not road: continue
+        ang=lambda u:int(round((math.atan2(u[1],u[0])%math.pi)/math.pi*255)); on=sorted(((B.boundary.intersection(r.f[k][0].buffer(.02)),r.f[k]) for k in r.t.query(B,predicate="dwithin",distance=.02) if r.f[k][5] in("street","inter","drive","alley","lot","walk")),key=lambda q:-q[0].length); on=[q for q in on if q[0].length>.5]
+        m,c=next((f[2:4] for e,f in on if f[5]!="walk"),("asphalt",(82,83,85))); o.append((D,34,(m,c,"D",0,ang(road[0]))))
+        for e,f in on:
+            if f[5]!="walk" or not foot: continue
+            u=foot[0]*B.length; p=shapely.get_coordinates(e); g=shapely.MultiPoint(np.vstack([p-u,p+u])).convex_hull.intersection(D)
+            if g.area>.3: o.append((g,30,(f[2],f[3],"D+",0,ang(u)))); r.hold.append((e,f[0]))
+    return o
 def deck(r,out,dk,DF,bx):
     for D in parts(dk):
         f=[(q,p,l) for g,p,l in DF if g.intersects(D) for q in parts(g.intersection(D)) if q.area>.05]
