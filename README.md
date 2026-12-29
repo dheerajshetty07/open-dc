@@ -18,7 +18,7 @@ It was built with AI coding agents, directed by a person. They wrote the code, t
 - Search for a place, an address or a street corner, and go there.
 - Follow walks between monuments and museums and collect a passport stamp at each stop.
 - Change the time of day, season and weather, take photos, and copy a link to the exact spot where you stand.
-- Open a real street photo of the same spot, or report a mistake there. Both are in Settings and open another site in a new tab.
+- Report a mistake where you stand, or, on a street, open a real photo of it. Both are in Settings and open another site in a new tab.
 
 ## Controls
 

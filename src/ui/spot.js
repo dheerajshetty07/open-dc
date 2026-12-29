@@ -16,5 +16,10 @@ How do you know? (You were there on a date, or a public source.)
 
 A picture helps: press P or the camera button in the game, then drag the file in here.
 `)}`;
+export const NEAR = 25; // metres from the middle of a street: reaches the sidewalks of the wide avenues
+/** Why there is probably no street photo where the player stands, '' if there may be one. Guessed from the game's own data; Google is not asked.
+ *  y: feet. top: highest ground or deck above that point. street: nearest one, or null { d: metres, y: its surface, road: drawn as a road there, so not a tunnel } */
+export const noPhoto = ({ mode, metro, indoors, water, y, top, street }) => mode === 'fly' ? 'Land near a street to see a photo.' : metro || indoors ? 'Go outside to a street to see a photo.'
+  : !(water > .05) && street && street.d <= NEAR && street.road && Math.abs(y - top) < 2.5 && Math.abs(y - street.y) < 2.5 ? '' : 'Move closer to a street to see a photo.';
 /** Google Street View nearest to a point */
 export const photoUrl = (lat, lon, yaw) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(5)},${lon.toFixed(5)}&heading=${bearing(yaw)}`;
