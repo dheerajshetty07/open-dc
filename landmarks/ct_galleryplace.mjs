@@ -221,9 +221,9 @@ function hfront(k) {
   // the short red wall that ties the drum to the tan frame; under its green sign the way to the Metro is open
   face(k, [-38.2, 51.85], [-34.4, 51.85], W => { const e = W / 2; k.mat('paint', GRN).box(W, 1.7, .4, 0, 3.7, .2); if (!L) k.mat('paint', '#7d8a78').box(W, .12, .5, 0, 5.4, .25).box(W, .1, .5, 0, 3.64, .25); glass(k, -e, e, 5.4, 8.2, .02, true, '#5b7484'); bars(k, -e, e, 5.4, 8.2, .02, 2, 0, .12, '#cfc7a8', .1); k.mat('paint', GRN).box(W, .85, .16, 0, 8.2, .08); for (let i = 0; i < 3; i++) k.mat('paint', i % 2 ? RED2 : RED).box(W, .66, .2 + (i % 2) * .05, 0, 9.05 + i * .67, .1); k.mat('paint', TAN).box(W, .55, .9, 0, 11.06, .45); k.mat('paint', RED).box(.5, 11, .36, e - .25, 0, .2); });
 }
-/** the covered hall behind the pavilion where the escalators start. Its back walls stand on the edges of the podium; nobody has photographed them whole, so they are plain */
+/** the covered hall behind the pavilion where the escalators start. Its back walls stand on the edges of the podium; no open photo shows them, so they are plain, without doors or lamps */
 function hall(k) {
-  const L = k.lod, x0 = -48.95, x1 = -34.6, z0 = 30.4, y1 = 4.12; k.mat('concrete', '#b9b1a0'); face(k, [x1, z0], [x1, 51.8], W => { Q(k, -W / 2, W / 2, -1.2, y1); if (!L) { for (const x of [-3, 5.2]) { k.mat('paint', '#4d3524').box(1.9, 2.7, .08, x, 0, .04, 'b'); k.mat('emissive', '#ffdca0').box(.22, .34, .16, x + 1.8, 2.1, .08); } } });
+  const L = k.lod, x0 = -48.95, x1 = -34.6, z0 = 30.4, y1 = 4.12; k.mat('concrete', '#b9b1a0'); face(k, [x1, z0], [x1, 51.8], W => { Q(k, -W / 2, W / 2, -1.2, y1); });
   k.mat('concrete', '#b9b1a0'); face(k, [x0, z0], [x1, z0], W => Q(k, -W / 2, W / 2, -1.2, y1)); face(k, [x0, 36.4], [x0, z0], W => Q(k, -W / 2, W / 2, -1.2, y1));
   k.mat('concrete', '#c9c2b2'); const c = (a, b, p, q, y) => k.quad([a, y, q], [a, y, p], [b, y, p], [b, y, q]); c(-49.2, x1, z0, 41.65, y1); c(-45.6, x1, 41.65, 51.8, y1 + .01);
   if (L < 2) { k.solid(false).mat('emissive', '#ffe9c4'); for (const z of [32, 35, 38]) for (const x of [-46, -41.5, -37]) k.box(.24, .02, .24, x, y1 - .03, z, 'u'); k.solid(true); }

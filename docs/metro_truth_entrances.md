@@ -7,7 +7,7 @@ Model values are those on disk at about 14:50 that day. Check a constant before 
 
 | Entrance | Change | Source |
 |---|---|---|
-| Gallery Place 7th and H | Corner open to both streets, no shop front. The well falls **west**: top 1186.5, -1126.45, before 1183, -1130.5 falling south | Two Commons photographs taken inside, solved together for the parapet: west end x 1174.0 +- 1.2, z -1129.5 to -1123.4. The GTFS point is at the **top**, not the bottom as A6 says. Three machines follow from the width of 6.1 m; the plain back walls and doors of the hall are not measured |
+| Gallery Place 7th and H | Corner open to both streets, no shop front. The well falls **west**: top 1186.5, -1126.45, before 1183, -1130.5 falling south | Two Commons photographs taken inside, solved together for the parapet: west end x 1174.0 +- 1.2, z -1129.5 to -1123.4. The GTFS point is at the **top**, not the bottom as A6 says. Three machines follow from the width of 6.1 m; the back walls of the hall are not seen in any photo and are left plain |
 | Mount Vernon Square | The well falls **north** from about 1126.8, -1751.8 | 2018 laser through the glass roof: steps at x 1124 to 1129 on a 31 degree plane, 20.7 m high at z -1764 and 23.84 at -1759; GTFS 1126.9, -1751.1. This contradicts the direction taken from OSM in A6. The glass rotunda itself is still missing and the door is still in the 7th Street wall |
 | Federal Triangle | Top 544.3, -483 (6.5 m before) | OSM |
 | L'Enfant D Street | Top 1246.4, 544.0 (4.1 m before) | OSM |
