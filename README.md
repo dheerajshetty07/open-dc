@@ -145,11 +145,12 @@ cd pipeline
 ../.venv/bin/python roof3d.py          # unpack the detailed roofs
 ../.venv/bin/python fetch_ras.py       # laser survey and aerial photo
 ../.venv/bin/python fetch_osm.py       # OpenStreetMap
+../.venv/bin/python fetch_wide.py      # the wider area, DC's border and Metro lines for the full map
 ../.venv/bin/python fetch_cama.py      # building age and wall material
 ../.venv/bin/python stores_fetch.py    # shops
 ```
 
-Then run the builders. Each script says at the top what it reads, what it writes and what must run first. The main order is `terrain`, `buildings`, `ground_prep`, `ground_land`, `ground_pave`, `ground`, `ground_far`, `roads`, `stores`, `facades`, `trees`, `props`, `signs`, `metro`, `buses`, `places`, `minimap`.
+Then run the builders. Each script says at the top what it reads, what it writes and what must run first. The main order is `terrain`, `buildings`, `ground_prep`, `ground_land`, `ground_pave`, `ground`, `ground_far`, `roads`, `stores`, `facades`, `trees`, `props`, `signs`, `metro`, `buses`, `places`, `minimap`, `metromap`, `widemap`. After adding ground tiles, run `widemap.py outline` as well: it redraws the line around the built area on the full map and needs no downloads.
 
 There is no single command for a full rebuild from nothing, and nobody has tested one on a clean computer. A few inputs were collected separately, among them the WMATA schedules, the bike share station list and the sidewalk materials. Rebuilding one part at a time is what works today.
 
