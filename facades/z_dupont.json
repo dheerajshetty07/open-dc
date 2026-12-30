@@ -369,7 +369,6 @@
   "pilasters": 0,
   "beltEvery": true,
   "quoins": false,
-  "name": "Embassy Row Hotel",
   "note": "photo: Embassy Row Hotel.jpg, 2020; city record: 1970, made over since 1990"
  },
  "b29010": {
@@ -401,7 +400,6 @@
   "pilasters": 0,
   "beltEvery": true,
   "quoins": false,
-  "name": "Embassy Row Hotel",
   "note": "photo: Embassy Row Hotel.jpg, 2020; city record: 1970, made over since 1990"
  },
  "b28849": {
@@ -1043,7 +1041,8 @@
   "corniceH": 1.2,
   "beltEvery": false,
   "pilasters": 0,
-  "note": "photo: Mapillary (dpwnaquiad) 2026-01-21 12H38M24S399 and Patterson Mansion (Dupont Circle).jpg, 2023 (brown brick bands, dark ribbon windows; the wide glass middle of the 2020s cannot be shown separately); city record: 1974"
+  "note": "photo: Mapillary (dpwnaquiad) 2026-01-21 12H38M24S399 and Patterson Mansion (Dupont Circle).jpg, 2023 (brown brick bands, dark ribbon windows; the wide glass middle of the 2020s cannot be shown separately); city record: 1974",
+  "name": ""
  },
  "b19855": {
   "preset": "embassy-mansion",

@@ -494,6 +494,7 @@ def tile(ij):
         elif am in("waste_basket","recycling"):
             if q:=snap(x,z,.4,2,.35): add("trash" if am=="waste_basket" else "recycle",*q,rot(*toroad(n)) if n else 0)
         elif am=="bench":
+            if math.hypot(x+710.55,z+2237.7)<19: continue # Dupont Circle: the curved benches are part of the fountain model
             q=snap(x,z,.55,2,.6)
             if not q: continue
             dr=t.get("direction","")

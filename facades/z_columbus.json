@@ -625,7 +625,8 @@
   "beltGround": true,
   "beltTop": true,
   "pilasters": 0,
-  "note": "photo: National Guard Memorial Building.JPG, 2008 (Commons): pale stone, windows in pairs with grey frames, jointed taller ground storey, five storeys and a set-back top storey with wide windows"
+  "note": "photo: National Guard Memorial Building.JPG, 2008 (Commons): pale stone, windows in pairs with grey frames, jointed taller ground storey, five storeys and a set-back top storey with wide windows",
+  "name": "National Guard Memorial"
  },
  "b29485": {
   "preset": "office-glass",
@@ -658,7 +659,8 @@
   "canopy": false,
   "rearBrick": false,
   "beltGround": false,
-  "note": "photo: United States Securities and Exchange Commission (SEC) (55266859043).jpg, 2026, and U.S. Securities and Exchange Commission headquarters.JPG (Commons): six storeys of flush grey-green glass over a pale stone base. The curved glass entrance between two stone towers cannot be shown"
+  "note": "photo: United States Securities and Exchange Commission (SEC) (55266859043).jpg, 2026, and U.S. Securities and Exchange Commission headquarters.JPG (Commons): six storeys of flush grey-green glass over a pale stone base. The curved glass entrance between two stone towers cannot be shown",
+  "name": "U.S. Securities and Exchange Commission"
  },
  "b3298": {
   "preset": "apt-1920s-brick",
@@ -826,6 +828,7 @@
   "cornice": "band",
   "corniceH": 1.4,
   "quoins": false,
-  "note": "photo: American Psychological Association (APA) (55266723761).jpg, 2026 (Commons), lower storeys only: pale precast piers, grey granite panels under wide windows, brown-grey granite base. Number of storeys not visible, storey height estimated"
+  "note": "photo: American Psychological Association (APA) (55266723761).jpg, 2026 (Commons), lower storeys only: pale precast piers, grey granite panels under wide windows, brown-grey granite base. Number of storeys not visible, storey height estimated",
+  "name": "American Psychological Association"
  }
 }
