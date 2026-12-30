@@ -17,15 +17,16 @@ try {
   p.on('response', r => { if (r.status() >= 400 && !/favicon\.ico$/.test(r.url())) bad(`${r.status()} ${new URL(r.url()).pathname}`); });
   const wait = (what, js, ms) => p.waitForFunction(js, { timeout: ms, polling: 250 }).then(() => console.log(`${what}: ${sec()}`), () => { throw new Error(`${what}: not after ${ms / 1000} s`); });
   await p.goto(`http://127.0.0.1:${server.address().port}/open-dc/?q=low`, { waitUntil: 'domcontentloaded' });
-  await wait('page started', 'window.app?.player&&window.app?.ui', 45000); // without a graphics card nearly all the time goes into drawing, so nothing is drawn until the city is in
-  await p.evaluate(() => { const P = app.post, S = app.shadow, a = P.render, b = S.update; P.render = S.update = () => {}; window.__draw = () => { P.render = a; S.update = b; S.invalidate?.(); const n = app.renderer.info.render.frame; window.__drawn = () => app.renderer.info.render.frame > n + 40; }; });
+  await wait('page started', 'window.app?.player&&window.app?.ui', 90000); // without a graphics card nearly all the time goes into drawing, so nothing is drawn until the city is in
+  await p.evaluate(() => { const P = app.post, S = app.shadow, a = P.render, b = S.update; P.render = S.update = () => {}; window.__still = () => { P.render = S.update = () => {}; }; window.__draw = () => { P.render = a; S.update = b; S.invalidate?.(); const n = app.renderer.info.render.frame; window.__drawn = () => app.renderer.info.render.frame > n + 40; }; });
   await wait('city loaded', 'window.__ready===true', 100000); const late = await p.evaluate(() => [...(app.tiles.idle ? [] : ['map tiles']), ...app.modules.filter(m => m.busy === true).map(m => m.name)]); if (late.length) bad('still loading after a minute: ' + late.join(', '));
   await p.evaluate(() => app.ui.startB.click()); await wait('Start works', 'app.ui.entered&&!app.ui.entering', 30000);
   await p.evaluate(() => window.__draw()); await wait('first pictures', 'window.__drawn()', 120000);
   const r = await p.evaluate(() => ({ failed: app.modules.filter(m => m._err).map(m => m.name), tris: app.renderer.info.render.triangles, calls: app.renderer.info.render.calls, lost: app.renderer.getContext().isContextLost() }));
   if (r.failed.length) bad('modules that stopped: ' + r.failed.join(', ')); if (r.lost) bad('the graphics context was lost'); if (r.tris < 100000 || r.calls < 50) bad(`almost nothing is drawn: ${r.tris} triangles in ${r.calls} calls`); console.log(`${r.tris} triangles, ${r.calls} calls`);
   if (pic) await p.screenshot({ path: pic });
-  const z = await p.evaluate(() => app.player.pos.toArray()); await p.keyboard.down('KeyW'); await wait('walking', `Math.hypot(app.player.pos.x-(${z[0]}),app.player.pos.z-(${z[2]}))>1`, 40000); await p.keyboard.up('KeyW');
+  await p.evaluate(() => window.__still()); // the pictures are proven: walking and the map are quick again without them
+  const z = await p.evaluate(() => app.player.pos.toArray()); await p.keyboard.down('KeyW'); await wait('walking', `Math.hypot(app.player.pos.x-(${z[0]}),app.player.pos.z-(${z[2]}))>1`, 60000); await p.keyboard.up('KeyW');
   await p.keyboard.press('KeyM'); await wait('map opens with M', 'app.ui.open==="map"', 20000); await p.keyboard.press('Escape'); await wait('map closes', '!app.ui.open', 20000);
 } catch (e) { bad(String(e.message || e)); } finally { await br.close().catch(() => {}); server.close(); }
 if (wrong.length) { console.error('The game does not work:\n' + wrong.map(m => '  ' + m).join('\n')); process.exit(1); } console.log('The game works. ' + sec());
