@@ -24,7 +24,8 @@ export const meta = { name: 'Museum of the Bible', lon: -77.01700, lat: 38.88470
 const BRICK = '#96503a', STONE = '#d8cfbc', H = 26.4;
 const EAST = [[-55,-29.2],[-13.5,-14.6],[-12.4,-17.6],[-.2,-13.2],[-1.3,-10.2],[31.8,1.4],[31.8,27.3],[-55,27.8]];
 const MID = [[-75,-36.2],[-55,-29.2],[-55,27.8],[-75,27]];
-const WEST = [[-137.5,-58.2],[-75,-36.2],[-75,27],[-137,26.6],[-141.6,12],[-141.6,-43.6]];
+// the wall over the Metro entrance runs straight north and south at x 1719.4 (2025 aerial, laser ground 2018 up to 1719.5)
+const WEST = [[-137.5,-58.2],[-75,-36.2],[-75,27],[-136.9,26.6],[-136.9,11],[-141.6,11],[-141.6,-43.6]];
 const south = x => x < -13.5 ? -29.2 + (x + 55) * .352 : -14.6 + (x + 13.5) * .353;
 /** warehouse brick front: stone base, tall brick bays under arches, attic */
 function brickFace(k, w, gap) {
