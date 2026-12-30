@@ -6,6 +6,7 @@ import { Sky } from './sky.js';
 import { Post } from './post.js';
 import { Tiles } from './tiles.js';
 import { Lamps } from './lamps.js';
+import { Pace } from './pace.js';
 import { loadDCB } from './dcb.js';
 import { XMIN, ZMIN } from './frame.js';
 export const TIERS = {
@@ -22,7 +23,7 @@ export class App {
     const saved = params.get('q') || localStorage.getItem('odc.q') || 'high'; this.quality = { ...(TIERS[saved] || TIERS.high) };
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: this.shot }); r.setPixelRatio(this.shot ? 1 : Math.min(devicePixelRatio, 2)); /* canvas stays at screen resolution; the 3D passes render at this.scale and are upscaled with sharpening */ this.scale = this.shot ? 1 : Math.min(devicePixelRatio, this.quality.dpr); r.setSize(innerWidth, innerHeight, false); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 9000); this.camera.position.set(0, 60, 300); this.scene.add(this.camera); this.G = G; this.THREE = THREE;
-    this.shadow = new Shadows(r, this.quality.shadow); this.sky = new Sky(r, this.scene); this.lamps = new Lamps(r); this.tiles = new Tiles(this); this.post = new Post(r, this.scene, this.camera, this.quality, this.scale); this.clock = new THREE.Clock(); this.focus = new THREE.Vector3(); this.fps = 60; this.acc = 0; this.timeSpeed = this.shot ? 0 : 1; this.underground = false;
+    this.shadow = new Shadows(r, this.quality.shadow); this.sky = new Sky(r, this.scene); this.lamps = new Lamps(r); this.tiles = new Tiles(this); this.post = new Post(r, this.scene, this.camera, this.quality, this.scale); this.clock = new THREE.Clock(); this.pace = new Pace(this); this.focus = new THREE.Vector3(); this.fps = 60; this.acc = 0; this.timeSpeed = this.shot ? 0 : 1; this.underground = false;
     this.colliders = registry(); this.interact = registry(o => o.id); this.traffic = { near: () => [] };
     if (params.has('t')) this.sky.setTime(+params.get('t')); if (params.has('season')) this.sky.setSeason(+params.get('season')); if (params.has('clouds')) this.sky.setClouds(+params.get('clouds')); if (params.has('wet')) G.uWet.value = +params.get('wet');
     addEventListener('resize', () => this.resize());
@@ -39,12 +40,13 @@ export class App {
   groundY(x, z) { return this.terrainY(x, z); }
   async use(mods) { for (const m of mods) { this.modules.push(m); this.byName[m.name] = m; } for (const m of mods) { try { await m.init?.(this); } catch (e) { console.error('module init', m.name, e); } } }
   start() {
-    const loop = () => { requestAnimationFrame(loop); const dt = Math.min(0.05, this.clock.getDelta()); this.frame(dt); }; loop();
+    const loop = () => { requestAnimationFrame(loop); if (!this.pace.due(performance.now())) return; const dt = Math.min(0.05, this.clock.getDelta()); this.frame(dt); }; loop();
   }
   frame(dt) {
     this.renderer.info.reset(); G.uTime.value += dt; if (this.timeSpeed) this.sky.setTime(this.sky.hour + dt * this.timeSpeed / 3600);
     for (const m of this.modules) if (m.update) { try { m.update(dt, this); } catch (e) { if (!m._err) { m._err = 1; console.error('module update', m.name, e); } } }
     this.camera.updateMatrixWorld(); const p = this.camera.getWorldPosition(this._p ||= new THREE.Vector3()); G.uCamPos.value.copy(p); this.tiles.update(p); this.sky.update(dt, p); this.lamps.update(p); this.scene.updateMatrixWorld(); this.shadow.update(this.camera, this.focus); this.post.render(dt);
+    if (this.pace.slow) { this.acc = 0; return; } // slowed down on purpose: says nothing about what the computer can do
     this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.04; if (!this.shot) this.adapt(dt);
   }
   /** keep the frame rate: give up a little resolution first, then half-size ambient occlusion, then occlusion. Never blurry: 1.0 is the floor (0.8 on low). */
