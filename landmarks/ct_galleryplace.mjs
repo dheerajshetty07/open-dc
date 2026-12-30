@@ -105,10 +105,16 @@ function led(k, S, i) { const nx = [40, 20, 10][k.lod], ny = [12, 8, 5][k.lod]; 
 function drum(k) {
   const L = k.lod, a0 = A(-139), a1 = A(49), full = { a0, a1, seg: 120 };
   k.at(DX, 0, DZ, () => {
-    // ground floor: dark glass well back under the screens, a low stone bench wall between the columns
-    k.mat('glass', '#2b333b'); for (let i = 0; i < 12; i++) { const p = a0 + (a1 - a0) * i / 12, q = a0 + (a1 - a0) * (i + 1) / 12, r = 6.15, uv = pane(i % 4 !== 1); k.quad([r * sin(p), -1.2, r * cos(p)], [r * sin(q), -1.2, r * cos(q)], [r * sin(q), 3.7, r * cos(q)], [r * sin(p), 3.7, r * cos(p)], uv); if (!L) { k.mat('paint', '#3b3f42'); k.at(0, 0, 0, p, () => k.box(.08, 4, .1, 0, 0, r + .03)); k.at(0, 0, 0, (p + q) / 2, () => { k.box(1.72, .08, .08, 0, 2.55, r - .02); k.box(1.72, .22, .08, 0, 0, r - .02); }); k.mat('glass', '#2b333b'); } }
+    // ground floor: open on both streets, with the Metro escalators under a coffered plaster ceiling. Only the far model keeps a dark core
+    if (L > 1) k.mat('glass', '#1b1d1f').lathe([[5.9, -1.2], [5.9, 4.1]], full); else {
+      const y = 4.1; k.mat('concrete', '#cfc8b8').lathe([[6.1, y], [6.1, 3.7]], { seg: 60 }).lathe([[6.1, y], [0, y]], { seg: 60 }); k.solid(false);
+      if (!L) { const ring = (r, R, h, c = '#d6cfbf') => k.mat('concrete', c).lathe([[R, y - h], [r, y - h]], { seg: 60 }).mat('concrete', '#a59d8c').lathe([[R, y - h], [R, y]], { seg: 60 }).lathe([[r, y], [r, y - h]], { seg: 60 }); ring(1.0, 1.45, .2); ring(2.2, 2.75, .26); ring(5.5, 6.1, .14);
+        for (let i = 0; i < 12; i++) k.at(0, 0, 0, i * PI / 6, () => { k.mat('concrete', '#d6cfbf').box(.42, .14, 2.8, 0, y - .14, 4.12, 'u'); if (i % 2) k.box(.26, .2, .8, 0, y - .2, 1.82, 'u'); });
+        for (let i = 0; i < 12; i++) k.at(0, 0, 0, (i + .5) * PI / 6, () => { k.mat('concrete', '#c0b8a7'); k.box(1.0, .05, 1.0, 0, y - .05, 3.5, 'u').box(1.6, .05, .95, 0, y - .05, 4.8, 'u'); k.mat('emissive', '#ffe9c4').box(.16, .02, .16, 0, y - .08, i % 2 ? 4.8 : 3.5, 'u'); }); }
+      k.solid(true); }
     k.mat('paint', '#4a3a30').lathe([[6.1, 3.7], [7.5, 3.7]].reverse(), full); k.mat('paint', RED2).lathe([[7.42, 3.68], [7.42, 6.5], [6.9, 6.5]], full);
-    for (const d of [0, 57]) k.mat('granite', '#aaa69e').lathe([[7.05, -.6], [7.2, .02], [7.32, .35], [7.3, .75], [7.12, .95], [6.6, .97], [6.6, .4]], { a0: A(C0 + d - 24.6), a1: A(C0 + d + 24.6), seg: 120 });
+    // stone bench walls: the whole corner bay, half of the bay on 7th Street; the rest is the way in
+    { const pr = [[7.05, -.6], [7.2, .02], [7.32, .35], [7.3, .75], [7.12, .95], [6.6, .97], [6.6, -.6]]; for (const [p, q] of [[-24.6, 24.6], [32.4, 57]]) k.mat('granite', '#aaa69e').lathe(pr, { a0: A(C0 + p), a1: A(C0 + q), seg: 120 }); const e = A(C0 + 57); k.poly(pr.map(([r, y]) => [r * sin(e), y, r * cos(e)]).reverse()); }
     // upper floor glass, green band, gilt lattice
     const bays = [-57, -14.25, 14.25, 57].map(d => [C0 + d, abs(d) < 20 ? 14.25 : 28.5]);
     for (const [c, h] of bays) { const p = A(c - h), q = A(c + h), r = 6.95, n = h > 20 ? 6 : 3; for (let i = 0; i < n; i++) { const u = p + (q - p) * i / n, v = p + (q - p) * (i + 1) / n, on = pane(true); k.mat('glass', '#7c94a4'); k.quad([r * sin(u), 6.4, r * cos(u)], [r * sin(v), 6.4, r * cos(v)], [r * sin(v), 8.35, r * cos(v)], [r * sin(u), 8.35, r * cos(u)], on); }
@@ -201,10 +207,7 @@ function toms(k) {
 /** black iron front on H Street beside the pavilion, with the Metro opening under it */
 function hfront(k) {
   const L = k.lod, x = -49.2, z0 = 25.5, z1 = 41.6; face(k, [x, z0], [x, z1], W => { // along-wall coordinate u = z - 33.55
-    const u = z => z - (z0 + z1) / 2, m0 = u(36.4), m1 = u(41.6), H = 10.4, d = 9; const f = { mat: 'castiron', stone: '#34383c', trim: '#474c50', glassT: '#33424d', frame: '#1c1f22', h: H, mid: 4.4 };
-    // Metro void: open to the street, plain warm concrete inside
-    k.mat('concrete', '#8f887c'); k.quad([m0, -1, 0], [m0, -1, -d], [m0, 4.1, -d], [m0, 4.1, 0]); k.quad([m1, -1, -d], [m1, -1, 0], [m1, 4.1, 0], [m1, 4.1, -d]); k.quad([m0, 4.1, -d], [m1, 4.1, -d], [m1, 4.1, 0], [m0, 4.1, 0]); Q(k, m0, m1, -1, 4.1, -d);
-    if (L < 2) { k.mat('emissive', '#e8dcc0'); for (let i = 0; i < 3; i++) k.quad([m0 + .8, 4.07, -1.6 - i * 2.4], [m1 - .8, 4.07, -1.6 - i * 2.4], [m1 - .8, 4.07, -1.4 - i * 2.4], [m0 + .8, 4.07, -1.4 - i * 2.4]); }
+    const u = z => z - (z0 + z1) / 2, m0 = u(36.4), m1 = u(41.6), H = 10.4; const f = { mat: 'castiron', stone: '#34383c', trim: '#474c50', glassT: '#33424d', frame: '#1c1f22', h: H, mid: 4.4 };
     // three shop bays left of it
     const wL = m0 + W / 2; k.at(-W / 2 + wL / 2, 0, 0, () => hbay(k, wL, 3, f)); k.at((m0 + m1) / 2, 0, 0, () => { const w = m1 - m0; k.mat('castiron', '#34383c').box(w, .5, .5, 0, 4.1, .25); for (let i = 0; i < 3; i++) glass(k, -w / 2 + .4 + (w - .8) * i / 3, -w / 2 + .4 + (w - .8) * (i + 1) / 3, 4.6, 8.9, .06, i === 1, f.glassT); bars(k, -w / 2 + .4, w / 2 - .4, 4.6, 8.9, .06, 3, 2, .09, f.frame, .1); for (const s of [-1, 1]) k.mat('castiron', '#474c50').box(.5, 4.6, .4, s * (w / 2 - .25), 4.5, .2, 'b'); k.mat('castiron', '#34383c').box(w, 1.6, .45, 0, 8.8, .22, 'b'); });
     k.mat('castiron', '#4b5054').sweep([[.45, H - .9], [.6, H - .8], [.6, H - .55], [.95, H - .35], [1.0, H - .05], [.2, H]], [[-W / 2, 0], [W / 2, 0]], { closed: false }); if (!L) { k.solid(false); for (let i = 0; i < 26; i++) k.box(.22, .24, .3, -W / 2 + W * (i + .5) / 26, H - .62, .72, 'b'); k.solid(true); }
@@ -213,10 +216,18 @@ function hfront(k) {
     for (const v of [u(29.2), u(36.35)]) banner(k, v, 9.2, 1.0, '美國娛樂公司');
   });
   // return wall between the black front and the drum, and the podium roof
-  face(k, [-49.2, 41.66], [-45.6, 41.66], W => { k.mat('castiron', '#34383c'); Q(k, -W / 2, W / 2, -1, 10.4); glass(k, -W / 2 + .5, W / 2 - .3, 4.6, 8.8, .04, true, '#33424d'); bars(k, -W / 2 + .5, W / 2 - .3, 4.6, 8.8, .04, 2, 2, .1, '#1c1f22', .1); });
+  face(k, [-49.2, 41.66], [-45.6, 41.66], W => { k.mat('castiron', '#34383c'); Q(k, -W / 2, W / 2, 3.7, 10.4); k.mat('paint', GRN).box(W, 1.0, .3, 0, 3.7, .15); glass(k, -W / 2 + .5, W / 2 - .3, 4.6, 8.8, .04, true, '#33424d'); bars(k, -W / 2 + .5, W / 2 - .3, 4.6, 8.8, .04, 2, 2, .1, '#1c1f22', .1); });
   k.mat('roof', '#b9b5ab').prism([[-49.2, 25.5], [-49.2, 41.6], [-46, 42], [-40, 47], [-34.4, 51.6], [-34.4, 25.5]], 10.2, 10.35, { walls: false });
-  // the short red wall that ties the drum to the tan frame
-  face(k, [-38.2, 51.85], [-34.4, 51.85], W => { const e = W / 2; for (let i = 0; i < 2; i++) glass(k, -e + W * i / 2, -e + W * (i + 1) / 2, -.6, 3.6, .02, true, '#39464e'); bars(k, -e, e, 0, 3.6, .02, 2, 1, .1, '#33383b', .1); k.mat('paint', GRN).box(W, 1.7, .4, 0, 3.7, .2); if (!L) k.mat('paint', '#7d8a78').box(W, .12, .5, 0, 5.4, .25).box(W, .1, .5, 0, 3.64, .25); glass(k, -e, e, 5.4, 8.2, .02, true, '#5b7484'); bars(k, -e, e, 5.4, 8.2, .02, 2, 0, .12, '#cfc7a8', .1); k.mat('paint', GRN).box(W, .85, .16, 0, 8.2, .08); for (let i = 0; i < 3; i++) k.mat('paint', i % 2 ? RED2 : RED).box(W, .66, .2 + (i % 2) * .05, 0, 9.05 + i * .67, .1); k.mat('paint', TAN).box(W, .55, .9, 0, 11.06, .45); k.mat('paint', RED).box(.5, 11, .36, e - .25, 0, .2); });
+  // the short red wall that ties the drum to the tan frame; under its green sign the way to the Metro is open
+  face(k, [-38.2, 51.85], [-34.4, 51.85], W => { const e = W / 2; k.mat('paint', GRN).box(W, 1.7, .4, 0, 3.7, .2); if (!L) k.mat('paint', '#7d8a78').box(W, .12, .5, 0, 5.4, .25).box(W, .1, .5, 0, 3.64, .25); glass(k, -e, e, 5.4, 8.2, .02, true, '#5b7484'); bars(k, -e, e, 5.4, 8.2, .02, 2, 0, .12, '#cfc7a8', .1); k.mat('paint', GRN).box(W, .85, .16, 0, 8.2, .08); for (let i = 0; i < 3; i++) k.mat('paint', i % 2 ? RED2 : RED).box(W, .66, .2 + (i % 2) * .05, 0, 9.05 + i * .67, .1); k.mat('paint', TAN).box(W, .55, .9, 0, 11.06, .45); k.mat('paint', RED).box(.5, 11, .36, e - .25, 0, .2); });
+}
+/** the covered hall behind the pavilion where the escalators start. Its back walls stand on the edges of the podium; no open photo shows them, so they are plain, without doors or lamps */
+function hall(k) {
+  const L = k.lod, x0 = -48.95, x1 = -34.6, z0 = 30.4, y1 = 4.12; k.mat('concrete', '#b9b1a0'); face(k, [x1, z0], [x1, 51.8], W => { Q(k, -W / 2, W / 2, -1.2, y1); });
+  k.mat('concrete', '#b9b1a0'); face(k, [x0, z0], [x1, z0], W => Q(k, -W / 2, W / 2, -1.2, y1)); face(k, [x0, 36.4], [x0, z0], W => Q(k, -W / 2, W / 2, -1.2, y1));
+  k.mat('concrete', '#c9c2b2'); const c = (a, b, p, q, y) => k.quad([a, y, q], [a, y, p], [b, y, p], [b, y, q]); c(-49.2, x1, z0, 41.65, y1); c(-45.6, x1, 41.65, 51.8, y1 + .01);
+  if (L < 2) { k.solid(false).mat('emissive', '#ffe9c4'); for (const z of [32, 35, 38]) for (const x of [-46, -41.5, -37]) k.box(.24, .02, .24, x, y1 - .03, z, 'u'); k.solid(true); }
+  k.light(-42, 0, 33, { r: 9, color: '#ffe3b4' }); k.light(DX, 0, DZ, { r: 9, color: '#ffe3b4' });
 }
 /** black iron bays, two storeys, thin paired windows */
 function hbay(k, w, n, f) { const L = k.lod, s = w / n; k.mat('castiron', f.stone).box(w, .6, .42, 0, 4.0, .21, 'b').box(w, 1.6, .45, 0, 8.8, .22, 'b'); for (let i = 0; i < n; i++) { const c = -w / 2 + s * (i + .5), a = c - s / 2 + .45, b = c + s / 2 - .45, m = (a + b) / 2; for (const [p, q] of [[a, m], [m, b]]) { glass(k, p, q, -.6, 4.0, .06, i !== 1, f.glassT); glass(k, p, q, 4.6, 8.8, .06, i === 0, f.glassT); } bars(k, a, b, .5, 4, .06, 2, 1, .1, f.frame, .1); bars(k, a, b, 4.6, 8.8, .06, 2, 2, .1, f.frame, .1); k.mat('castiron', f.stone).box(b - a, 1.1, .2, c, -.6, .1, 'b'); if (!L) { k.mat('castiron', f.trim).box(b - a - .3, .7, .05, c, 4.62, .11, 'b'); } }
@@ -290,5 +301,5 @@ export function build(k) {
     k.mat('paint', '#c9c4b8').box(43.8, 5.3, 54, 12.4, 37, -17.8).box(18.9, 5.2, 19, -19, 37, -27).box(15, 3.2, 6.8, 22.8, 37, 41.9).box(15, 3.2, 6.8, -7, 37, 41.9);
     bay(k); drum(k); k.mat('castiron', '#34383c').prism([[-49.2, 25.5], [-49.2, 41.6], [-34.4, 51.8], [-34.4, 25.5]], 4.1, 10.4); k.mat('paint', TAN).box(17.6, .5, 5, -27.5, 14.1, 54.2); k.mat('paint', '#8f8f89').box(47, 12, .8, .5, 0, 53.6); k.mat('paint', DGREEN).at(45.8, 0, 47.4, () => k.lathe([[7.2, -1], [7.2, 9.2], [9.4, 9.8], [9.4, 10.5], [5, 10.9]], { a0: A(-60), a1: A(150), seg: 60 })); k.mat('brick', '#c09a74').box(.5, 9.4, 31, -49.7, 0, -27.5);
     return; }
-  block(k); bay(k); drum(k); hfront(k); toms(k); retail(k); east(k); clydes(k);
+  block(k); bay(k); drum(k); hall(k); hfront(k); toms(k); retail(k); east(k); clydes(k);
 }
