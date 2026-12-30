@@ -6,14 +6,17 @@ The MIT licence in [LICENSE](LICENSE) covers the code. It does not cover the dat
 
 | Source | Used for | Terms | Status |
 |---|---|---|---|
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | traffic and walking network, Metro tracks, shops and places, land use, bike lanes, building names, surroundings | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Credit "© OpenStreetMap contributors"; data built on it stays under the ODbL | Read |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | traffic and walking network, Metro tracks, shops and places, land use, bike lanes, building names, surroundings, the wide area and Metro lines on the full map | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Credit "© OpenStreetMap contributors"; data built on it stays under the ODbL | Read |
 | [DC Open Data](https://opendata.dc.gov) map layers: footprints, roads, sidewalks, trees, lamps, signals, signs, addresses, bus lines and stops, bike lanes, building records, licences and others | most of the city | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the DC Office of the Chief Technology Officer (OCTO) and say that you changed it | Read on the catalogue entries for footprints, Metro lines, stations and entrances. The entries of the other layers were not checked one by one |
 | [DC aerial photo 2025](https://opendata.dc.gov) | paving, lawns, roof and tree colours, positions. The photo itself is not included; colours sampled from it are | CC BY 4.0 | Read on the catalogue entry |
 | DC laser survey 2024 (surface and terrain models) | heights, terrain, trees | Probably CC BY 4.0. Related 2024 catalogue entries say CC BY 4.0 (3D buildings) and CC0 (topography) | **Unconfirmed**: no licence found on the image service we used |
 | DC "Buildings (Detailed Roof)", made by CyberCity 3D | roof shapes | Probably CC BY 4.0, as a DC Open Data layer | **Unconfirmed** |
+| [DC Boundary](https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/10), a DC Open Data layer | DC's border on the full map, simplified | [CC BY 4.0](https://www.arcgis.com/home/item.html?id=7241f6d500b44288ad983f0942b39663). Credit as for DC Open Data | Read on the catalogue entry on 29 December 2026 |
+| [US Census Bureau TIGERweb](https://tigerweb.geo.census.gov) | towns and counties, to name places on the full map | Works of the US government are generally in the public domain | **Unconfirmed** for this layer |
 | [Overture Maps](https://docs.overturemaps.org/attribution/) places | shop names, together with OpenStreetMap and DC records | By original source, see below | Read |
 | [WMATA](https://developer.wmata.com/license) rail and bus schedules | trains, buses, arrival boards | WMATA Transit Data Terms of Use, see below | Read. Whether they allow this use is **unconfirmed** |
 | [Capital Bikeshare](https://capitalbikeshare.com/data-license-agreement) station feed | station names, sizes, positions | Capital Bikeshare Data License Agreement, see below | Read |
+| [Roam Here](https://github.com/ivo/roamhere) directory | names, places, summaries, positions and links of other walkable places, in `public/data/roam.json` | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) for the directory. Its boundaries from OpenStreetMap (ODbL) are not copied. The linked games keep their own terms | Read in the repository on 30 December 2026, the day of the copy |
 | National Park Service trails | checking bike and walking trails | Works of the US government are generally in the public domain | **Unconfirmed** for this layer |
 
 Photographs from Wikimedia Commons, Panoramax and similar sites were looked at to see what buildings look like. None is included, and no texture is made from one.
@@ -52,7 +55,7 @@ The agreement allows use, change and distribution of the data inside a product. 
 The ODbL says that a database built from OpenStreetMap data, if you publish it, must be under the ODbL too. We treat these files as such databases and offer them under the ODbL 1.0, © OpenStreetMap contributors, as far as our rights go:
 
 - `public/data/`: `roads.bin`, `peds.bin`, `metro.json`, `metro.bin`, `metro_entrances.json`, `buses.json`, `buses.bin`, `bikeway.bin`, `pois.json`, `places.json`, `streets.json`, `bldsigns.json`, `brands.json`, `bldrec.bin`, `waterdepth.bin`
-- the folders `public/data/ground`, `groundfar`, `bld`, `bldfar`, `bldseg`, `props`, `signs`, `trees`, `nav` and `public/ui`
+- the folders `public/data/ground`, `groundfar`, `bld`, `bldfar`, `bldseg`, `props`, `signs`, `trees`, `nav` and `public/ui` (with `wide.bin`, `built.json` and `metromap.json`)
 - `pipeline/bike_facts.json` and the other data files in `pipeline/` and `facades/` that come from OpenStreetMap
 
 This list is deliberately wide. Some of these files hold little or no OpenStreetMap data. The CC BY credit to DC Open Data, and the WMATA, Bikeshare and Overture terms above, still apply to their parts of the same files.

@@ -18,6 +18,8 @@ It was built with AI coding agents, directed by a person. They wrote the code, t
 - Search for a place, an address or a street corner, and go there.
 - Follow walks between monuments and museums and collect a passport stamp at each stop.
 - Change the time of day, season and weather, take photos, and copy a link to the exact spot where you stand.
+- Open the map and choose National Airport (DCA) to fly to other cities and places people have built. They come from the open [Roam Here](https://github.com/ivo/roamhere) directory, and each opens on its own site in a new tab. The list leaves out places marked 18+ and projects that were asked and have not answered yet. It is a start: pull requests that change it are welcome (`pipeline/roam.mjs`). The airport itself is not modelled.
+- Report a mistake where you stand, or, on a street, open a real photo of it. Both are under the corner map and open another site in a new tab.
 
 ## Controls
 
@@ -76,6 +78,8 @@ python3 -m venv .venv
 .venv/bin/ruff check .
 .venv/bin/python -m unittest discover -s test
 ```
+
+After `npm run build`, `node tools/check.mjs` opens the build in Chrome, walks a few steps and opens the map. It takes about a minute and needs no graphics card.
 
 `.github/workflows/ci.yml` runs all of these and a full build on every pull request.
 
@@ -144,11 +148,12 @@ cd pipeline
 ../.venv/bin/python roof3d.py          # unpack the detailed roofs
 ../.venv/bin/python fetch_ras.py       # laser survey and aerial photo
 ../.venv/bin/python fetch_osm.py       # OpenStreetMap
+../.venv/bin/python fetch_wide.py      # the wider area, DC's border and Metro lines for the full map
 ../.venv/bin/python fetch_cama.py      # building age and wall material
 ../.venv/bin/python stores_fetch.py    # shops
 ```
 
-Then run the builders. Each script says at the top what it reads, what it writes and what must run first. The main order is `terrain`, `buildings`, `ground_prep`, `ground_land`, `ground_pave`, `ground`, `ground_far`, `roads`, `stores`, `facades`, `trees`, `props`, `signs`, `metro`, `buses`, `places`, `minimap`.
+Then run the builders. Each script says at the top what it reads, what it writes and what must run first. The main order is `terrain`, `buildings`, `ground_prep`, `ground_land`, `ground_pave`, `ground`, `ground_far`, `roads`, `stores`, `facades`, `trees`, `props`, `signs`, `metro`, `buses`, `places`, `minimap`, `metromap`, `widemap`. After adding ground tiles, run `widemap.py outline` as well: it redraws the line around the built area on the full map and needs no downloads.
 
 There is no single command for a full rebuild from nothing, and nobody has tested one on a clean computer. A few inputs were collected separately, among them the WMATA schedules, the bike share station list and the sidewalk materials. Rebuilding one part at a time is what works today.
 
@@ -160,7 +165,7 @@ There is no single command for a full rebuild from nothing, and nobody has teste
 
 **A landmark.** Write `landmarks/<name>.mjs` with the modelling kit, then run `node tools/bake.mjs <name>`. See it alone at `http://127.0.0.1:8080/?studio=<name>`. The guide is [docs/LANDMARKS.md](docs/LANDMARKS.md).
 
-**Something else.** Open an issue with the place, what is wrong and how you know. A copied link to the spot helps. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Something else.** Choose "Report a mistake" under the corner map to open an issue with the place filled in, and say what is wrong and how you know. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licences
 

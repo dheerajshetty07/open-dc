@@ -1,0 +1,29 @@
+name: Report a mistake
+description: Something in the game does not match the real place.
+title: "Mistake near "
+body:
+  - type: markdown
+    attributes:
+      value: Reports are public. In the game, "Report a mistake" under the corner map fills in the place for you.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: In the game, choose "Copy a link to this spot" in Settings and paste it here. An address or street corner also works.
+      placeholder: https://gregmiller00.github.io/open-dc/#@38.90990,-77.04340,150,14.00,spring,clear
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: "A picture helps: press P or the camera button in the game, then drag the file in here."
+    validations:
+      required: true
+  - type: textarea
+    id: know
+    attributes:
+      label: How do you know?
+      description: You were there on a date, or a public source.
+    validations:
+      required: true

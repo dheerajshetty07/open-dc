@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/"pipeline"))
-import config,dcb
+import config,dcb,widemap
 from facade_spec import DEFAULT,P,encode,front,split
 
 class Config(unittest.TestCase):
@@ -23,6 +23,11 @@ class Dcb(unittest.TestCase):
     def test_reads_a_file_written_by_bake_mjs(self):
         _,b=dcb.read(config.OUT/"landmarks"/"peace.2.bin")
         self.assertEqual(b["pos"].shape[1],4); self.assertEqual(len(b["idx"])%3,0); self.assertLess(b["idx"].max(),len(b["pos"]))
+
+class Outline(unittest.TestCase):
+    def test_follows_added_tiles_and_leaves_holes(self):
+        ts=[(i,j) for i in range(3) for j in range(3) if (i,j)!=(1,1)]+[(3,0)]; r=[widemap.flat(q)[:-2] for q in widemap.rings(widemap.outline(ts))]
+        self.assertEqual(sorted(len(q)//2 for q in r),[4,6]); hole=next(q for q in r if len(q)==8); self.assertEqual((min(hole),max(hole)),(256,512))
 
 class FacadeSpec(unittest.TestCase):
     def test_every_preset_encodes(self):
@@ -50,7 +55,9 @@ class FacadeFiles(unittest.TestCase):
                     self.assertRegex(b,r"^b\d+$")
                     if "preset" in s: self.assertIn(s["preset"],P)
                     fields,_,fronts=split(s); encode({**DEFAULT,**P.get(s.get("preset"),{}),**fields})
-                    for w in fronts: encode(front(w)[2]); walls+=1
+                    for w in fronts:
+                        at,spec=front(w); encode(spec); walls+=1
+                        for p in at: self.assertEqual(len(p),2)
         self.assertLessEqual(walls,16,"at most 16 fronts in the whole city, see docs/FACADES.md")
 
 if __name__=="__main__": unittest.main()

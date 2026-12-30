@@ -54,7 +54,7 @@ All lengths in metres. "Bay" = one repeat of the window pattern along the wall. 
 | `entrance` | 0 to 359 | compass direction of the wall that has the main door, if not the automatic one |
 | `name` | text | carved or metal lettering over the entrance (max 44 characters) |
 | `shops` | `["Name", ...]` or `[["Name", x, z], ...]` | shop signs, placed left to right or at the shop nearest to x,z. Replaces the OpenStreetMap shops. What the shop looks like inside follows from its name (see "Shops") |
-| `fronts` | `[{"at": [x, z], "preset": ..., ...}]` | walls that look different from the rest of the building, such as an old front kept in a new block. `at` is a point on the wall; the other fields are a complete spec of its own, so give `floor` and `groundH`. At most 16 in the whole city; not drawn in the distant city model |
+| `fronts` | `[{"at": [x, z], "preset": ..., ...}]` | walls that look different from the rest of the building, such as an old front kept in a new block. `at` is a point on the wall, or a list of points when several walls share the look (`[[x, z], [x, z]]`); the other fields are a complete spec of its own, so give `floor` and `groundH`. At most 16 in the whole city; not drawn in the distant city model |
 | `seed` | 0 to 255 | changes the random details (which blinds, which side the rowhouse door is on: odd = left, even = right) |
 | `note` | text | ignored; say where the information came from |
 
@@ -106,4 +106,4 @@ An 1880s painted rowhouse: only three facts known, the rest stays automatic.
 - **Shop interiors** (`src/core/shopart.js`): a worker paints 14 x 3 layers (window display, furniture, back wall; 4.8 x 3.2 m each) and one sheet of posters and door signs into a texture array. `bShop()` in the facade shader stacks them behind the glass with true parallax. Colours above about 0.9 glow.
 - **Which shop is where**: `shopsOf()` in `bldworker.js` assigns kinds to shop cells. The per-wall attribute `wx` is `[ground height * 16, door cell + 1, index low byte, index high byte]`; index + cell points into the 256 x 256 texture `uShop` (r kind, g seed, b 1 = this cell has the door). Index 0 means none.
 - **Relief geometry**: `detail` (about 200 m) builds cornices, stoops, railings, awnings, signs. `fine` (24 m medium, 45 m high, 80 m ultra, off on low) adds sills, lintels, arch rings, shop pilasters and fascias, lamps, planters, door surrounds, lanterns, downspouts.
-- **Detail mesh modes** (`aUv.z`): 0 plain, 2 glow at night, 3 striped cloth, 5 plain valance, 6 plain cloth, 7 striped valance, 8 sign lamp, 9 lantern glass.
+- **Detail mesh modes** (`aUv.z`): 0 plain, 2 glow at night, 3 striped cloth, 5 plain valance, 6 plain cloth, 7 striped valance, 8 sign lamp, 9 lantern glass, 13 dark sign face lit from inside.

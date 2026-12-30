@@ -3,6 +3,23 @@
 Read-only check of `pipeline/metro_entrances.py`, `public/data/metro_entrances.json`, `src/models/props/entrance.js` and `src/models/metrosigns.js` against photos, the 2025 aerial, LiDAR and Metro's own station data. 27 December 2026.
 Model values are those on disk at about 14:50 that day. Check a constant before you change it.
 
+**Fixed on 30 December 2026** (numbers below are those of the list at the time of the check; Metro Center #24, #34 and #35 are gone since, so later numbers have moved)
+
+| Entrance | Change | Source |
+|---|---|---|
+| Gallery Place 7th and H | Corner open to both streets, no shop front. The well falls **west**: top 1186.5, -1126.45, before 1183, -1130.5 falling south | Two Commons photographs taken inside, solved together for the parapet: west end x 1174.0 +- 1.2, z -1129.5 to -1123.4. The GTFS point is at the **top**, not the bottom as A6 says. Three machines follow from the width of 6.1 m; the back walls of the hall are not seen in any photo and are left plain |
+| Mount Vernon Square | The well falls **north** from about 1126.8, -1751.8 | 2018 laser through the glass roof: steps at x 1124 to 1129 on a 31 degree plane, 20.7 m high at z -1764 and 23.84 at -1759; GTFS 1126.9, -1751.1. This contradicts the direction taken from OSM in A6. The glass rotunda itself is still missing and the door is still in the 7th Street wall |
+| Federal Triangle | Top 544.3, -483 (6.5 m before) | OSM |
+| L'Enfant D Street | Top 1246.4, 544.0 (4.1 m before) | OSM |
+| Union Station front | Top 2433, -897, falling south; before it fell east | GTFS point as the top, OSM point as the other end, photographs `Union Station DC td 23` and `td 24` for the direction |
+| Union Station First Street south | Doorway at 2427.4, -987.7 (14 m before) | GTFS 2428.2, -987.7; wall line from the 2018 laser |
+| Smithsonian Independence | Pit 577.55, 236.0, clear of the Agriculture wall, which now stands at z 241.3 | 163 laser pulses on the steps |
+| Federal Center SW | The Museum of the Bible no longer covers the doorway: its east wall is straight, x 1719.4 | 2025 aerial, laser ground |
+| Judiciary north | A second, solid well from the Law Enforcement Memorial model removed from the pit | aerial, laser |
+| Metro Center 13th, Farragut North L Street (both), Federal Center SW | Shelter, cafe tables, planters, railings out of the openings | The shelter: no roof there in the 2018 laser, the other one 9 m north is there |
+
+`test/metro_entrances.test.mjs` checks all entrances for walls, models, furniture, trees and ground.
+
 **Short answer.** The pits, the pylon and the list of canopied stations are mostly right. What a daily rider will notice first:
 
 1. Trees grow up through six of the canopies.
@@ -221,7 +238,7 @@ Metro lists only four: **A 12th and G, B 11th and G, C 12th and F, D 13th and G*
 
 ## Gallery Place-Chinatown
 
-- **7th and H, #6 (entrance C).** Open well **under the round Chinatown rotunda** at the southeast corner. The rotunda is centred at about **1175.6, -1125.3**, ring radius 7.6 m [O]. Its ceiling is a round pale plaster medallion of concentric coffers with small lamps, on dark red columns with green and gold brackets, open to both streets. The well has a plain pale parapet about 1.0 m. Rear wall is the welcome wall. Red brick paving. Pylon at the 7th/H kerb with the Friendship Arch behind it. [G] point 1187.7, -1125.4 is at the bottom of the run.
+- **7th and H, #6 (entrance C).** Open well **under the round Chinatown rotunda** at the southeast corner. The rotunda is centred at about **1175.6, -1125.3**, ring radius 7.6 m [O]. Its ceiling is a round pale plaster medallion of concentric coffers with small lamps, on dark red columns with green and gold brackets, open to both streets. The well has a plain pale parapet about 1.0 m. Rear wall is the welcome wall. Red brick paving. Pylon at the 7th/H kerb with the Friendship Arch behind it. [G] point 1187.7, -1125.4 is at the top of the run (corrected 30 December).
 - **7th and F, #39 (entrance A).** Under the arena's **deep dark metal canopy with a coffered underside about 6 m up**, on square stone-panelled columns 1.5 m wide, warm light at night, brick walk. Pylon at the 7th Street kerb. Has a **stair** [G: 64 steps]. Real point 1173 to 1176, -890 to -895: the **7th Street side** of the corner, 10 to 15 m from ours.
 - **9th and G, #5 (entrance B).** Canopy along the west wall of the museum. Rider walks north from the F Street end; three escalators. Canopy front is 7 m ahead of our edge. Grey granite parapet, dark grey paving with lighter granite bands. **Pylon stands behind the canopy, at the 9th and G corner** beside the museum's driveway: about 991, -976 [E]. Ours is at the front.
 
@@ -368,6 +385,9 @@ Canopy at the southwest corner of 4th and M; two escalators, rider walks south. 
 
 # D. Not established
 
+- L'Enfant 9th and D: GTFS and OSM points are 12 m apart; in the game the doorway stands on the slope between the sunken patio (11.6 m) and the plaza (16.1 m). Level, front and direction unknown.
+- Direction of descent at Gallery 7th/F, both NoMa entrances, McPherson Vermont and 14th, Metro Center 11th, 13th and 12th/F, Federal Center SW and Union Station First Street south: only a point is known. Farragut North K is turned 24 degrees from OSM, Farragut West 17th is 2.2 m off; both left.
+- Bare terrain rises beside the landing at Union Station First Street south and at NoMa M Street.
 - Exact drawings of pylon and canopy. Metro's design files have moved and no longer open. Bar, girder and strut sizes are scaled from photos, about 15 %.
 - Whether the U Street 10th canopy is finished, and how far Capitol South and Archives have got today.
 - Fronts of Metro Center 11th/G, L'Enfant 9th/D, Union Station First Street south, McPherson 14th, Farragut West 17th (only a detail of its granite wall), Shaw S Street, Judiciary South and Mount Vernon Square from the street: no good photo found. Their form comes from the aerial and map data.
