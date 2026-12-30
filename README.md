@@ -18,6 +18,7 @@ It was built with AI coding agents, directed by a person. They wrote the code, t
 - Search for a place, an address or a street corner, and go there.
 - Follow walks between monuments and museums and collect a passport stamp at each stop.
 - Change the time of day, season and weather, take photos, and copy a link to the exact spot where you stand.
+- Report a mistake where you stand, or, on a street, open a real photo of it. Both are in Settings and open another site in a new tab.
 
 ## Controls
 
@@ -160,7 +161,7 @@ There is no single command for a full rebuild from nothing, and nobody has teste
 
 **A landmark.** Write `landmarks/<name>.mjs` with the modelling kit, then run `node tools/bake.mjs <name>`. See it alone at `http://127.0.0.1:8080/?studio=<name>`. The guide is [docs/LANDMARKS.md](docs/LANDMARKS.md).
 
-**Something else.** Open an issue with the place, what is wrong and how you know. A copied link to the spot helps. See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Something else.** Choose "Spotted a mistake?" in Settings to open an issue with the place filled in, and say what is wrong and how you know. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licences
 
