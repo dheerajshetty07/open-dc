@@ -9,4 +9,4 @@ test('every place in the list can be found and opens over https', () => {
   assert.ok(rows.length > 500); for (const r of rows) { assert.ok(r.url.startsWith('https://') && r.name && r.place && Number.isFinite(r.d), r.name); assert.ok(pickRows(rows, r.name).includes(r), r.name); }
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i].d >= rows[i - 1].d);
 });
-test('search by city, country and part of a name', () => { assert.ok(names('cambridge').includes('Open Cambridge')); assert.ok(names('camb united states').includes('Open Cambridge')); assert.ok(names('japan').length > 10); assert.deepEqual(names('zzzz'), []); assert.equal(names(' ').length, rows.length); });
+test('search by city, country and part of a name', () => { assert.ok(names('charlottesville').includes('Open Charlottesville')); assert.ok(names('charl united states').includes('Open Charlottesville')); assert.ok(names('japan').length > 10); assert.deepEqual(names('zzzz'), []); assert.equal(names(' ').length, rows.length); });

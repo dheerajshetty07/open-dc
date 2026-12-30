@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readJSON } from './data.mjs';
 
@@ -27,3 +28,7 @@ test('links are https, without a login, and each is listed once', () => {
 test('Open DC is not a destination of its own airport', () => { for (const w of W) { assert.notEqual(w.n, 'Open DC'); assert.doesNotMatch(w.u, /\/open-dc(\/|$)/i); } });
 
 test('places are sorted by name', () => { const by = new Intl.Collator('en'); for (let i = 1; i < W.length; i++) assert.ok(by.compare(W[i - 1].n, W[i].n) <= 0, `${W[i - 1].n} before ${W[i].n}`); });
+test('places marked 18+ and projects that have not said yes are left out', () => {
+  const W = JSON.parse(fs.readFileSync(new URL('../public/data/roam.json', import.meta.url))).worlds; assert.ok(!W.some(w => /18\+/.test(w.s)));
+  for (const u of ['burhanazeem.github.io', 'openmedford.org', 'opennewton.org', 'citizenlee.github.io', 'open-3d-london.maxharrison.me']) assert.ok(!W.some(w => new URL(w.u).hostname === u), u);
+});
