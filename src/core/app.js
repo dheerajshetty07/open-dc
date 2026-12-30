@@ -33,20 +33,20 @@ export class App {
   emit(type, detail) { this.events.dispatchEvent(new CustomEvent(type, { detail })); }
   on(type, fn) { this.events.addEventListener(type, e => fn(e.detail)); }
   setQuality(name) { this.quality = { ...TIERS[name] }; localStorage.setItem('odc.q', name); this.scale = this.post.scale = Math.min(devicePixelRatio, this.quality.dpr); this.eco = 0; this.post.build(this.quality); this.emit('quality', this.quality); }
-  resize() { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight, false); this.post.resize(); this.emit('resize'); }
+  resize() { this.pace.last = -1e9; /* a new size empties the canvas: draw at the next refresh even when slowed down */ this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.renderer.setSize(innerWidth, innerHeight, false); this.post.resize(); this.emit('resize'); }
   async loadTerrain() { const d = await loadDCB('data/terrain.bin').catch(() => null); if (d) this.terrain = { ...d.meta, h: d.bufs.h.array }; }
   /** bare terrain height; the ground module overrides groundY with curb-accurate heights near the player */
   terrainY(x, z) { const t = this.terrain; if (!t) return 10; const fx = Math.min(t.w - 1.001, Math.max(0, (x - XMIN) / t.step)), fz = Math.min(t.h_ - 1.001, Math.max(0, (z - ZMIN) / t.step)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, h = t.h, w = t.w, o = j * w + i; return ((h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + w] * (1 - u) + h[o + w + 1] * u) * v) * t.scale; }
   groundY(x, z) { return this.terrainY(x, z); }
   async use(mods) { for (const m of mods) { this.modules.push(m); this.byName[m.name] = m; } for (const m of mods) { try { await m.init?.(this); } catch (e) { console.error('module init', m.name, e); } } }
   start() {
-    const loop = () => { requestAnimationFrame(loop); if (!this.pace.due(performance.now())) return; const dt = Math.min(0.05, this.clock.getDelta()); this.frame(dt); }; loop();
+    const loop = t => { requestAnimationFrame(loop); if (!this.pace.due(t ?? performance.now())) return; const dt = Math.min(0.05, this.clock.getDelta()); this.frame(dt); }; loop();
   }
   frame(dt) {
     this.renderer.info.reset(); G.uTime.value += dt; if (this.timeSpeed) this.sky.setTime(this.sky.hour + dt * this.timeSpeed / 3600);
     for (const m of this.modules) if (m.update) { try { m.update(dt, this); } catch (e) { if (!m._err) { m._err = 1; console.error('module update', m.name, e); } } }
     this.camera.updateMatrixWorld(); const p = this.camera.getWorldPosition(this._p ||= new THREE.Vector3()); G.uCamPos.value.copy(p); this.tiles.update(p); this.sky.update(dt, p); this.lamps.update(p); this.scene.updateMatrixWorld(); this.shadow.update(this.camera, this.focus); this.post.render(dt);
-    if (this.pace.held) { this.fps30 = (this.fps30 ?? 30) + (1 / Math.max(dt, 1e-3) - (this.fps30 ?? 30)) * 0.04; if (!this.shot) this.adapt(dt, this.fps30, 23.5, Infinity); return; } // Save battery: 25 to 33 is normal, depending on the screen
+    if (this.pace.held) { this.fps30 = (this.fps30 ?? 30) + (1 / Math.max(dt, 1e-3) - (this.fps30 ?? 30)) * 0.04; if (!this.shot) this.adapt(dt, this.fps30, 21, Infinity); return; } // Save battery: 22 to 33 is normal, depending on the screen
     if (this.pace.slow) { this.acc = 0; return; } // slowed down on purpose: says nothing about what the computer can do
     this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.04; if (!this.shot) this.adapt(dt);
   }
