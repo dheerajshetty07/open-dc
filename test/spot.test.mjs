@@ -19,13 +19,14 @@ test('a street photo has the position and a heading Google accepts', () => {
 });
 
 test('a street photo is offered at street level only, and otherwise the reason says what to do', () => {
-  const at = o => noPhoto({ mode: 'walk', metro: false, indoors: false, water: 0, y: 10, top: 10, street: { d: 8, y: 10, road: true }, ...o }), deck = { d: 4, y: 13, road: true };
+  const at = o => noPhoto({ mode: 'walk', metro: false, indoors: () => false, water: 0, y: 10, top: 10, street: { d: 8, y: 10, road: true }, ...o }), deck = { d: 4, y: 13, road: true };
   assert.equal(at({}), '', 'on a street'); assert.equal(at({ mode: 'car' }), '', 'in a car'); assert.equal(at({ y: 13, top: 13, street: deck }), '', 'on a bridge deck');
   for (const [name, o] of Object.entries({
     'in the water under the deck': { y: .2, top: 13, water: 2.6, street: deck }, 'on land under the deck': { y: 4, top: 13, street: deck }, 'beside the deck': { y: .2, top: .2, street: deck },
     'far from any street': { street: null }, 'in the middle of the Mall': { street: { d: 80, y: 10, road: true } }, 'above a road tunnel': { street: { d: 5, y: 10, road: false } },
   })) assert.match(at(o), /^Move closer/, name);
-  assert.match(at({ metro: true, street: null }), /^Go outside/, 'in a station'); assert.match(at({ indoors: true }), /^Go outside/, 'in a building'); assert.match(at({ mode: 'fly' }), /^Land near/, 'in the drone');
+  assert.match(at({ metro: true, street: null }), /^Go outside/, 'in a station'); assert.match(at({ indoors: () => true }), /^Go outside/, 'in a building'); assert.match(at({ mode: 'fly' }), /^Land near/, 'in the drone');
+  let casts = 0; const indoors = () => { casts++; return false; }; at({ indoors, street: null }); at({ indoors, mode: 'fly' }); at({ indoors, metro: true }); assert.equal(casts, 0, 'no rays when a cheap test already says no');
 });
 
 test('a place reads as one name', () => {

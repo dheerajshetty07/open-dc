@@ -1,10 +1,10 @@
-name: Spotted a mistake?
+name: Report a mistake
 description: Something in the game does not match the real place.
 title: "Mistake near "
 body:
   - type: markdown
     attributes:
-      value: Reports are public. In the game, "Spotted a mistake?" in Settings fills in the place for you.
+      value: Reports are public. In the game, "Report a mistake" under the corner map fills in the place for you.
   - type: input
     id: where
     attributes:

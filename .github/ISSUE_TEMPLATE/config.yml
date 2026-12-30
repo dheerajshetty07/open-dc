@@ -1,2 +1,2 @@
-# The "Spotted a mistake?" button in the game opens a blank issue with text filled in, so keep this on.
+# The "Report a mistake" button in the game opens a blank issue with text filled in, so keep this on.
 blank_issues_enabled: true
