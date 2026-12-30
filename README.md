@@ -18,6 +18,7 @@ It was built with AI coding agents, directed by a person. They wrote the code, t
 - Search for a place, an address or a street corner, and go there.
 - Follow walks between monuments and museums and collect a passport stamp at each stop.
 - Change the time of day, season and weather, take photos, and copy a link to the exact spot where you stand.
+- Open the map and choose National Airport (DCA) to fly to other cities and places people have built. They come from the open [Roam Here](https://github.com/ivo/roamhere) directory, and each opens on its own site in a new tab. The list leaves out places marked 18+ and projects that were asked and have not answered yet. It is a start: pull requests that change it are welcome (`pipeline/roam.mjs`). The airport itself is not modelled.
 - Report a mistake where you stand, or, on a street, open a real photo of it. Both are under the corner map and open another site in a new tab.
 
 ## Controls
@@ -77,6 +78,8 @@ python3 -m venv .venv
 .venv/bin/ruff check .
 .venv/bin/python -m unittest discover -s test
 ```
+
+After `npm run build`, `node tools/check.mjs` opens the build in Chrome, walks a few steps and opens the map. It takes about a minute and needs no graphics card.
 
 `.github/workflows/ci.yml` runs all of these and a full build on every pull request.
 
