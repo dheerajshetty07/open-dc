@@ -46,11 +46,12 @@ export class App {
     this.renderer.info.reset(); G.uTime.value += dt; if (this.timeSpeed) this.sky.setTime(this.sky.hour + dt * this.timeSpeed / 3600);
     for (const m of this.modules) if (m.update) { try { m.update(dt, this); } catch (e) { if (!m._err) { m._err = 1; console.error('module update', m.name, e); } } }
     this.camera.updateMatrixWorld(); const p = this.camera.getWorldPosition(this._p ||= new THREE.Vector3()); G.uCamPos.value.copy(p); this.tiles.update(p); this.sky.update(dt, p); this.lamps.update(p); this.scene.updateMatrixWorld(); this.shadow.update(this.camera, this.focus); this.post.render(dt);
+    if (this.pace.held) { this.fps30 = (this.fps30 ?? 30) + (1 / Math.max(dt, 1e-3) - (this.fps30 ?? 30)) * 0.04; if (!this.shot) this.adapt(dt, this.fps30, 23.5, Infinity); return; } // Save battery: 25 to 33 is normal, depending on the screen
     if (this.pace.slow) { this.acc = 0; return; } // slowed down on purpose: says nothing about what the computer can do
     this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.04; if (!this.shot) this.adapt(dt);
   }
   /** keep the frame rate: give up a little resolution first, then half-size ambient occlusion, then occlusion. Never blurry: 1.0 is the floor (0.8 on low). */
-  adapt(dt) { this.acc += dt; if (this.acc < 2.5 || this.booting || document.hidden) return; this.acc = 0; const max = Math.min(devicePixelRatio, this.quality.dpr), min = Math.min(max, this.quality.name === 'low' ? 0.8 : 1), cur = this.scale; let n = cur;
-    if (this.fps < 42) { if (cur > min + .01) n = Math.max(min, cur - 0.12); else if (!this.eco && this.post.ao) { this.eco = 1; this.post.setAO(false); } } else if (this.fps > 57 && cur < max) n = Math.min(max, cur + 0.05);
+  adapt(dt, fps = this.fps, lo = 42, hi = 57) { this.acc += dt; if (this.acc < 2.5 || this.booting || document.hidden) return; this.acc = 0; const max = Math.min(devicePixelRatio, this.quality.dpr), min = Math.min(max, this.quality.name === 'low' ? 0.8 : 1), cur = this.scale; let n = cur;
+    if (fps < lo) { if (cur > min + .01) n = Math.max(min, cur - 0.12); else if (!this.eco && this.post.ao) { this.eco = 1; this.post.setAO(false); } } else if (fps > hi && cur < max) n = Math.min(max, cur + 0.05);
     if (Math.abs(n - cur) > 0.01) { this.scale = this.post.scale = n; this.post.resize(); } }
 }

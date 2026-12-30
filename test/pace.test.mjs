@@ -12,5 +12,6 @@ test('30 frames a second on any screen, never under 20', () => {
   P.touched = 1e6; focus = true; assert.equal(count(60), 60);
   focus = false; for (const hz of [30, 50, 60, 75, 90, 120, 144, 240]) { const n = count(hz, 2e6 + hz * 1e5); assert.ok(n > 24 && n < 33.5, `${hz} Hz: ${n}`); } focus = true;
   P.touched = 0; assert.ok(count(60, 9e7) < 31, 'idle'); app.input.keys.add('KeyW'); assert.equal(count(60, 9.1e7), 60, 'a held key counts as playing'); app.input.keys.clear();
+  P.touched = 9.15e7; P.saver = true; assert.ok(count(60, 9.15e7) < 31); assert.ok(P.slow && P.held, 'playing with Save battery'); app.ui = { open: 'map' }; count(60, 9.16e7); assert.ok(P.slow && !P.held, 'map over the game'); app.ui = null; P.saver = false;
   P.touched = 0; app.booting = true; assert.equal(count(60, 9.2e7), 60, 'loading'); app.booting = false;
 });
