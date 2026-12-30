@@ -78,6 +78,8 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s test
 ```
 
+After `npm run build`, `node tools/check.mjs` opens the build in Chrome, walks a few steps and opens the map. It takes about a minute and needs no graphics card.
+
 `.github/workflows/ci.yml` runs all of these and a full build on every pull request.
 
 ## What is real and what is not
