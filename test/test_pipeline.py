@@ -55,7 +55,9 @@ class FacadeFiles(unittest.TestCase):
                     self.assertRegex(b,r"^b\d+$")
                     if "preset" in s: self.assertIn(s["preset"],P)
                     fields,_,fronts=split(s); encode({**DEFAULT,**P.get(s.get("preset"),{}),**fields})
-                    for w in fronts: encode(front(w)[2]); walls+=1
+                    for w in fronts:
+                        at,spec=front(w); encode(spec); walls+=1
+                        for p in at: self.assertEqual(len(p),2)
         self.assertLessEqual(walls,16,"at most 16 fronts in the whole city, see docs/FACADES.md")
 
 if __name__=="__main__": unittest.main()
