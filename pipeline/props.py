@@ -131,6 +131,7 @@ def signals():
 def rect(e,pad=0):
     if "R" in e: return Point(e["x"]+e["down"][0]*e["R"],e["z"]+e["down"][1]*e["R"]).buffer(e["R"]+.9+pad) # round bowl at Dupont Circle
     dx,dz=e["down"]; rx,rz=-dz,dx; h=e["w"]/2+.45+pad; a,b=-.4-pad*3,e["len"]+.5+pad
+    if e["kind"]=="portal": a=-3-pad # a doorway: nothing in front of it
     return Polygon([(e["x"]+rx*s*h+dx*t,e["z"]+rz*s*h+dz*t) for s,t in((-1,a),(1,a),(1,b),(-1,b))])
 # ---------- signs: code -> (atlas cell, width, height, priority)
 def signcell(code,txt,x):
@@ -187,7 +188,7 @@ def tile(ij):
         if gs: rasterize([(g,v) for g in gs],out=o,transform=A)
         return o
     R=ras(sel("road")); ras(sel("isl"),R,0); B=ras(sel("bld")); S=ras(sel("sw")); ras(sel("isl"),S)
-    ents=[e for e in ENTS if e["len"] and rect(e,1).intersects(bx)]
+    ents=[e for e in ENTS if rect(e,1).intersects(bx)]
     bad=ras(sel("cw")); ras(sel("st"),bad); ras(sel("water"),bad); ras([rect(e,.6) for e in ents],bad); bad|=R|B; S&=~(R|B)&1
     if not (R.any() or S.any() or D["_any"](X0,Z0)): return ij,0
     CL=edt(bad==0)*RES; dB=edt(B==0)*RES; dR=edt(R==0)*RES; _ix={}

@@ -92,7 +92,8 @@ export function build(k) {
   const painted = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); k.mat('brick', '#a98d6b'); face(a, b, base, H - 1); if (L === 2) return;
     k.at((a[0] + b[0]) / 2, base, (a[1] + b[1]) / 2, ang, () => { k.mat('glass'); const n = Math.round((l - 2) / 4.3), s = (l - 2) / Math.max(1, n); for (let i = 0; i < n; i++) { const x = -(l - 2) / 2 + s * (i + .5); for (const [y, h, w] of spec.slice(0, 5)) k.quad([x - w / 2, y, .04], [x + w / 2, y, .04], [x + w / 2, y + h, .04], [x - w / 2, y + h, .04]); } }); };
   const zn = -11.6, zs = -152;
-  const outer = [[-162.8, zs], [-162.8, -19.3], [-133.7, -19.3], [-133.7, zn], [125.6, zn], [125.6, zs]];
+  // the setback over the Metro entrance: laser ground (2018) reaches z 241.2 to 241.8, so the wall stands at 241.3
+  const outer = [[-162.8, zs], [-162.8, -20.9], [-133.7, -20.9], [-133.7, zn], [125.6, zn], [125.6, zs]];
   outer.forEach((a, i) => swall(a, outer[(i + 1) % outer.length]));
   const courts = [[-145.8, -120.2], [-104, -70], [-54, -27], [-11, 17], [39, 59], [83, 109]], c0 = -135, c1 = -29;
   for (const [x0, x1] of courts) { painted([x0, c0], [x1, c0]); painted([x1, c1], [x0, c1]); painted([x0, c1], [x0, c0]); painted([x1, c0], [x1, c1]); flat(x0, x1, c0, c1, x0 === -104 || x0 === 39 ? 4 : -.4, x0 === -104 ? '#d5d3cc' : '#77736b'); }
