@@ -27,8 +27,8 @@ def split(entry):
     "an entry of facades/*.json -> the fields for encode(), and the fields facades.py handles itself: floors, fronts"
     s=dict(entry); floors=s.pop("floors",None); fronts=s.pop("fronts",[]); return s,floors,fronts
 def front(w):
-    "an entry of fronts -> x, z and the complete spec of that wall"
-    s=dict(w); x,z=s.pop("at"); return x,z,{**P[s["preset"]],**s}
+    "an entry of fronts -> the points on its walls (at: one [x,z], or a list of them) and the complete spec of those walls"
+    s=dict(w); at=s.pop("at"); return at if isinstance(at[0],list) else [at],{**P[s["preset"]],**s}
 def encode(spec,seed=0):
     unknown=set(spec)-set(DEFAULT)-set("preset base baseMat trim trimMat spandrel spandrelMat seed roof roofMat name shops nameAt nameStyle note entrance".split())
     if unknown: raise ValueError("unknown fields %s"%sorted(unknown))

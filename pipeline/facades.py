@@ -253,7 +253,7 @@ def main():
                 b={**DEFAULT,**P.get(s.get("preset"),{}),**s}; g,cp=b["groundH"],b["corniceH"]; nn=fl if b["ground"]=="rowhouse" else fl-1; s["floor"]=round((m["h"]-max(0,min((m.get("g") or [0,m["base"]])[1]-m["base"],m["h"]*.35))-g-cp)/max(1,nn),3)
         try:
             f=fitted(s,m); rec[i]=encode(f,i*37)
-            for w in fronts: x,z,o=front(w); wl.append([x,z,len(rec)+len(own)]); own.append(encode(o,i*37))
+            for w in fronts: at,o=front(w); wl+=[[x,z,len(rec)+len(own)] for x,z in at]; own.append(encode(o,i*37))
             if f["ground"]=="retail" and k in shops and "shops" not in (ov or {}):
                 by=collections.Counter(q["st"] for q in shops[k])
                 while f["shopBays"]>1:
@@ -269,7 +269,7 @@ def main():
         if ov and ov.get("roof"): roof[i,:3]=rgb(ov["roof"])
         if ov and ov.get("roofMat"): roof[i,3]=MATS[ov["roofMat"]]
         br=(ov or {}).get("entrance",m.get("bearing")); ent[i]=0 if br is None else 1+int(round((br%360)/2))%180
-        nm=s.get("name") or ((m.get("osm") or {}).get("name") if m["use"] in BIG and m["area"]>250 else None); sg={}
+        nm=s["name"] if "name" in s else ((m.get("osm") or {}).get("name") if m["use"] in BIG and m["area"]>250 else None); sg={}
         if nm and not re.match(r"^[\d\s\-–]+$",nm): sg["n"]=nm[:44]
         if not nm and k in hotels and f["ground"]!="retail": sg["n"]=hotels[k][:44]
         if f["ground"]=="retail":
