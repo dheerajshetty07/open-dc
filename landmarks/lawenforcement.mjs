@@ -49,10 +49,7 @@ export function build(k) {
   // ---- south reflecting pool
   const pool = Kit.rect(8.4, 22, CX, 18.5);
   k.mat('granite', GR).sweep([[.55, -1.5], [.55, .5], [-.15, .5], [-.15, .1]], Kit.ccw(pool)); k.mat('water').prism(pool, -.3, .38, { walls: false });
-  // ---- Judiciary Square Metro escalator opening, ringed by a granite parapet
-  const well = [[-9.2, -41], [.4, -41], [.4, -62], [-9.2, -62]];
-  k.mat('granite', GR).sweep([[.35, -1.5], [.35, 1.05], [-.25, 1.05], [-.25, -.2]], [well[3], well[0], well[1], well[2]], { closed: false });
-  if (L < 2) { k.mat('paint', '#222527').prism(well, -.2, .08, { walls: false }); for (const x of [-7.3, -4.4, -1.5]) { k.mat('seam', '#8c9092').at(x, .1, -51, () => k.box(2.1, .06, 19)); k.mat('iron').box(.12, .9, 19, x - 1.15, .1, -51); } k.mat('paint', '#4a3526').box(.9, 3.2, .35, 2.4, -.2, -61); k.at(2.4, 2.5, -60.8, () => k.text('M', { size: .6, color: '#ffffff', font: 'sans-serif', weight: 800 })); }
+  // the Judiciary Square Metro escalators between the lawns are drawn by src/models/props/entrance.js
   for (const [x, z] of [[-13, -40], [4, -40], [-13, 8], [4, 8], [-24, -16], [15, -16]]) { if (L < 2) { k.mat('iron').at(x, 0, z, () => { k.cylinder(.08, 3.2, { seg: 8 }); k.mat('glass', '#ebe4c6').ellipsoid(.22, .3, .22, { y: 3.4, seg: 8 }); }); } k.light(x, 3.3, z, { r: 9 }); }
   // ---- National Law Enforcement Museum: twin glass entrance pavilions across E Street
   for (const [x, w, z] of [[-31.4, 23.4, 73], [22.6, 23.4, 73]]) k.at(x, 0, z, () => {
