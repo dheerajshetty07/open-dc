@@ -16,6 +16,7 @@ The MIT licence in [LICENSE](LICENSE) covers the code. It does not cover the dat
 | [Overture Maps](https://docs.overturemaps.org/attribution/) places | shop names, together with OpenStreetMap and DC records | By original source, see below | Read |
 | [WMATA](https://developer.wmata.com/license) rail and bus schedules | trains, buses, arrival boards | WMATA Transit Data Terms of Use, see below | Read. Whether they allow this use is **unconfirmed** |
 | [Capital Bikeshare](https://capitalbikeshare.com/data-license-agreement) station feed | station names, sizes, positions | Capital Bikeshare Data License Agreement, see below | Read |
+| [Roam Here](https://github.com/ivo/roamhere) directory | names, places, summaries, positions and links of other walkable places, in `public/data/roam.json` | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) for the directory. Its boundaries from OpenStreetMap (ODbL) are not copied. The linked games keep their own terms | Read in the repository on 30 December 2026, the day of the copy |
 | National Park Service trails | checking bike and walking trails | Works of the US government are generally in the public domain | **Unconfirmed** for this layer |
 
 Photographs from Wikimedia Commons, Panoramax and similar sites were looked at to see what buildings look like. None is included, and no texture is made from one.
