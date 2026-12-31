@@ -12,8 +12,9 @@ import buses from './buses.js';
 import props from './props.js';
 import signs from './signs.js'; // street signs and street names
 import bikeway from './bikeway.js'; // posts, stops and kerbs beside the bike lanes
+import parks from './parks.js'; // courts, fields, fences, gates and playgrounds
 import life from './life.js'; // jets, helicopters, motorcade, boats, trains, games on the Mall
 import metro from './metro.js';
 import audio from './audio.js';
 import ui from './ui.js'; // last: it reads the player and may tilt the camera
-export const MODULES = [ground, grass, landmarks, led, buildings, trees, props, signs, bikeway, player, traffic, buses, peds, life, metro, audio, ui];
+export const MODULES = [ground, grass, landmarks, led, buildings, trees, props, signs, bikeway, parks, player, traffic, buses, peds, life, metro, audio, ui];

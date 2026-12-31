@@ -66,4 +66,6 @@ Result: weekday 99.3 % of official calls found, 95.6 % within 30 s; Saturday 98.
 
 **Full map.** `src/ui/map.js` `paint()` draws both the corner map and the full map. The country around the built area is `public/ui/wide.bin` (`pipeline/fetch_wide.py`, then `widemap.py`; read by `src/ui/wide.js`), loaded when the full map is first opened. `public/ui/built.json` is the outline of the ground tiles; `MapData.built(x, z)` tests a point against it, and `MapData.target()` decides where "Go here" leads, so nothing on the map moves the player outside. After adding ground tiles run `widemap.py outline`. Keep `ui/map/*.webp` as they are: `MapData.surface()` reads their colours for footsteps.
 
+**Parks and schools.** The survey `parks/*.json` and `pipeline/parks_data.json` go through `pipeline/parks.py` into `public/data/parks/`, drawn by `src/modules/parks.js`. The build reads the ground, building, path and landmark files, so run it after those change. Details in `docs/PARKS.md`.
+
 **Street signs.** `pipeline/signs.py` (own layer `public/data/signs`, `src/modules/signs.js`, `src/models/signs/`). Run it for the same tiles after every `props.py` or `props_chinatown.py` run: signs hang on those poles. Details in `docs/SIGNS.md`.
