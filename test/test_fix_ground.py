@@ -20,6 +20,7 @@ class FixGround(unittest.TestCase):
     def test_michigan_avenue_is_level_and_free(self):
         m,b=dcb.read(f.OUT/"ground/5_-17.bin"); T,w=faces(m,b,"d"); n=b["dnrm"][b["didx"].reshape(-1,3)[:,0].astype(int),1]; R=g.road().buffer(-.5); c=T.mean(1); k=(n>100)&shapely.contains_xy(R,c[:,0],c[:,2]); self.assertGreater(k.sum(),200); self.assertLessEqual(set(w[k].tolist()),{6,14}); self.assertGreater(c[k,1].min(),52.2); self.assertLess(c[k,1].max(),54.2) # the 2018 and 2022 laser surfaces run from 52.3 to 54.0
         G,v=faces(m,b); e=G[v==28]; q=e.mean(1); q=q[shapely.contains_xy(R,q[:,0],q[:,2])]; self.assertGreater(len(q),0); self.assertGreater((g.level(q[:,0],q[:,2],0)-q[:,1]).min(),.5) # no earth comes through the road
+        q=G[v==3].mean(1); self.assertFalse((shapely.contains_xy(R,q[:,0],q[:,2])&(q[:,1]>51.5)).any()) # nor a kerb across it
         for x0,z0,x1,z1,_,_ in b["wall"]: self.assertFalse(shapely.LineString([(x0,z0),(x1,z1)]).intersects(R)) # nothing stands across the road
     def test_lanes_lie_on_the_deck(self):
         m,b=dcb.read(f.OUT/"roads.bin"); po=b["po"][:,0].astype(int); k=np.repeat(np.arange(len(po)-1),np.diff(po)); x,z=(b["org"][k]+b["pts"]*m["scale"]).T; y=b["y"][:,0]/100; q=shapely.contains_xy(g.road(),x,z)&(y>50); self.assertGreater(q.sum(),10); self.assertLess(np.abs(y[q]-g.level(x[q],z[q],0)).max(),.3)

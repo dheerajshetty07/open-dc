@@ -55,7 +55,7 @@ def level(x,z,walk):
     if walk: return np.interp(x,LEVEL[:,0],LEVEL[:,3])
     t=(z-zat(I,x))/(zat(S,x)-zat(I,x)); a,b=(np.interp(x,LEVEL[:,0],LEVEL[:,k]) for k in(1,2)); return a+(t-.1)/.8*(b-a)
 def ribbon(a,b,e0,e1): c=Polygon(list(a.coords)+list(b.coords)[::-1]).buffer(0); return c.intersection(Polygon([*e0,*e1[::-1]]).buffer(0)) # between two lines, from end e0 to end e1
-WEST,EAST=[(1452.2,-4327),(1452.7,-4339.8),(1452.9,-4345)],[(1511,-4306),(1514.3,-4311.5),(1518.7,-4319.4),(1521.7,-4325)]
+WEST,EAST=[(1451.5,-4327),(1452,-4339.8),(1452.2,-4345)],[(1511.5,-4305.7),(1514.8,-4311.2),(1519.2,-4319.1),(1522.2,-4324.7)]
 def road(): return ribbon(LineString(I),LineString(S),WEST,EAST)
 def walkway(): return ribbon(LineString(N),LineString(I),WEST,EAST)
 class Mesh:
@@ -71,6 +71,16 @@ def split(g):
     out=[]
     for a,b in JOINT: l=LineString([a,b]); q=sorted(fs.polys(shapely.ops.split(g,l)),key=lambda p:p.centroid.x); out.append(q[0]); g=q[1]
     return [*out,g]
+def surface(X,y,I,k,G):
+    """height of the triangles whose corners are in k, near G; beside them that of the nearest corner"""
+    I=I[k[I[:,0]]]; I=I[shapely.intersects(shapely.polygons(X[I]),G)]; T=X[I]; D=(T[:,1]-T[:,0])[:,0]*(T[:,2]-T[:,0])[:,1]-(T[:,1]-T[:,0])[:,1]*(T[:,2]-T[:,0])[:,0]; I,T,D=(q[np.abs(D)>1e-6] for q in(I,T,D)); far=NearestNDInterpolator(X[I.ravel()],y[I.ravel()])
+    def f(c):
+        o=far(c)
+        for n,q in enumerate(c):
+            d=q-T[:,0]; u,v=T[:,1]-T[:,0],T[:,2]-T[:,0]; s=(d[:,0]*v[:,1]-d[:,1]*v[:,0])/D; t=(u[:,0]*d[:,1]-u[:,1]*d[:,0])/D; h=np.flatnonzero((s>-1e-3)&(t>-1e-3)&(s+t<1.001))
+            if len(h): i=h[0]; a=y[I[i]]; o[n]=a[0]+s[i]*(a[1]-a[0])+t[i]*(a[2]-a[0])
+        return o
+    return f
 def bridge():
     p=OUT/"ground/5_-17.bin"; m,b=dcb.read(p)
     if "deck" in m["fixed"]: print("michigan deck is already done"); return
@@ -78,12 +88,13 @@ def bridge():
     def low(x,z): v=below[0](x,z); return np.where(np.isnan(v),below[1](x,z),v)
     ends={}
     for walk,g,mt in((0,R,14),(1,W,15)): # meet the street at both ends
-        c=shapely.get_coordinates(shapely.segmentize(g.exterior,.5)); d=[shapely.distance(shapely.points(c),LineString(e))<.05 for e in(WEST,EAST)]; q=(mat==mt)&shapely.contains_xy(F.buffer(2),*X.T); f=NearestNDInterpolator(X[q],P[q,1]); ends[walk]=[(c[e],f(c[e])-level(*c[e].T,walk)) for e in d]
+        c=shapely.get_coordinates(shapely.segmentize(g.exterior,.5)); d=[shapely.distance(shapely.points(c),LineString(e))<.05 for e in(WEST,EAST)]; f=surface(X,P[:,1],b["idx"].reshape(-1,3).astype(int),mat==mt,F.buffer(2)); ends[walk]=[(c[e],f(c[e])+.015-level(*c[e].T,walk)) for e in d]
     def top(x,z,walk):
         y=level(x,z,walk)
         for e,(c,dy) in zip((WEST,EAST),ends[walk]): d=shapely.distance(shapely.points(x,z),LineString(e)); u=np.clip(1-d/6,0,1); y=y+dy[np.linalg.norm(np.c_[x,z][:,None]-c[None],axis=2).argmin(1)]*u*u*(3-2*u)
         return y
     k=np.flatnonzero((mat==28)&shapely.contains_xy(F.buffer(.1),*X.T)); y=np.minimum(P[k,1],top(*X[k].T,0)-.9); print("earth pushed below the deck",int((y<P[k,1]-.01).sum()),"points"); b=dict(b,pos=b["pos"].copy()); b["pos"][k,1]=np.round(y*Q) # at both ends it came through the road
+    J=b["idx"].reshape(-1,3).astype(int); q=(mat[J[:,0]]==3)&shapely.contains_xy(F.buffer(.1).intersection(shapely.union_all([LineString(e).buffer(1.6) for e in(WEST,EAST)])),*X[J].mean(1).T); print("kerbs across the road out",int(q.sum()),"triangles"); b["idx"]=J[~q].reshape(-1,1).astype(b["idx"].dtype)
     M=Mesh(); con,cap=(164,158,146),(186,180,168)
     for walk,parts in((0,list(zip(TOP,split(R)))),(1,[((15,(160,154,143)),W)])):
         for (mt,tint),g in parts:
@@ -107,7 +118,7 @@ def bridge():
     for a in DASH: paint([a[:2],a[2:]],.12)
     edge=np.array([[x,zat(I,x)+.55] for x in np.arange(1463.4,1510.5,1.5)]); paint(edge,.15)
     mpos,midx=np.vstack(mp),np.vstack(mi); f=mpos[midx][:,:,[0,2]].astype(float); f=(f[:,1,0]-f[:,0,0])*(f[:,2,1]-f[:,0,1])-(f[:,1,1]-f[:,0,1])*(f[:,2,0]-f[:,0,0])>0; midx[f]=midx[f][:,[0,2,1]]
-    w=b["wall"]; c=(w[:,:2]+w[:,2:4])/2; w=w[~shapely.contains_xy(F.buffer(.4),*c.T)]; pos=np.vstack(M.p)
+    w=b["wall"]; c=(w[:,:2]+w[:,2:4])/2; w=w[~shapely.contains_xy(F.buffer(.4),*c.T)]; w=w.copy(); q=(w[:,5]-w[:,4]>8)&shapely.contains_xy(F.buffer(9),(w[:,0]+w[:,2])/2,(w[:,1]+w[:,3])/2); w[q,5]=w[q,4]+2; pos=np.vstack(M.p)
     b=dict(b,dpos=np.c_[np.round((pos[:,0]-o[0])*Q),np.round(pos[:,1]*Q),np.round((pos[:,2]-o[1])*Q),np.concatenate(M.m)].astype(b["dpos"].dtype),dnrm=np.c_[np.round(np.vstack(M.n)*127),np.zeros(len(pos))].astype(b["dnrm"].dtype),dcol=np.vstack(M.c).astype(b["dcol"].dtype),didx=np.vstack(M.i).reshape(-1,1).astype(b["didx"].dtype),mpos=mpos,mcol=np.vstack([b["mcol"],np.tile([205,204,197,0],(len(mpos)-len(v),1)).astype(b["mcol"].dtype)]),midx=midx.reshape(-1,1).astype(b["midx"].dtype),wall=np.vstack([w,*wall]).astype(np.float32))
     ys=np.r_[b["pos"][:,1],b["dpos"][:,1],b["mpos"][:,1]]/Q; m=dict(m,y0=round(float(ys.min()),2),y1=round(float(ys.max()),2),fixed=[*m["fixed"],"deck"]); fs.save(p,m,b,h); print("michigan deck",len(pos),"vertices, road",top(*np.array(DASH[2:3])[:,:2].T,0).round(2),"dashes out",int(dash.sum()),"paint lowered",int(on.sum()),"walls",len(b["wall"]))
     # the grid for far traffic and the deck in the far ground
