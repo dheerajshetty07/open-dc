@@ -1,6 +1,7 @@
 """Lane graph for traffic and walk network for people.
 OSM topology + DC road, crosswalk and median polygons + subblock lane facts -> public/data/roads.bin, public/data/peds.bin
-Run: .venv/bin/python pipeline/roads.py [roads|peds]   (about a minute each)"""
+Run: .venv/bin/python pipeline/roads.py [roads|peds]   (about a minute each)
+New ground in the north (DC_AREA, see grow.py) is built as a network of its own and then joined to the city's by roads_join.py."""
 import json,math,sys,re,time
 import numpy as np, shapely
 from shapely import STRtree
@@ -79,8 +80,34 @@ def num(s,d=None):
     try: return int(float(str(s).split(';')[0].split()[0]))
     except Exception: return d
 XA,XB,ZA,ZB=XMIN+4,XMAX-4,ZMIN+4,ZMAX-4
-def inside(p): return (p[:,0]>XA)&(p[:,0]<XB)&(p[:,1]>ZA)&(p[:,1]<ZB)
+def inside(p):
+    k=(p[:,0]>XA)&(p[:,0]<XB)&(p[:,1]>ZA)&(p[:,1]<ZB)
+    if AREA: from grow import BX,ZOLD; k&=(p[:,1]>ZOLD)|(p[:,0]>BX[0]+4)&(p[:,0]<BX[2]-4)&(p[:,1]>BX[1]+4) # north of the old edge only the new tiles have ground
+    return k
+def rim(q):
+    """points set where a line leaves the ground, so that it is cut there and not at the last bend before it (new ground only)"""
+    if not AREA: return q
+    from grow import BX,ZOLD; g=LineString(q); o=box(BX[0]+4.01,BX[1]+4.01,BX[2]-4.01,ZOLD+1).union(box(XA+.01,ZOLD,XB-.01,ZB-.01)).boundary; t=[g.project(Point(c)) for c in shapely.get_coordinates(g.intersection(o))]
+    if not t: return q
+    d=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))]; u=np.unique(np.r_[d,[v for v in t if np.abs(d-v).min()>.05]]); return np.column_stack([np.interp(u,d,q[:,i]) for i in(0,1)])
 
+def d_end(p,k): 
+    v=p[-1,:2]-p[max(0,len(p)-3),:2] if k else p[min(len(p)-1,2),:2]-p[0,:2]; return v/max(np.hypot(*v),1e-9)
+def origin(p):
+    """what the 16 bit points of a lane count from: its start, or the middle if it reaches further than they can (512 m)"""
+    return p[0,:2] if np.abs(p[:,:2]-p[0,:2]).max()<511 else (p[:,:2].min(0)+p[:,:2].max(0))/2
+def curve(p0,d0,p1,d1):
+    v=p1[:2]-p0[:2];D=np.hypot(*v); cr=d0[0]*d1[1]-d0[1]*d1[0]; dt=d0@d1; th=math.atan2(cr,dt)
+    if abs(th)>.12:
+        a=(v[0]*d1[1]-v[1]*d1[0])/cr; b=(d0[0]*v[1]-d0[1]*v[0])/cr   # p0+d0*a = p1-d1*b
+    else: a=b=-1
+    if a>.6 and b>.6 and a<60 and b<60:
+        m=min(a,b); m=min(m,max(5.5,m*.92)) if abs(th)<2.4 else m; k=4/3*math.tan(abs(th)/4)/math.tan(abs(th)/2) if abs(th)<3 else .6
+        A=p0[:2]+d0*(a-m);B=p1[:2]-d1*(b-m); u=np.linspace(0,1,max(5,int(m*1.7)))[:,None]; c1=A+d0*m*k;c2=B-d1*m*k
+        z=(1-u)**3*A+3*(1-u)**2*u*c1+3*(1-u)*u*u*c2+u**3*B; z=np.vstack([p0[:2],z,p1[:2]])
+    else:
+        h=D*(.36 if abs(th)<1.2 else .6); u=np.linspace(0,1,max(4,int(D/1.6)+2))[:,None]; z=(1-u)**3*p0[:2]+3*(1-u)**2*u*(p0[:2]+d0*h)+3*(1-u)*u*u*(p1[:2]-d1*h)+u**3*p1[:2]
+    k=np.r_[True,np.hypot(*np.diff(z,axis=0).T)>.05]; z=z[k]; s=np.r_[0,np.cumsum(np.hypot(*np.diff(z,axis=0).T))]; return np.column_stack([z,p0[2]+(p1[2]-p0[2])*s/max(s[-1],1e-6)]),th
 class Edge: pass
 def load_edges(ways):
     drv=[];
@@ -105,28 +132,36 @@ def load_edges(ways):
         if len(n)!=len(p): continue
         cut=[0]+[i for i in range(1,len(n)-1) if use[(n[i],b)]>1]+[len(n)-1]
         for a,c in zip(cut[:-1],cut[1:]):
-            q=p[a:c+1]; k=inside(q)
+            q=rim(p[a:c+1]); k=inside(q); c0=c
             if not k.any(): continue
             if not k.all():   # clip at the box edge
                 i=np.flatnonzero(k); a2,c2=max(0,i[0]),min(len(q)-1,i[-1])
                 if c2-a2<1: continue
-                q2=q[a2:c2+1]; na=n[a] if a2==0 else -(len(E)*2+1); nb=n[c] if c2==len(q)-1 else -(len(E)*2+2); q=q2
-            else: na,nb=n[a],n[c]
-            e=Edge();e.t=w['tags'];e.way=w['id'];e.bike=b;e.a=(na,b);e.b=(nb,b);e.p=q;e.len=float(np.hypot(*np.diff(q,axis=0).T).sum())
+                q2=q[a2:c2+1]; na=n[a] if a2==0 else -(len(E)*2+1); nb=n[c0] if c2==len(q)-1 else -(len(E)*2+2); q=q2
+            else: na,nb=n[a],n[c0]
+            e=Edge();e.t=w['tags'];e.way=w['id'];e.seg=w.get('seg');e.flip=1;e.bike=b;e.a=(na,b);e.b=(nb,b);e.p=q;e.len=float(np.hypot(*np.diff(q,axis=0).T).sum())
             if e.len<.5: continue
             t=e.t;e.h=t.get('highway');e.link=e.h.endswith('_link');e.c=-1 if b else cls(e.h);o=t.get('oneway')
             e.one=o in('yes','1','true') or t.get('junction') in('circular','roundabout') or (e.h in('motorway','motorway_link') and o!='no')
-            if o=='-1': e.p=q[::-1].copy();e.a,e.b=e.b,e.a;e.one=True
+            if o=='-1': e.flip=-1;e.p=q[::-1].copy();e.a,e.b=e.b,e.a;e.one=True
             e.ring=t.get('junction') in('circular','roundabout'); e.tun=t.get('tunnel') in('yes','building_passage'); e.bri=bool(t.get('bridge')) and t.get('bridge')!='no'; e.lay=num(t.get('layer'),1 if e.bri else -1 if e.tun else 0); e.name=t.get('name',''); e.mph=num(t.get('maxspeed'),{6:50,5:30,4:25,3:25,2:20,1:20,0:15}.get(e.c,12)); 
             E.append(e)
     return E
 
+def stubs(E):
+    """without the few metres a private street has before its gate: a car that turns in there could not go on"""
+    while True:
+        d=Counter(k for e in E if not e.bike for k in(e.a,e.b)); F=[e for e in E if e.bike or e.len>25 or all(d[k]>1 or k[0]<0 for k in(e.a,e.b))]
+        if len(F)==len(E): return E
+        E=F
 ABB={'NORTHWEST':'NW','NORTHEAST':'NE','SOUTHWEST':'SW','SOUTHEAST':'SE','STREET':'ST','AVENUE':'AVE','ROAD':'RD','PLACE':'PL','DRIVE':'DR','CIRCLE':'CIR','COURT':'CT','TERRACE':'TER','PARKWAY':'PKWY','BOULEVARD':'BLVD','SQUARE':'SQ'}
 def nm(s): return ' '.join(ABB.get(w,w) for w in s.upper().replace('.','').split())
 
 def roads():
-    ways=osm(); E=load_edges(ways); del ways; log('edges',len(E),'bike',sum(e.bike for e in E))
+    ways=osm(); E=load_edges(ways); E=E if not AREA else stubs(E); del ways; log('edges',len(E),'bike',sum(e.bike for e in E))
     R=esri('road'); road=[(d,p) for d,p in R if d in('Road','Intersection','Hidden Road','Hidden Intersection')]
+    if AREA:   # streets that are newer than the city's ground map have no roadway to drive on
+        U=shapely.union_all([p for _,p in road]).buffer(1); shapely.prepare(U); no=[e for e in E if not(e.bike or e.tun or e.bri) and shapely.intersection(LineString(e.p),U).length<.5*e.len]; E=[e for e in E if e not in no]; print('no roadway on the map',[(e.name,round(e.len),e.p[0].round().tolist()) for e in no])
     rp=np.array([p for d,p in road if d in('Road','Hidden Road')],object); ip=np.array([p for d,p in road if 'Intersection' in d],object); allp=np.array([p for d,p in road],object)
     med=np.array([p for d,p in R if 'Median' in d or 'Island' in d],object)
     tr,ti,ta,tm=STRtree(rp),STRtree(ip),STRtree(allp),STRtree(med)
@@ -139,6 +174,8 @@ def roads():
         for q in f['g']['paths']:
             q=np.asarray(q)[:,:2]
             if len(q)>1: sl.append(LineString(np.column_stack([q[:,0]-OX,OY-q[:,1]])));sa.append(f['a'])
+    OV=(RAW/'osm/turns.json').exists() # the ways came through Overture, which drops lanes, bike lanes and parking
+    if OV: import overture; NO=overture.forbidden(json.load(open(RAW/'osm/turns.json')))
     sl=np.array(sl,object);ts=STRtree(sl);snm=[nm(a.get('ROUTENAME') or '') for a in sa]
     # ---- cross sections
     STEP=5.; S=[];ln=[];own=[]
@@ -202,7 +239,7 @@ def roads():
         w=h-l; med_w=np.nanmedian(w) if np.isfinite(w).any() else np.nan
         if np.isfinite(med_w): bad=~(w<med_w*1.6+2); l[bad]=np.nan;h[bad]=np.nan
         if e.tun and not (np.isfinite(med_w) and med_w<16): l[:]=np.nan;h[:]=np.nan
-        a=e.t; NL=num(a.get('lanes'))
+        a=e.t
         # subblock
         best=None;mid=Point(e.q[n//2]); N=nm(e.name)
         for j in ts.query(mid.buffer(18)):
@@ -210,7 +247,8 @@ def roads():
             if N and not same and snm[j]: d+=9
             if best is None or d<best[0]: best=(d,j)
         A=sa[best[1]] if best and best[0]<16 else {}; e.sb=A
-        nl=NL
+        if OV and A: g=sl[best[1]]; u=g.project(mid); v=np.subtract(g.interpolate(min(g.length,u+4)).coords[0],g.interpolate(max(0,u-4)).coords[0]); a=e.t={**overture.lanes(A,1 if float(v@e.t2[n//2])>0 else -1,e.one,any(E[j].bike and el[j].distance(mid)<13 and abs(float(tang(E[j].q)[np.argmin(np.hypot(*(E[j].q-e.q[n//2]).T))]@e.t2[n//2]))>.9 for j in te.query(mid.buffer(13)))),**a}
+        NL=num(a.get('lanes')); nl=NL
         if nl is None:
             nl=A.get('TOTALTRAVELLANES') or (4 if e.c>=4 else 2)
             if e.one and not NL and (A.get('SUMMARYDIRECTION')=='BD'): nl=max(1,round(nl/2))
@@ -349,7 +387,16 @@ def roads():
             t=e.t2[0 if end==0 else -1]; w=[o.W/2/max(.35,abs(float(t[0]*(o.t2[0] if o.ca==c else o.t2[-1])[1]-t[1]*(o.t2[0] if o.ca==c else o.t2[-1])[0]))) for o in oth if abs(float(t@(o.t2[0] if o.ca==c else o.t2[-1])))<.86]
             d=max([d]+w)+1.
         return min(d,34.)
-    lid=0; ends=defaultdict(lambda:{'in':[],'out':[]}); parks=[]
+    lid=0; ends=defaultdict(lambda:{'in':[],'out':[]}); parks=[]; RU=shapely.union_all(allp) if AREA else None
+    def beside(p,w):
+        """a street drawn as one line that has an island down the middle: whoever would drive on it or left of it is moved to the roadway on the right"""
+        t=tang(p); n=np.column_stack([-t[:,1],t[:,0]]); sh=np.zeros(len(p)); r=shapely.linestrings(np.stack([p-n*w/2,p+n*9],1)); a,b=tm.query(r,predicate='intersects')
+        for i,j in zip(a,b):
+            if abs(shapely.oriented_envelope(med[j]).length/2)<12 or med[j].area<3: continue
+            far=max((v-p[i])@n[i] for v in shapely.get_coordinates(shapely.intersection(r[i],med[j]))); k=shapely.intersection(LineString([p[i]+n[i]*(far+.1),p[i]+n[i]*(far+9)]),RU).length
+            if k>=2.7: sh[i]=max(sh[i],far+min(k/2,.3+w/2))
+        if not sh.any(): return p
+        sh=np.array([sh[max(0,i-3):i+4].max() for i in range(len(p))]); return p+n*gsm(sh,2.)[:,None]
     for i,e in enumerate(E):
         e.lanes=[]
         if e.internal: continue
@@ -366,6 +413,7 @@ def roads():
             kind,o,w,dr=sd; p=q+e.nr*o; p,ss=resample(np.column_stack([p,e.y]),2.5); 
             if len(p)>5: p[:,:2]=gsm(p[:,:2],1.6)
             if dr<0: p=p[::-1]
+            if AREA and not e.one and not e.bike and kind!='P': p[:,:2]=beside(p[:,:2],w)
             s=np.r_[0,np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]; Ln_=s[-1]
             mi=e.m0 if dr>0 else e.m1; mo=e.m1 if dr>0 else e.m0   # start mouth, end mouth
             ja,jb=(e.j0,e.j1) if dr>0 else (e.j1,e.j0); a=(mi+.6) if mi is not None else min(ja,Ln_*.35); b=(mo+1.) if mo is not None else min(jb,Ln_*.35); stop=b
@@ -399,25 +447,11 @@ def roads():
     for l in lanes: ends[l['cb']]['in'].append(l);ends[l['ca']]['out'].append(l)
     nroad=len(lanes); log('lanes',nroad)
     # ---- connectors
-    def d_end(p,k): 
-        v=p[-1,:2]-p[max(0,len(p)-3),:2] if k else p[min(len(p)-1,2),:2]-p[0,:2]; return v/max(np.hypot(*v),1e-9)
     # bike clusters join road clusters that are close, so riders can move between tracks and lanes
     bmap={}
     kb=cKDTree(cp[~isbike]); ridx=np.flatnonzero(~isbike)
     for c in np.flatnonzero(isbike):
         for j in kb.query_ball_point(cp[c],14): bmap.setdefault(ridx[j],[]).append(c)
-    def curve(p0,d0,p1,d1):
-        v=p1[:2]-p0[:2];D=np.hypot(*v); cr=d0[0]*d1[1]-d0[1]*d1[0]; dt=d0@d1; th=math.atan2(cr,dt)
-        if abs(th)>.12:
-            a=(v[0]*d1[1]-v[1]*d1[0])/cr; b=(d0[0]*v[1]-d0[1]*v[0])/cr   # p0+d0*a = p1-d1*b
-        else: a=b=-1
-        if a>.6 and b>.6 and a<60 and b<60:
-            m=min(a,b); m=min(m,max(5.5,m*.92)) if abs(th)<2.4 else m; k=4/3*math.tan(abs(th)/4)/math.tan(abs(th)/2) if abs(th)<3 else .6
-            A=p0[:2]+d0*(a-m);B=p1[:2]-d1*(b-m); u=np.linspace(0,1,max(5,int(m*1.7)))[:,None]; c1=A+d0*m*k;c2=B-d1*m*k
-            z=(1-u)**3*A+3*(1-u)**2*u*c1+3*(1-u)*u*u*c2+u**3*B; z=np.vstack([p0[:2],z,p1[:2]])
-        else:
-            h=D*(.36 if abs(th)<1.2 else .6); u=np.linspace(0,1,max(4,int(D/1.6)+2))[:,None]; z=(1-u)**3*p0[:2]+3*(1-u)**2*u*(p0[:2]+d0*h)+3*(1-u)*u*u*(p1[:2]-d1*h)+u**3*p1[:2]
-        k=np.r_[True,np.hypot(*np.diff(z,axis=0).T)>.05]; z=z[k]; s=np.r_[0,np.cumsum(np.hypot(*np.diff(z,axis=0).T))]; return np.column_stack([z,p0[2]+(p1[2]-p0[2])*s/max(s[-1],1e-6)]),th
     # which edges can be reached from an edge end through internal edges
     def reach(node,bike):
         seen={node};st=[node]
@@ -432,6 +466,7 @@ def roads():
     con=[]
     def add(a,b,th=None):
         p,th=curve(a['p'][-1],d_end(a['p'],1),b['p'][0],d_end(b['p'],0)); 
+        if AREA and 2 in(a['kind'],b['kind']) and shapely.distance(RU,shapely.points(p[:,:2])).max()>2.5: return # a rider does not swing over the grass to a lane that starts behind them
         turn=0 if abs(th)<.5 else (3 if abs(th)>2.75 else 1 if th>0 else 2)
         c=dict(id=len(lanes),kind=3 if a['kind']==2 or b['kind']==2 else 1,p=p,w=min(a['w'],b['w']),mph=min(a['mph'],b['mph']),flag=(a['flag']&b['flag'])|((a['flag']|b['flag'])&3),frm=a['id'],to=b['id'],turn=turn,cl=a['cb'],succ=[b['id']],e=-1); lanes.append(c);con.append(c);a['succ'].append(c['id'])
     for c in range(nC):
@@ -453,6 +488,7 @@ def roads():
                 d1=d_end(os[len(os)//2]['p'],0); th=math.atan2(d0[0]*d1[1]-d0[1]*d1[0],float(d0@d1))
                 if abs(th)>2.6: continue
                 if f.name and f.name==e.name and abs(th)>1.9: continue
+                if OV and (e.seg,dr*e.flip,f.seg,d2*f.flip) in NO: continue
                 outs.append((th,f,os))
             if not outs: continue
             used=set(); outs.sort(key=lambda o:o[0]); sidx=int(np.argmin([abs(o[0])-(.35 if o[1].name==e.name else 0)-(.2 if o[1].c==e.c else 0) for o in outs])) # the through road
@@ -520,6 +556,14 @@ def roads():
         elif e.link or any(E[i].link for i,_ in inc[c]): l['ctl']=3 if e.link else 0
         elif e.c<max(cs): l['ctl']=1
         elif cs.count(max(cs))>=3 and max(cs)<=2 and sum(1 for q in cs if q==max(cs))==len(cs): l['ctl']=1
+    if OV:   # stop and give way as the city's signs say, junction by junction; where it lists none, the rule above stays
+        SG=overture.signs(); at=defaultdict(list)
+        for l in lanes[:nroad]:
+            if l['kind']==0 and real[l['cb']] and l['ctl']!=2 and l['sig']<0: at[l['cb']].append((l,SG(l['p'][-1,:2],d_end(l['p'],1))))
+        for v in at.values():
+            if any(c for _,c in v):
+                for l,c in v: l['ctl']=c if c or not (E[l['e']].link or l['flag']&4) else l['ctl']
+        log('junctions with stop or yield signs',sum(any(c for _,c in v) for v in at.values()),'without',sum(not any(c for _,c in v) for v in at.values()))
     # ---- conflicts between connectors
     byC=defaultdict(list)
     for c in con: byC[c['cl']].append(c)
@@ -578,7 +622,7 @@ def roads():
     ix=np.array([k for n,k in enumerate(ix) if n not in dead]); meta=np.array(meta)[ix]; log('parked',len(meta))
     np.save(RAW/'tmp/parked.npy',meta)
     # ---- write
-    N=len(lanes); org=np.array([l['p'][0,:2] for l in lanes],np.float32); po=[0];pts=[];ys=[]
+    N=len(lanes); org=np.array([origin(l['p']) for l in lanes],np.float32); po=[0];pts=[];ys=[]
     for l,o in zip(lanes,org):
         p=l['p']; k=shapely.get_coordinates(shapely.simplify(LineString(np.column_stack([p[:,:2]])),.04)) 
         s=np.r_[0,np.cumsum(np.hypot(*np.diff(p[:,:2],axis=0).T))]; m=LineString(p[:,:2]); 
