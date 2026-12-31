@@ -4,7 +4,7 @@
 export const O = [-722.5, 3789], D = [.29788948, .95460037], N = [.95460037, -.29788948], U0 = 183.5, V0 = -20;
 export const world = (u, v) => [O[0] + D[0] * u + N[0] * v, O[1] + D[1] * u + N[1] * v], FRONT = 252.67;
 const [X, Z] = world(U0, V0); const loc = (u, v) => [u - U0, V0 - v];
-export const FLOOR = 15.2, B = 367 / 27, DOORS = [0, 3, 9, 10, 16, 17, 23, 26], BOARD = [186, -5.2];
+export const FLOOR = 15.2, B = 367 / 27, DOORS = [0, 3, 9, 10, 16, 17, 23, 26], BOARD = [224.3, -5.6];
 export const meta = { name: 'Ronald Reagan Washington National Airport, Terminal 2', x: +X.toFixed(2), z: +Z.toFixed(2), y: 0, front: FRONT, glow: .25, lod: [150, 650], clear: [[-72, -62], [445, -62], [445, 1], [-72, 1]].map(p => loc(...p)),
   info: 'Cesar Pelli drew this terminal, opened in 1997, with 54 small domes in two rows. You can walk in from the upper road; a departures board stands in the hall.' };
 const YEL = '#d9bd74', CRM = '#eadfb4', WHT = '#e4e2db', ROOF = '#8f9aa3', CEIL = '#d9cbb0', BLU = '#4d6470';
