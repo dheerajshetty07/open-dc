@@ -20,6 +20,10 @@ def inventory(a):
         if one in("OB","IB") and a["BIKELANE_CONTRAFLOW"] in(q,"BD"): d=-d
         k[s]["dir"]=d
     return k
+# new blocks whose lane the 2025 aerial shows elsewhere than beside the kerb (Michigan Avenue from Hobart to Park Place: between turn lanes and through lanes, or behind parked cars): not painted until they are traced
+ELSEWHERE={"MICHIGAN AVE NW","HOBART PL NW","Ramp-36005342","Ramp-36005352"}
+def inside(p):
+    from grow import BX; return BX[0]<=p.x<BX[2] and BX[1]<=p.y<BX[3]
 def main():
     import ground,ground_marks as gm
     r=ground.R(); gm.init(r); sb=r.V["subblock"]; F={}; hit=collections.defaultdict(list); UP={}
@@ -75,6 +79,9 @@ def main():
         L=LineString([ll(p["lon"],p["lat"]) for p in e["geometry"]]); w=shapely.unary_union([wk.geometries[k] for k in wk.query(L.buffer(3),predicate="intersects")]).buffer(.05); d=UP[e["id"]]; dd=0 if e["tags"].get("oneway")!="yes" else 1
         for g in shapely.get_parts(L.intersection(w)):
             if g.geom_type=="LineString" and g.length>3: R.append([[[round(x,2),round(z,2)] for x,z in g.coords],3.0 if dd==0 else 1.8,dd,e["tags"].get("name","")])
+    if AREA: # a window of the map (grow.py): only blocks that are new come in, what the city's run found stays
+        old=json.loads(FN.read_text()); add={k:v for k,v in F.items() if k not in old and v["name"] not in ELSEWHERE and any(inside(L.interpolate(.5,normalized=True)) for a,L in sb if a["SUBBLOCKID"]==k)}
+        FN.write_text(json.dumps({**old,**add},separators=(",",":"),sort_keys=True)); print(len(old),"blocks +",len(add),collections.Counter((v["name"],s,v[s]["kind"],v[s]["src"]) for v in add.values() for s in "OIC" if s in v),"raised pieces not added:",len(R)); return
     (ROOT/"pipeline"/"bike_raised.json").write_text(json.dumps(R,separators=(",",":"))); print(len(R),"raised pieces",round(sum(LineString(x[0]).length for x in R)),"m",collections.Counter(x[3] for x in R))
     FN.write_text(json.dumps(F,separators=(",",":"),sort_keys=True)); print(len(F),"blocks"); print(rep)
 if __name__=="__main__": main()

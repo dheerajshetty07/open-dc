@@ -407,7 +407,7 @@ def tile(ij):
     for x,z,(sid,nm,ux,uz,rs) in mine(BUSFLAGS):
         q=snap(x,z,.38,2.5,.28) or (x,z)
         add("busflag",*q,rot(-ux,-uz),a=text("B:"+nm.replace(":"," ")[:40]+":"+str(sid)+":"+",".join(r.replace(",","") for r in rs)))
-    # hydrants, one per block side: a rule, not a survey, so tiles added later (DC_AREA) go without
+    # hydrants, one per block side: a rule, not a survey, so tiles added later (DC_AREA) have those on OpenStreetMap, below
     for k in ST.query(box(X0,Z0,X0+TILE,Z0+TILE)) if not AREA else ():
         s=D["ways"][k]; Ln=s["g"].length
         if not s["name"] or Ln<38: continue
@@ -492,6 +492,8 @@ def tile(ij):
         am=t.get("amenity"); n=near(x,z)
         if am=="post_box":
             if (q:=snap(x,z,.5,2.5,.4)) and n: add("mailbox",*q,rot(*[-v for v in toroad(n)]))
+        elif t.get("emergency")=="fire_hydrant":
+            if q:=snap(x,z,.5,2.5,.45): add("hydrant",*q,rot(*toroad(n)) if n else 0)
         elif am in("waste_basket","recycling"):
             if q:=snap(x,z,.4,2,.35): add("trash" if am=="waste_basket" else "recycle",*q,rot(*toroad(n)) if n else 0)
         elif am=="bench":
@@ -515,7 +517,7 @@ def tile(ij):
         if am not in("restaurant","cafe","bar","pub","ice_cream","fast_food"): continue
         if 203<x<231 and -832<z<-765: continue # Willard terraces are modelled in landmarks/occidental.mjs and cafeduparc.mjs
         os=t.get("outdoor_seating"); h=hsh(x,z)
-        if os=="no" or (os is None and h>.5): continue
+        if os=="no" or (os is None and (h>.5 or AREA)): continue # tiles added later get tables only where OpenStreetMap says so
         c=nearest("cafe",cm,x,z,15)
         if not c: continue
         r,cc=px(*c); gx=float(dB[r,min(cc+3,N-1)]-dB[r,max(cc-3,0)]); gz=float(dB[min(r+3,N-1),cc]-dB[max(r-3,0),cc]); l=math.hypot(gx,gz)
@@ -526,11 +528,11 @@ def tile(ij):
             if q and not bare(*q) and free(*q,.75) and inside(*q): take(*q,.8); add("cafe",*q,rot(ux,uz)); k+=1; (os=="yes" or h<.12) and s%2==0 and add("umbrella",*q,0,a=col)
         for s in(-m//2-.75,m//2+1.75):
             p=(c[0]+ux*s*1.95+nx*.3,c[1]+uz*s*1.95+nz*.3)
-            if k and not bare(*p) and ok(*p,.4) and dR[px(*p)]>3 and free(*p,.35): take(*p,.35); add("planter",*p,rot(nx,nz),a=int(h*50)%4)
+            if k and not AREA and not bare(*p) and ok(*p,.4) and dR[px(*p)]>3 and free(*p,.35): take(*p,.35); add("planter",*p,rot(nx,nz),a=int(h*50)%4)
         if k and h*100%1<.6: # sandwich board at the kerb end of the terrace
             for s in(m//2+2.7,-m//2-1.7):
                 p=(c[0]+ux*s*1.95+nx*.2,c[1]+uz*s*1.95+nz*.2)
-                if ok(*p,.5) and dR[px(*p)]>2.6 and free(*p,.45) and inside(*p): take(*p,.45); add("board",*p,rot(ux,uz),a=int(am in("cafe","ice_cream"))); break
+                if not AREA and ok(*p,.5) and dR[px(*p)]>2.6 and free(*p,.45) and inside(*p): take(*p,.45); add("board",*p,rot(ux,uz),a=int(am in("cafe","ice_cream"))); break
     # bollards round federal buildings
     fed=[p for p in (NAMED[q] for q in NT.query(bx)) if p is not None]
     if fed:
