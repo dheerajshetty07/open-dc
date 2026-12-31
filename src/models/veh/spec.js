@@ -47,6 +47,14 @@ export const SPEC = {
     top: [[-2.31, 1.15], [-2.22, 1.20], [-1.85, 1.50], [-1.5, 1.58], [-.9, 1.645], [-.2, 1.665], [.2, 1.65], [.40, 1.605], [.78, 1.36], [1.08, 1.14], [1.5, 1.105], [2.0, 1.03], [2.31, .885]], bl: [-2.20, -2.10, -1.75, -1.72], rw: [.57, .62, .54],
     side: [[.92, .30, 'P'], [.78, .17, 'G'], [-.24, -.24, 'B'], [-.33, -.33, 'Q'], [-1.12, -1.04, 'B'], [-1.15, -1.07, 'Q'], [-1.62, -1.32, 'P']] },
   police: { base: 'suv', L: 4.62, clad: 0, rails: 0, face: 'cuv' },
+  // ready-made bodies, printed by pipeline/cars.mjs. cabin: front seat, rear seat, roof, belt, foot of the windscreen, end of the cabin. base: what is drawn if the file does not load
+  city14: { base: 'hatch', L: 3.618, W: 1.64, H: 1.511, r: 0.279, zf: 1.12, zr: -1.24, cabin: [-0.29, -1.17, 1.506, 0.996, 0.86, -1.599] },
+  sedan98: { base: 'sedan', L: 4.765, W: 1.78, H: 1.425, r: 0.305, zf: 1.424, zr: -1.272, cabin: [-0.194, -1.074, 1.42, 0.96, 0.956, -1.524] },
+  wagon15: { base: 'suv', L: 4.816, W: 1.84, H: 1.531, r: 0.331, zf: 1.46, zr: -1.3, cabin: [-0.144, -1.024, 1.526, 0.984, 1.006, -2.201] },
+  coupe19: { base: 'sedan', L: 4.794, W: 1.91, H: 1.369, r: 0.345, zf: 1.47, zr: -1.25, cabin: [-0.382, -1.262, 1.364, 0.968, 0.768, -1.71] },
+  roadster95: { base: 'hatch', L: 3.971, W: 1.697, H: 1.183, r: 0.3, zf: 1.15, zr: -1.12, cabin: [-0.72, -9, 1.183, 0.808, 0.43, -1.15] },
+  minivan22: { base: 'suv', L: 5.117, W: 1.98, H: 1.933, r: 0.359, zf: 1.57, zr: -1.49, cabin: [0.1, -0.78, 1.828, 1.168, 1.686, -2.428] },
+  pickup94: { base: 'pickup', L: 5.149, W: 1.86, H: 1.724, r: 0.395, zf: 1.624, zr: -1.376, cabin: [-0.027, -9, 1.719, 1.182, 1.123, -0.196] },
 };
 for (const k in SPEC) if (SPEC[k].base) { SPEC[k] = { ...SPEC[SPEC[k].base], ...SPEC[k] }; }
 export const KINDS = Object.keys(SPEC), KIND = Object.fromEntries(KINDS.map((k, i) => [k, i]));
