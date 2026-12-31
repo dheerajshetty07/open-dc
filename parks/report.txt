@@ -1,4 +1,4 @@
-Written by pipeline/parks.py build: 609 checked sites, 362 automatic entries.
+Written by pipeline/parks.py build: 609 checked sites, 361 automatic entries.
 alethia_tanner_dog_park: gate at [2975.0,-2549.4] moved 0.6 m along the fence: a side fence stood in the opening
 alethia_tanner_park: not drawn: tall steel portal frame over the plaza, open rectangle standing on two concrete feet
 auto_n10608065530: gate at [3372.9,1236.7] moved 0.7 m along the fence, to where the footway passes
@@ -86,6 +86,7 @@ hospital_green: not drawn: dark bench or bin at the edge of the plaza
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
 jefferson_ms: a footway crosses the chainlink at [1012.4,1030.0]: gap of 2.0 m left, a gate may belong there
+jo_wilson_es: not drawn: nature play pieces, planting and new trees stand on the plan; the play pieces are only symbols there, so they are not drawn
 joseph_cole_rec: a footway crosses the concrete at [4048.5,-1577.1]: gap of 2.1 m left, a gate may belong there
 joseph_cole_rec: no open gate into the 82 m2 fenced at [4058,-1570]: nobody can walk in
 kc_lewis: no open gate into the 188 m2 fenced at [1705,-3366]: nobody can walk in

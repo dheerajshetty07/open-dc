@@ -321,7 +321,7 @@ class Build:
     def court(s,it,site):
         c=it["c"]; yaw=it["yaw"]; l,w=it["l"],it["w"]; sp=it["sport"]; p=Point(c); rect=Polygon([frame(c,yaw)(a,b) for a,b in((-l/2,-w/2),(l/2,-w/2),(l/2,w/2),(-l/2,w/2))]); city=next((q for q in s.D["courts"] if q["k"].endswith("Court") and fix(q["p"]).contains(p)),None); pad=fix(city["p"]) if city else None
         B=baked(pad,city["k"]) if city and city["k"]!="Other Recreational Court" else []; same=next((b for b in B if math.dist(b[0],c)<.7 and turn(b[1],yaw)<2.5 and abs(b[2]-l)<1.2 and abs(b[3]-w)<1.2 and (city["k"][0]=="T")==(sp=="tennis") and (sp in("tennis","basketball"))),None)
-        paint=any(k in it for k in("surf","in","line")) or it.get("lines"); redo=paint or (B and not same)
+        paint=any(k in it for k in("surf","in","line")) or it.get("lines"); redo=paint or (B and not same and it.get("lines",True))
         if redo:
             # the slab once, under every court on it: it also hides the game's older lines there
             if pad is not None and pad.intersection(rect).area>.5*rect.area:
