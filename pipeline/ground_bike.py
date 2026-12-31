@@ -2,7 +2,7 @@
 Facts, in order of trust: the city's 2025 orthophoto at 8 cm (line positions measured by refs/bike/measure.py into bike_lines.json, green paint across junctions by refs/bike/joins.py into bike_joins.json,
 Pennsylvania and Virginia Avenues traced by hand below), OpenStreetMap of 27 Dec 2026 and DDOT's inventory for type, side and direction (bike_facts.py -> bike_facts.json). Table for people: docs/BIKES.md.
 run on its own to write public/data/bikeway.bin (barriers): .venv/bin/python pipeline/ground_bike.py"""
-import json,math,collections,numpy as np,shapely
+import os,json,math,collections,numpy as np,shapely
 from shapely.geometry import LineString,Point,box
 from shapely.ops import linemerge
 from pathlib import Path
@@ -304,7 +304,9 @@ def virT():
     return _vt
 # ---------------------------------------------------------------- traced by hand
 def route(r,name,clip):
-    L=[g for a,g in r.V["subblock"] if a["ROUTENAME"]==name and a["ROADTYPE"]=="1" and g.interpolate(.5,normalized=True).within(box(*clip))]; m=linemerge(L); return m if m.geom_type=="LineString" else max(m.geoms,key=lambda g:g.length)
+    L=[g for a,g in r.V["subblock"] if a["ROUTENAME"]==name and a["ROADTYPE"]=="1" and g.interpolate(.5,normalized=True).within(box(*clip))]
+    if os.environ.get("DC_AREA") and not L: return LineString([(1e6,1e6),(1e6+2e3,1e6)])   # a grown area without the avenue: a line far away, so nothing is near it
+    m=linemerge(L); return m if m.geom_type=="LineString" else max(m.geoms,key=lambda g:g.length)
 # Pennsylvania Avenue NW, 3rd to 15th. Metres along the avenue from (1740,-217) to (138,-665), offsets to the right (north). Nodes: s, south buffer outer and inner line, centre line, north buffer inner and outer line.
 # lo/hi = how the block meets its junctions: None straight, or (centre, split) where the approaching rider gets two queue lanes over the last 15 m
 PENN=[

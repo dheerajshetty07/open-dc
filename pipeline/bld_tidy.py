@@ -11,7 +11,7 @@ import bld_regions as BR
 from scipy import ndimage as N
 zat=BR.zat; R={}
 KEEP={1892,22089}                      # filed as fountain or memorial, really buildings
-DROP={38980}                           # hut under Key Bridge: the LiDAR height is the bridge deck
+DROP={38980,42337,42460,42565,42567,42571,42572,42573,42574,42576,42578,42579,42582}   # hut under Key Bridge: the LiDAR height is the bridge deck; Howard University: two halls on 6th Street that are bare ground in the 2025 aerial, and the stage, tent and stands of a commencement on the Yard
 STAT=collections.Counter()
 def level(pl,a): c=a.representative_point(); return zat(pl,c.x,c.y)
 def flat(pl): return math.hypot(pl[0],pl[1])<.05

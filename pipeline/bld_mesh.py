@@ -5,6 +5,7 @@ import mapbox_earcut as earcut
 R={}; DEAD=set()
 W=C/"out"                              # tiles are written here, then moved into public/data in one go
 METRO_CANOPY={2912,2914,2922,19052}   # drawn by the metro module
+CAMPUS={int(b[1:]) for b,v in json.loads((ROOT/"facades/z_howard.json").read_text()).items() if v.get("rearBrick") is False} if AREA else set()   # stand free on a campus: photos show no plain back walls, though no street is near
 mm=lambda x,z:(int(round(x*1000)),int(round(z*1000)))
 def load_regions():
     if (C/"tidy.pkl").exists(): R.update(pickle.load(open(C/"tidy.pkl","rb")))
@@ -122,7 +123,7 @@ def mesh_building(b,B,segs):
         a=np.array([q["a"] for q in P]); c=np.array([q["b"] for q in P]); d=c-a; L=np.hypot(d[:,0],d[:,1])+1e-9; nx,nz=-d[:,1]/L,d[:,0]/L; V=[]
         for t in(.2,.5,.8): V.append(facing(a[:,0]+d[:,0]*t,a[:,1]+d[:,1]*t,nx,nz))
         st=sum((v[0]==0).astype(int) for v in V); no=sum((v[0]==2).astype(int) for v in V); gap=V[1][1]
-        F=np.where(st>=2,0,1); F=np.where((no>=2)&(area>600),0,F)
+        F=np.where(st>=2,0,1); F=np.where((no>=2)&(area>600)|(b in CAMPUS)&(gap>3),0,F)
     # per-edge parapet depth, looked up by the roof polygons
     dep={}
     for i,q in enumerate(P):
@@ -283,7 +284,7 @@ def far_building(b,B):
                         if min(H)>=y1-.3: continue
                         yb=max(y0,min(H)-.5); f=2
                 if f==1:
-                    m=(u+w)/2; F,_=facing(m[:1],m[1:],np.array(n[:1]),np.array(n[1:])); f=0 if F[0]==0 or(F[0]==2 and p.area>600) else 1
+                    m=(u+w)/2; F,_=facing(m[:1],m[1:],np.array(n[:1]),np.array(n[1:])); f=0 if F[0]==0 or b in CAMPUS or(F[0]==2 and p.area>600) else 1
                 B.quad([(u[0],yb,u[1]),(w[0],yb,w[1]),(w[0],y1,w[1]),(u[0],y1,u[1])],(n[0],0,n[1]),b,[(0,yb-base),(L,yb-base),(L,y1-base),(0,y1-base)],(L,y1-base),(0,f,0 if yb==y0==base else 1,0))
     vol(s,base,h0,0,True)
     for g in q or []:
@@ -337,7 +338,7 @@ def run(tiles,dry=False):
     K={}
     for t,v in T.items(): K.setdefault((t[0]//4,t[1]//4),[]).extend(v)
     F=dict(pool(far_job,list(K.items()))); print("far",len(F),"tris",sum(F.values()),round(time.time()-t0),"s",flush=True)
-    import bld_skyline; far=[f"{t[0]}_{t[1]}" for t in F if F[t]]+bld_skyline.run(); meta_out(M)
+    import bld_skyline; far=[f"{t[0]}_{t[1]}" for t in F if F[t]]+([] if AREA else bld_skyline.run()); meta_out(M)
     for d in("bld","bldseg"): json.dump(dict(tiles=key),open(W/d/"index.json","w"))
     json.dump(dict(tiles=far),open(W/"bldfar/index.json","w")); swap("bld",key); swap("bldseg",key); swap("bldfar",far); print("swapped in",round(time.time()-t0),"s. Now: python facades.py")
 # ---------------------------------------------------------------- bldmeta

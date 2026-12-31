@@ -97,7 +97,7 @@ OK=["name","building","building:levels","height","roof:shape","roof:levels","bui
 def attrs(PA,tile,og,ot,extra):
     bt=STRtree(PA); A=[{} for _ in PA]
     def best(gs,recs,key,keys):
-        gs=np.array(gs); a,b=bt.query(gs,"intersects"); ar=shapely.area(shapely.intersection(gs[a],PA[b])); pa=shapely.area(PA[b]); sc={}
+        gs=np.array(gs,object); a,b=bt.query(gs,"intersects"); ar=shapely.area(shapely.intersection(gs[a],PA[b])); pa=shapely.area(PA[b]); sc={}
         for i,j,v,p in zip(a,b,ar,pa):
             f=v/p
             if f<.3: continue

@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/"pipeline"))
-import config,dcb,widemap
+import config,dcb,grow_rec,widemap
 from facade_spec import DEFAULT,P,encode,front,split
 
 class Config(unittest.TestCase):
@@ -59,5 +59,26 @@ class FacadeFiles(unittest.TestCase):
                         at,spec=front(w); encode(spec); walls+=1
                         for p in at: self.assertEqual(len(p),2)
         self.assertLessEqual(walls,16,"at most 16 fronts in the whole city, see docs/FACADES.md")
+
+class GrowRec(unittest.TestCase):
+    """rows of new buildings go behind the last building and before the walls of their own (pipeline/grow_rec.py)"""
+    def setUp(self):
+        r=lambda n,v:np.full((n,32),v,np.uint8); self.b=dict(rec=np.vstack([r(5,1),r(2,9)]).reshape(-1,4),roof=np.zeros((5,4),np.uint8),ent=np.arange(5).reshape(-1,1))
+        self.g=dict(id0=5,n=3,signs={"b6":{"n":"New Hall"}}); self.h=dict(rec=r(3,7),roof=np.ones((3,4),np.uint8),ent=np.array([[50],[51],[52]])); self.s={"b2":{"w":[[1.,2.,5],[3.,4.,6]]},"b3":{"n":"Old Hall"}}
+    def test_old_rows_keep_their_place_and_own_walls_move_up(self):
+        m,b,s=grow_rec.insert(dict(own=2),self.b,self.s,self.g,self.h)
+        self.assertEqual(b["rec"].reshape(-1,32)[:,0].tolist(),[1]*5+[7]*3+[9]*2); self.assertEqual(b["ent"][:,0].tolist(),[0,1,2,3,4,50,51,52]); self.assertEqual(len(b["roof"]),8)
+        self.assertEqual(s["b2"]["w"],[[1.,2.,8],[3.,4.,9]]); self.assertEqual(s["b6"],{"n":"New Hall"}); self.assertEqual(s["b3"],{"n":"Old Hall"}); self.assertEqual(m["own"],2)
+    def test_a_second_run_changes_nothing(self):
+        a=grow_rec.insert(dict(own=2),self.b,self.s,self.g,self.h); b=grow_rec.insert(*a,self.g,self.h)
+        np.testing.assert_array_equal(a[1]["rec"],b[1]["rec"]); np.testing.assert_array_equal(a[1]["ent"],b[1]["ent"]); self.assertEqual(a[2],b[2])
+    def test_the_city_has_a_record_for_every_new_building(self):
+        g,_=dcb.read(grow_rec.F); m,b=dcb.read(config.OUT/"bldrec.bin"); n=len(b["rec"])//8-m.get("own",0); self.assertGreaterEqual(n,g["id0"]+g["n"]); self.assertEqual(len(b["roof"]),n)
+    def test_every_name_is_listed_once(self):
+        P=dict(kinds=[],items=[["Zoo",1,0,0,0]]); q=grow_rec.pois(grow_rec.pois(P)); self.assertEqual(len(q["items"]),1+len(grow_rec.POIS))
+
+class Terrain(unittest.TestCase):
+    def test_the_ground_reaches_every_tile(self):
+        m,_=dcb.read(config.OUT/"terrain.bin"); J=[j for _,j in widemap.tiles()]; self.assertEqual((m["h_"]-1)*m["step"],(max(J)+1-min(J))*config.TILE)
 
 if __name__=="__main__": unittest.main()

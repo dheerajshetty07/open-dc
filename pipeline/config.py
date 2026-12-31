@@ -1,4 +1,5 @@
 """Shared frame. EPSG:26985 metres. Local x = east, y = up (NAVD88 m), z = south. Origin = Washington Monument."""
+import os
 from pathlib import Path
 from pyproj import Transformer
 ROOT=Path(__file__).resolve().parent.parent
@@ -10,6 +11,9 @@ TILE=256
 # tile index range, inclusive-exclusive: i east, j south
 I0,I1=-13,16
 J0,J1=-13,8
+# DC_AREA="howard:2,10,-18,-12" runs the same scripts on a small window (tiles i0,i1,j0,j1) with raw data and output of its own in raw/<name>/, see pipeline/grow.py
+AREA=os.environ.get("DC_AREA")
+if AREA: _n,_t=AREA.split(":"); I0,I1,J0,J1=map(int,_t.split(",")); RAW=RAW/_n; OUT=RAW/"out"
 XMIN,XMAX=I0*TILE,I1*TILE
 ZMIN,ZMAX=J0*TILE,J1*TILE
 E0,E1=OX+XMIN,OX+XMAX
