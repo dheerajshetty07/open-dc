@@ -279,7 +279,7 @@ export default {
     const o = this.layer.recs.get(tkey(Math.floor(x / TILE), Math.floor(z / TILE)))?.out; const lim = hint === undefined ? 1e9 : hint + .8; if (!o?.nav) { const D = this.decks; if (D) { const a = (x - XMIN) / D.step | 0, b = (z - ZMIN) / D.step | 0; if (a >= 0 && b >= 0 && a < D.w && b < D.h) { const y = D.y[b * D.w + a]; if (y > -32768 && y * D.scale <= lim) return y * D.scale; } } return this.app.terrainY(x, z); }
     if (o.deck) { const y = o.deck.y(x, z, lim); if (y === y) return y; } let y = o.nav.y(x, z, lim); if (y !== y) y = o.nav.y(x, z, 1e9); return y === y ? y : this.app.terrainY(x, z);
   },
-  async far() { this.farG = await this.farMesh('mesh.bin', 'in.webp'); this.farS = await this.farMesh('dca.bin', 'dca.webp'); },
+  async far() { this.farG = await this.farMesh('mesh.bin', 'in.webp'); this.farMesh('dca.bin', 'dca.webp').then(m => { if (m) { this.farS = m; m.visible = this.farG.visible; } }).catch(e => console.error('groundfar dca', e)); }, // the start does not wait for the bank
   /** the ground seen from far: mesh.bin with the pictures of the city and its surroundings, dca.bin with that of the Virginia bank down to the airport */
   async farMesh(file, pic) {
     const d = await loadDCB('data/groundfar/' + file); if (!d) return; const g = new THREE.BufferGeometry(), b = d.bufs; g.setAttribute('position', new THREE.BufferAttribute(b.pos.array, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm.array, 4, true)); g.setAttribute('aTile', new THREE.BufferAttribute(b.tile.array, 2)); g.setIndex(new THREE.BufferAttribute(b.idx.array, 1));
