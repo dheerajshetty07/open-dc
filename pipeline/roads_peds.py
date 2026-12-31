@@ -117,7 +117,7 @@ def main():
         if e[3]==1:
             v=q[-1]-q[0]; brg[i]=int((math.degrees(math.atan2(v[0],-v[1]))%360)*100); t=e[5].get('crossing') or e[5].get('crossing:markings') or ''
             dd,j=ks.query(q.mean(0)); 
-            if dd<33 and 'uncontrolled' not in t and 'unmarked' not in t or dd<12: sg[i]=j
+            if e[5].get('crossing:signals')!='no' and (dd<33 and 'uncontrolled' not in t and 'unmarked' not in t or dd<12): sg[i]=j
             xid[i]=len(X); X.append(dict(p=np.round(q,2).tolist(),sig=int(sg[i])))
     (RAW/'tmp').mkdir(exist_ok=True); json.dump(X,open(RAW/'tmp/crossings.json','w'))
     np_=np.zeros((len(ids),2))

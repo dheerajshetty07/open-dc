@@ -58,7 +58,7 @@ class Lanes:
     def __init__(s):
         m,b=dcb.read(OUT/'roads.bin'); s.b={k:(v[:,0] if v.shape[1]==1 else v) for k,v in b.items()}; b=s.b; s.N=m['lanes'];s.nr=m['roadLanes']; po=b['po'].astype(int); s.po=po
         P=b['org'][np.repeat(np.arange(s.N),np.diff(po))]+b['pts']/64.; s.P=P; s.Y=b['y']/100.
-        s.kind=b['kind']; drv=np.flatnonzero(s.kind[:s.nr]==0); s.drv=drv; s.succ=[b['succ'][b['so'][i]:b['so'][i+1]] for i in range(s.N)]
+        s.kind=b['kind']; drv=np.flatnonzero(s.kind==0); s.drv=drv; s.succ=[b['succ'][b['so'][i]:b['so'][i+1]] for i in range(s.N)]
         s.sp={};X=[];T=[];I=[]
         for l in drv:
             q=np.column_stack([P[po[l]:po[l+1]],s.Y[po[l]:po[l+1]]]); r,d=resample(q,3.) if len(q)>1 else (q,np.zeros(1)); s.sp[l]=(r,d); t=np.gradient(r[:,:2],axis=0); t/=np.maximum(np.hypot(*t.T),1e-9)[:,None]; X.append(r[:,:2]);T.append(t);I.append(np.full(len(r),l))

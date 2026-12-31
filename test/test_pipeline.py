@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/"pipeline"))
-import config,dcb,grow_rec,widemap
+import config,dcb,grow_rec,overture,widemap
 from facade_spec import DEFAULT,P,encode,front,split
 
 class Config(unittest.TestCase):
@@ -76,6 +76,16 @@ class GrowRec(unittest.TestCase):
         g,_=dcb.read(grow_rec.F); m,b=dcb.read(config.OUT/"bldrec.bin"); n=len(b["rec"])//8-m.get("own",0); self.assertGreaterEqual(n,g["id0"]+g["n"]); self.assertEqual(len(b["roof"]),n)
     def test_every_name_is_listed_once(self):
         P=dict(kinds=[],items=[["Zoo",1,0,0,0]]); q=grow_rec.pois(grow_rec.pois(P)); self.assertEqual(len(q["items"]),1+len(grow_rec.POIS))
+
+class Overture(unittest.TestCase):
+    rec=dict(TOTALTRAVELLANESINBOUND=1,TOTALTRAVELLANESOUTBOUND=3,TOTALTRAVELLANESBIDIRECTIONAL=0,BUSLANE_INBOUND=None,BUSLANE_OUTBOUND="OB",BIKELANE_CONVENTIONAL="OB",BIKELANE_BUFFERED=None,BIKELANE_PROTECTED=None,BIKELANE_CONTRAFLOW=None,SUMMARYDIRECTION="BD")
+    def test_lanes_come_from_the_city_record_and_turn_with_the_way(self):
+        t=overture.lanes(self.rec,1,False,False); self.assertEqual((t["lanes:forward"],t["lanes:backward"],t["cycleway:right"]),("2","1","lane")) # the bus lane is not a third lane for cars
+        t=overture.lanes(self.rec,-1,False,False); self.assertEqual((t["lanes:forward"],t["lanes:backward"],t["cycleway:left"]),("1","2","lane"))
+    def test_nothing_is_said_where_the_record_is_silent(self):
+        self.assertEqual(overture.lanes({},1,False,False),{}); self.assertNotIn("cycleway:right",overture.lanes(self.rec,1,False,True)) # a lane mapped as its own way is not drawn twice
+    def test_a_forbidden_turn_keeps_both_directions(self):
+        self.assertEqual(overture.forbidden([dict(frm=1,dir="forward",to=2,tdir="backward")]),{(1,1,2,-1)})
 
 class Terrain(unittest.TestCase):
     def test_the_ground_reaches_every_tile(self):
