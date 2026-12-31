@@ -14,11 +14,15 @@
 
 **Colliders** in addition to mesh, segs, boxes, cyl: `{ holes: Float32Array [cx,cz,hx,hz,yaw]*n }` marks rectangles where the street ground is ignored (stairs going down), so only collider meshes carry the player. Box `yaw` is a bearing in radians of the box's local z axis (hz half length along it). While `app.underground` is true the street ground is ignored altogether: supply floors as `mesh`. Meshes are split into chunks and get their BVH in slices; steps up to 0.45 m are climbed.
 
-**Water**: if a module exposes `app.waterDepth(x, z)` (metres, 0 on land) deep water returns the player to the last safe spot.
+**Time steps** (`src/core/crash.js`, `src/core/feel.js`): walking, cycling, driving and crashes run in steps of about 1/120 s (`ticks(dt)`), so the result is the same at 15 or 120 pictures per second. Both files are plain functions without the page: `node --test test/crash.test.mjs test/feel.test.mjs test/street.test.mjs`.
+
+**Water**: if a module exposes `app.waterDepth(x, z)` (metres, 0 on land), whoever stands in more than 1.05 m on foot or 0.45 m on wheels, or has dropped over a sea wall into any water, is put on the nearest dry open ground, first back towards where they came from, and faces inland (`comeAshore()`, `ashore()` in feel.js). Events `'respawn'` and `'ashore' mode`.
 
 **Traffic**: `app.traffic.near(x,z,r)` items `{x, z, y?, yaw, hx, hz, h?, vx?, vz?}` are solid to the player. Optional: `app.traffic.takeParked(x,z,r) -> {x,y,z,yaw,color}|null` removes the nearest parked car so the player can drive it, `app.traffic.nearParked(x,z,r)` the same without removing.
 
-**Player events**: `app.on('mode', mode)`, `'step' {foot, speed, x, y, z}` (footfall, for sound), `'land' speed`, `'respawn'`, `'bump' speed` (car or bike hits something).
+**Crashes**: the driven car, traffic and parked cars exchange momentum by mass, direction and point of contact (`collide()` in crash.js); buses do not give way. `app.traffic.crash` is the contract: `bodies(x, z, r, clock)` gives the vehicles near the player, `tickStreet(list, h, me)` moves them one step. A traffic car that is hit slides, waits a moment and drives back to its lane, and the cars behind it stop. A parked car stays where it was pushed until the visitor is far away. Nobody is ever hit: people step or hop clear and riders swing aside (`evade()`), from `S.danger`, the list of vehicles off their usual path. There is no damage.
+
+**Player events**: `app.on('mode', mode)`, `'step' {foot, speed, x, y, z}` (footfall, for sound), `'land' speed`, `'respawn'`, `'ashore' mode`, `'bump' speed` (car or bike hits something).
 
 **Input**: `app.input.enabled = false` while a dialog has focus; `app.input.lock()` / `unlock()` pointer lock.
 

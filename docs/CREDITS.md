@@ -8,6 +8,8 @@ The terms for each data source are in [DATA_LICENSES.md](../DATA_LICENSES.md). F
 
 Three more ideas from there are in our sky and water, again written anew: colours of the sky from a table of scattered light (`viewer/atmosphere.mjs`), one haze shared by the far bank and the foot of the sky (`viewer/river-haze.mjs`), and wind patches that break up repeating ripples, with calmer water early and late (`viewer/memorial-water.mjs`).
 
+Two ideas about driving come from there as well: cars that pass on their momentum when they touch (`viewer/car-contact.mjs`), and bringing people who end up in the water back to the shore they came from (`viewer/water-recovery.mjs`). Ours, in `src/core/crash.js` and `src/core/feel.js`, were written anew.
+
 ## Data
 
 - **Streets, buildings, terrain, trees, signs, addresses, building records:** DC Open Data, Office of the Chief Technology Officer (OCTO), with layers from the District Department of Transportation, the Office of Tax and Revenue and other agencies. CC BY 4.0, changed.
