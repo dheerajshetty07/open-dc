@@ -33,6 +33,7 @@ export default {
   async init(app) {
     this.app = app; this.pend = 1; const test = app.params.get('bld') === 'test', sfx = test ? 'test' : '';
     const [rec, lm, signs, brands] = await Promise.all([loadDCB(`data/bldrec${test ? '_test' : ''}.bin`), fetch('data/landmarks/index.json').then(r => r.ok ? r.json() : []).catch(() => []), test ? null : fetch('data/bldsigns.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('data/brands.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
+    for (const q of Object.values(signs || {})) if (/^(Residence of|Embassy of (Afghanistan|Syria|Morocco)$)|Staff Apartment/.test(q.n)) delete q.n; // homes get no name; these embassies are closed, unconfirmed or elsewhere (pipeline/embassies.json)
     if (!rec) { this.pend = 0; return console.warn('no bldrec.bin'); }
     const ra = new Uint8Array(rec.bufs.rec.array), n = ra.length / 32, h = Math.ceil(n / 256); this.n = n; U.uOwn.value = n - (rec.meta.own || 0); this.signs = signs || {}; this.shopD = new Uint8Array(65536 * 12); U.uShop.value = tex(this.shopD, 256, 768, THREE.RGBAFormat);
     const full = new Uint8Array(2048 * h * 4); full.set(ra); U.uRec.value = tex(full, 2048, h, THREE.RGBAFormat); const rf = new Uint8Array(256 * h * 4); rf.set(rec.bufs.roof.array); U.uRoof.value = tex(rf, 256, h, THREE.RGBAFormat);

@@ -124,7 +124,7 @@ export class Kit {
   pane(a, b, c, d) { if (this.lod) return this.quad(a, b, c, d); this.panes.push([a, b, c, d].flatMap(p => V(...p).applyMatrix4(this.m).toArray().map(v => +v.toFixed(3)))); return this; }
   /** light pool on the ground at night (and a hint for the lamp map) */
   light(x = 0, y = 0, z = 0, { r = 14, color = '#ffd9a0', s = 1 } = {}) { const p = V(x, y, z).applyMatrix4(this.m); this.lights.push([+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), r, ...rgb(color).map(v => +(v / 255).toFixed(3)), s]); return this; }
-  /** animated US flag on a pole of height h (pole drawn here, cloth at runtime) */
+  /** flag on a pole of height h (pole drawn here, cloth at runtime): kind us, or a code of src/ui/flags.js */
   flag(h = 12, { w = 2.4, kind = 'us' } = {}) { this.keep(() => { this.mat('paint', '#d9d9d6').solid(false); this.cylinder(.09, h, { r2: .05, seg: 8 }); this.mat('gold'); this.ellipsoid(.12, .12, .12, { y: h + .1, seg: 8 }); }); const p = V(0, h, 0).applyMatrix4(this.m); this.flags.push([p.x, p.y, p.z, w, kind]); return this; }
   get tris() { return this.S.length; }
 }
