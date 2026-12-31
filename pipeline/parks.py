@@ -183,15 +183,15 @@ def track_parts(it):
     return fix(np.vstack([a,b[::-1]])),shapely.unary_union([q.buffer(.025,cap_style="flat") for q in O])
 def skin(it,D):
     """the bare infield: the city's outline of it where there is one, else the size the rules give"""
-    h=Point(it["home"]); b=it.get("base",18.3 if it["sport"]=="softball" else 27.4); f=frame(it["home"],it["yaw"])
+    h=Point(it["home"]); b=it.get("base",18.3 if it["sport"]=="softball" else 27.4); f=frame(it["home"],it["yaw"]); d=b/math.sqrt(2)
+    green=lambda g:g.difference(Polygon([f(1.8,0),f(d,-d+1.8),f(2*d-1.8,0),f(d,d-1.8)])).union(Point(f(d,0)).buffer(1.3)) if it.get("inner") else g # grass or turf inside the bases, with a spot for the pitcher
     for c in D["courts"]:
         if c["k"]=="Baseball Field":
             p=fix(c["p"])
-            if p.area<1400 and p.distance(Point(f(b*.7,0)))<4 and p.distance(h)<8: return p,True
-    d=b/math.sqrt(2); wedge=Polygon([f(-1.8,0),f(3*b-1.8,-3*b),f(3*b-1.8,3*b)]).union(h.buffer(3.4 if b<24 else 4)); g=Point(f(d if b<24 else 18.4,0)).buffer(d+(4.5 if b<24 else 10),quad_segs=16).intersection(wedge.buffer(1))
+            if p.area<1400 and p.distance(Point(f(b*.7,0)))<4 and p.distance(h)<8: return green(p),True
+    wedge=Polygon([f(-1.8,0),f(3*b-1.8,-3*b),f(3*b-1.8,3*b)]).union(h.buffer(3.4 if b<24 else 4)); g=Point(f(d if b<24 else 18.4,0)).buffer(d+(4.5 if b<24 else 10),quad_segs=16).intersection(wedge.buffer(1))
     if b>=24: g=g.difference(Polygon([f(3.6,0),f(d,-d+3.6),f(2*d-3.6,0),f(d,d-3.6)])).union(Point(f(18.44,0)).buffer(2.75)).union(h.buffer(4))
-    elif it.get("inner"): g=g.difference(Polygon([f(1.8,0),f(d,-d+1.8),f(2*d-1.8,0),f(d,d-1.8)])).union(Point(f(d,0)).buffer(1.3))
-    return g.union(h.buffer(3.4)),False
+    return green(g).union(h.buffer(3.4)),False
 
 # ---------------------------------------------------------------- the build
 def public_pools(D):
