@@ -5,6 +5,7 @@ Order of steps, every one but the last with DC_AREA set (raw data and output go 
   config.py, fetch_vec.py, fetch_ras.py dsm dtm ortho, fetch_cama.py, grow.py ids, ground_prep.py, ground_land.py, ground_pave.py, terrain.py, buildings.py prep, buildings.py regions,
   buildings.py tidy, buildings.py mesh, trees.py crowns, trees.py build, props.py, signs.py, signs.py --strip, places.py, minimap.py, ground_macro.py, ground.py (tiles i 3..7, j -17..-13), facades.py
   grow_rec.py save, grow.py merge, grow_rec.py, then without DC_AREA: widemap.py outline
+  Traffic, people, buses, street furniture, bike lanes and shop names on the new ground: the order is in grow_life.py
 raw/howard/out/landmarks/index.json lists the landmarks (id, replaces) whose generic buildings buildings.py mesh leaves out.
 merge keeps the city's files as they were in raw/howard/base the first time and starts from those, so it can run again; when the city's own files have changed, empty that folder and put the old files back first."""
 import json,sys,numpy as np
