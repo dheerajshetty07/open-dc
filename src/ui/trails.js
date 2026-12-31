@@ -18,13 +18,12 @@ export function leftOut(t) {
 }
 export class Trails {
   constructor(ui, data, { el, dist, icon }) { this.ui = ui; this.el = el; this.dist = dist; this.x = icon; this.link = data.link; this.outside = data.outside; this.list = data.trails; this.read = {}; try { this.read = JSON.parse(store('trailsigns') || '{}') || {}; } catch { /* unreadable: start empty */ } this.on = this.list.find(t => t.id === store('trail')) || null; }
-  /** hangs itself on the interface: wraps the functions that say what the maps show, and adds a page to the passport */
+  /** hangs itself on the interface: wraps the functions that say what the maps show. Its passport page is one of the tabs in passUI (ui.js) */
   attach() {
-    const U = this.ui, { marks, routes, next, setWalk, passUI } = U, pick = U.bm.pick, el = this.el; document.head.append(el('style', { html: CSS }));
+    const U = this.ui, { marks, routes, next, setWalk } = U, pick = U.bm.pick, el = this.el; document.head.append(el('style', { html: CSS }));
     U.marks = () => { const L = marks.call(U); return this.on ? [...L, ...this.places()] : L; }; U.routes = () => this.on ? this.on.line.map(p => ({ p, c: this.on.c, w: 4 })) : routes.call(U);
     U.next = () => { if (!this.on) return next.call(U); const s = nextSign(this.on, this.read, U.pos()); return s && this.place(this.on, s); }; U.setWalk = w => { if (w) this.follow(null); setWalk.call(U, w); };
     U.bm.pick = (X, Y) => { const B = U.bm, v = B.v; let b = null, d = 15; if (this.on && v.s >= .05) for (const q of this.places()) { const e = hypot((q.x - v.x) * v.s + B.w / 2 - X, (q.z - v.z) * v.s + B.h / 2 - Y); if (e < d) { d = e; b = q; } } return b || pick.call(B, X, Y); };
-    U.pages = [['walks', 'Walks', () => passUI.call(U)], ['trails', 'Heritage trails', () => this.page()]]; U.passUI = () => { const c = U.pages.find(p => p[0] === U.passAt) || U.pages[this.on ? 1 : 0], g = U.seg(U.pages.map(([k, n]) => [k, n]), c[0], k => { U.passAt = k; U.sheet('pass', true); U.sb_.scrollTop = 0; U.sb_.querySelector('.sg [aria-pressed=true]').focus({ preventScroll: true }); }); g.style.margin = '0 0 20px'; return [g, ...c[2]()]; };
     this.box = el('div.cd.tc', { role: 'region', 'aria-label': 'Trail sign' }); U.cd.after(this.box); U.app.on('trail:read', q => this.open(q.trail, q.n)); addEventListener('keydown', e => { if (e.key === 'Escape' && this.cur && !U.open) this.shut(); });
     if (this.on) U.walk = null; return this;
   }

@@ -17,6 +17,7 @@ It was built with AI coding agents, directed by a person. They wrote the code, t
 - Take a bike from a Capital Bikeshare dock and return it at another.
 - Search for a place, an address or a street corner, and go there.
 - Follow walks between monuments and museums and collect a passport stamp at each stop.
+- Find 125 embassies on the map or by name, and stand at one to stamp its flag in the passport.
 - Change the time of day, season and weather, take photos, and copy a link to the exact spot where you stand.
 - Open the map and choose National Airport (DCA) to fly to other cities and places people have built. They come from the open [Roam Here](https://github.com/ivo/roamhere) directory, and each opens on its own site in a new tab. The list leaves out places marked 18+ and projects that were asked and have not answered yet. It is a start: pull requests that change it are welcome (`pipeline/roam.mjs`). The airport itself is not modelled.
 - Report a mistake where you stand, or, on a street, open a real photo of it. Both are under the corner map and open another site in a new tab.
