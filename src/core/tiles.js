@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { TILE, I0, I1, J0, J1, tkey } from './frame.js';
 import { loadDCB } from './dcb.js';
 export class Tiles {
-  constructor(app) { this.app = app; this.layers = []; this.active = 0; this.max = 5; this.ready = []; this.t = 0; }
+  constructor(app) { this.app = app; this.layers = []; this.active = 0; this.max = 5; /* downloads at once; more while loading, when nobody can notice a busy moment */ this.ready = []; this.t = 0; }
   /** layer: { name, dir: 'data/<dir>', radius: metres (scaled by quality), hyst: extra metres before unload, build(data,i,j,group)=>any, unload?(rec), index?: Set of 'i_j' that exist } */
   register(l) { l.recs = new Map(); l.hyst ??= 120; l.group = new THREE.Group(); l.group.name = l.name; this.app.scene.add(l.group); this.layers.push(l); return l; }
   async loadIndex(l) { try { const r = await fetch(`data/${l.dir}/index.json`); if (r.ok) { const j = await r.json(); l.index = new Set(j.tiles || j); } } catch {} }
@@ -19,7 +19,7 @@ export class Tiles {
       for (const [k, r] of l.recs) if (this.dist(r.i, r.j, p) > R + l.hyst) { r.dead = true; r.ac?.abort(); if (r.group) { l.unload?.(r); r.group.traverse(o => { if (o.isMesh) { this.app.shadow.remove(o); if (!o.userData.sharedGeo) o.geometry.dispose(); o.isInstancedMesh && o.dispose(); } }); l.group.remove(r.group); } l.recs.delete(k); }
     }
     want.sort((a, b) => a.d - b.d); this.pending = want.length;
-    for (const w of want) { if (this.active >= this.max) break; const rec = { i: w.i, j: w.j, state: 1, ac: new AbortController() }; w.l.recs.set(w.k, rec); this.active++;
+    for (const w of want) { if (this.active >= (this.app.booting ? 16 : this.max)) break; const rec = { i: w.i, j: w.j, state: 1, ac: new AbortController() }; w.l.recs.set(w.k, rec); this.active++;
       loadDCB(`data/${w.l.dir}/${w.k}.bin`, rec.ac.signal).then(data => { if (data && !rec.dead) this.ready.push({ l: w.l, i: w.i, j: w.j, d: w.d, rec, data }); }).catch(e => { if (e.name !== 'AbortError') console.warn(w.l.name, w.k, e.message); }).finally(() => { this.active--; }); }
   }
   get idle() { return !this.active && !this.ready.length && !this.pending; }

@@ -1,3 +1,44 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open DC</title>
+<link rel="modulepreload" href="app.js">
+<!-- files every start needs, fetched side by side while the script loads; the modules ask for them one after another (checked by test/preload.test.mjs) -->
+<link rel="preload" as="fetch" href="data/terrain.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/people.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="data/groundfar/macro.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="data/groundfar/canopy.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/groundfar/mesh.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="data/groundfar/in.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="image" href="data/groundfar/out.webp" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/nav/decks.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/ground/index.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/landmarks/index.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/bldrec.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/bldsigns.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/brands.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/bld/index.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/bldfar/index.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/trees/trees.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/trees/models.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/trees/plant.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/props/index.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/metro_entrances.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/cabi.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/signs/index.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/bikeway.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/waterdepth.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/roads.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/signals.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/props/parked.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/buses.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/buses.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/peds.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/life_rail.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/life.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/metro.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/metro.bin" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/streetcar.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/streets.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="data/places.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="ui/metromap.json" crossorigin fetchpriority="low">
+<link rel="preload" as="fetch" href="ui/built.json" crossorigin fetchpriority="low">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0e1420;font-family:"Avenir Next","Helvetica Neue",sans-serif}#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}</style></head>
 <body><canvas id="c" tabindex="0"></canvas><div id="ui"></div><script type="module" src="app.js"></script></body></html>

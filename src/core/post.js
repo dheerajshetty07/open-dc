@@ -5,6 +5,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { N8AOPass } from 'n8ao';
 import { G } from './shading.js';
+import { clearPass } from './clearpass.js';
 const VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const sm = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
 class Bloom extends Pass {
@@ -35,10 +36,10 @@ export class Post {
   constructor(renderer, scene, camera, q, scale) { this.scale = scale ?? renderer.getPixelRatio(); this.r = renderer; this.scene = scene; this.camera = camera; this.build(q); }
   build(q) {
     const s = this.r.getSize(new THREE.Vector2()); this.c?.dispose?.(); this.ao = this.flat = null; const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.ao ? 0 : q.msaa }); this.c = new EffectComposer(this.r, rt);
-    if (q.ao) { const a = this.ao = new N8AOPass(this.scene, this.camera, s.x, s.y); Object.assign(a.configuration, { aoRadius: 3.2, distanceFalloff: 1, intensity: 2.6, halfRes: q.aoHalf !== false, depthAwareUpsampling: true, gammaCorrection: false, aoSamples: 10, denoiseSamples: 6, denoiseRadius: 9, transparencyAware: false }); a.configuration.color = new THREE.Color(0.02, 0.02, 0.04); try { a.beautyRenderTarget.samples = q.msaa; } catch {} this.c.addPass(a); this.c.addPass(this.flat = new RenderPass(this.scene, this.camera)); this.flat.enabled = false; } else this.c.addPass(new RenderPass(this.scene, this.camera));
+    if (q.ao) { const a = this.ao = new N8AOPass(this.scene, this.camera, s.x, s.y); Object.assign(a.configuration, { aoRadius: 3.2, distanceFalloff: 1, intensity: 2.6, halfRes: q.aoHalf !== false, depthAwareUpsampling: true, gammaCorrection: false, aoSamples: 10, denoiseSamples: 6, denoiseRadius: 9 }); clearPass(a); a.configuration.color = new THREE.Color(0.02, 0.02, 0.04); try { a.beautyRenderTarget.samples = q.msaa; } catch {} this.c.addPass(a); this.c.addPass(this.flat = new RenderPass(this.scene, this.camera)); this.flat.enabled = false; } else this.c.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new Bloom(); this.grade = new Grade(this.bloom); this.c.addPass(this.bloom); this.c.addPass(this.grade); this.resize();
   }
   setAO(on) { if (!this.ao) return; this.ao.enabled = on; if (this.flat) this.flat.enabled = !on; }
   resize() { const s = this.r.getSize(new THREE.Vector2()); this.c.setPixelRatio(this.scale); this.grade.u.sharp.value = this.scale < this.r.getPixelRatio() - .01 ? .5 : .22; this.c.setSize(s.x, s.y); }
-  render(dt) { this.grade.u.exposure.value = (this.ev ?? 0.74) + 0.85 * G.uNight.value; this.c.render(dt); }
+  render(dt) { this.grade.u.exposure.value = (this.ev ?? 0.74) + 0.85 * G.uNight.value; const S = this.scene; S.matrixWorldAutoUpdate = false; /* App.frame() has just placed everything */ this.c.render(dt); S.matrixWorldAutoUpdate = true; }
 }

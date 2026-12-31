@@ -7,6 +7,7 @@ import { Post } from './post.js';
 import { Tiles } from './tiles.js';
 import { Lamps } from './lamps.js';
 import { Pace } from './pace.js';
+import { remember } from './glmemory.js';
 import { loadDCB } from './dcb.js';
 import { XMIN, ZMIN } from './frame.js';
 export const TIERS = {
@@ -21,9 +22,9 @@ export class App {
   constructor(canvas, params) {
     this.params = params; this.events = new EventTarget(); this.modules = []; this.byName = {}; this.booting = true; this.shot = params.has('shot');
     const saved = params.get('q') || localStorage.getItem('odc.q') || 'high'; this.quality = { ...(TIERS[saved] || TIERS.high) };
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: this.shot }); r.setPixelRatio(this.shot ? 1 : Math.min(devicePixelRatio, 2)); /* canvas stays at screen resolution; the 3D passes render at this.scale and are upscaled with sharpening */ this.scale = this.shot ? 1 : Math.min(devicePixelRatio, this.quality.dpr); r.setSize(innerWidth, innerHeight, false); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: this.shot }); remember(r.getContext()); r.setPixelRatio(this.shot ? 1 : Math.min(devicePixelRatio, 2)); /* canvas stays at screen resolution; the 3D passes render at this.scale and are upscaled with sharpening */ this.scale = this.shot ? 1 : Math.min(devicePixelRatio, this.quality.dpr); r.setSize(innerWidth, innerHeight, false); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.12, 9000); this.camera.position.set(0, 60, 300); this.scene.add(this.camera); this.G = G; this.THREE = THREE;
-    this.shadow = new Shadows(r, this.quality.shadow); this.sky = new Sky(r, this.scene); this.lamps = new Lamps(r); this.tiles = new Tiles(this); this.post = new Post(r, this.scene, this.camera, this.quality, this.scale); this.clock = new THREE.Clock(); this.pace = new Pace(this); this.focus = new THREE.Vector3(); this.fps = 60; this.acc = 0; this.timeSpeed = this.shot ? 0 : 1; this.underground = false;
+    this.shadow = new Shadows(r, this.quality.shadow); this.shadow.all = this.shot; this.sky = new Sky(r, this.scene); this.lamps = new Lamps(r); this.tiles = new Tiles(this); this.post = new Post(r, this.scene, this.camera, this.quality, this.scale); this.clock = new THREE.Clock(); this.pace = new Pace(this); this.focus = new THREE.Vector3(); this.fps = 60; this.acc = 0; this.timeSpeed = this.shot ? 0 : 1; this.underground = false;
     this.colliders = registry(); this.interact = registry(o => o.id); this.traffic = { near: () => [] };
     if (params.has('t')) this.sky.setTime(+params.get('t')); if (params.has('season')) this.sky.setSeason(+params.get('season')); if (params.has('clouds')) this.sky.setClouds(+params.get('clouds')); if (params.has('wet')) G.uWet.value = +params.get('wet');
     addEventListener('resize', () => this.resize());
@@ -42,10 +43,12 @@ export class App {
   start() {
     const loop = t => { requestAnimationFrame(loop); if (!this.pace.due(t ?? performance.now())) return; const dt = Math.min(0.05, this.clock.getDelta()); this.frame(dt); }; loop();
   }
+  /** true for most frames while the game loads behind a black screen: drawing the city there held up the loading. Four a second still go to the graphics card, and all of them once everything has arrived, so that nothing is left to prepare after Start. */
+  unseen() { if (!this.booting || this.shot || this.settled || !(this.post.grade.u.fade.value >= 1)) return false; return performance.now() - (this.drawn ?? -1e9) < 250; }
   frame(dt) {
     this.renderer.info.reset(); G.uTime.value += dt; if (this.timeSpeed) this.sky.setTime(this.sky.hour + dt * this.timeSpeed / 3600);
     for (const m of this.modules) if (m.update) { try { m.update(dt, this); } catch (e) { if (!m._err) { m._err = 1; console.error('module update', m.name, e); } } }
-    this.camera.updateMatrixWorld(); const p = this.camera.getWorldPosition(this._p ||= new THREE.Vector3()); G.uCamPos.value.copy(p); this.tiles.update(p); this.sky.update(dt, p); this.lamps.update(p); this.scene.updateMatrixWorld(); this.shadow.update(this.camera, this.focus); this.post.render(dt);
+    this.camera.updateMatrixWorld(); const p = this.camera.getWorldPosition(this._p ||= new THREE.Vector3()); G.uCamPos.value.copy(p); this.tiles.update(p); this.sky.update(dt, p); this.lamps.update(p); this.scene.updateMatrixWorld(); if (this.unseen()) return; this.shadow.update(this.camera, this.focus); this.post.render(dt); if (this.booting) this.drawn = performance.now();
     if (this.pace.held) { this.fps30 = (this.fps30 ?? 30) + (1 / Math.max(dt, 1e-3) - (this.fps30 ?? 30)) * 0.04; if (!this.shot) this.adapt(dt, this.fps30, 21, Infinity); return; } // Save battery: 22 to 33 is normal, depending on the screen
     if (this.pace.slow) { this.acc = 0; return; } // slowed down on purpose: says nothing about what the computer can do
     this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.04; if (!this.shot) this.adapt(dt);

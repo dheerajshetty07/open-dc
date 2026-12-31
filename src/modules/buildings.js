@@ -49,7 +49,7 @@ export default {
   mesh(d, mat) { const m = new THREE.Mesh(this.geo(d), mat), M = d.meta; m.position.set(M.x0, M.y0, M.z0); m.scale.setScalar(M.scale); m.updateMatrix(); m.updateMatrixWorld(true); m.matrixAutoUpdate = false; return m; },
   async loadFar(app) {
     const r = await fetch('data/bldfar/index.json').catch(() => null); if (!r?.ok) return; const j = await r.json(), list = (j.tiles || j).slice(); this.pend++;
-    const one = async () => { while (list.length) { const k = list.shift(); try { const d = await loadDCB(`data/bldfar/${k}.bin`); if (!d) continue; const m = this.mesh(d, this.fmat); m.name = 'far' + k; this.farG.add(m); this.far.push(m); app.shadow.add(m, { material: this.fsmat }); app.shadow.invalidate(); } catch (e) { console.warn('bldfar', k, e.message); } } }; await Promise.all([one(), one(), one(), one()]); this.pend--;
+    const one = async () => { while (list.length) { const k = list.shift(); try { const d = await loadDCB(`data/bldfar/${k}.bin`); if (!d) continue; const m = this.mesh(d, this.fmat); m.name = 'far' + k; this.farG.add(m); this.far.push(m); app.shadow.add(m, { material: this.fsmat }); app.shadow.invalidate(); } catch (e) { console.warn('bldfar', k, e.message); } } }; await Promise.all(Array.from({ length: 12 }, one)); this.pend--;
   },
   mark(ids, v) { for (const i of ids) if (this.state[i] !== 2) this.state[i] = v; U.uBState.value.needsUpdate = true; this.app.shadow.invalidate(); },
   build(d, i, j, g) {
