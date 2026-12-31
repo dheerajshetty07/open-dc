@@ -26,6 +26,7 @@ export function materials(atlas) {
  transformed.z+=(sin(t+a*5.+uv.y*1.3)*.13+sin(t*.6+a*2.)*.12)*a;transformed.x+=sin(t*.8+a*3.)*.05*a;objectNormal=normalize(vec3(cos(t+a*5.)*.3*a,.15,objectNormal.z));}
     else if(k==12||k==13){float f=fract(uTime*1.15)*(k==12?1.:-1.);transformed.z-=f*.4;transformed.y-=f*.2309;}
     else if(k==20){vCol*=iB.rgb;}
+    else if(k==0&&iB.w>1.5)vCol=iB.w<2.5?vec3(.014):iB.w<3.5?vec3(.27,.28,.285):vec3(.013,.035,.024); // paint of a lamp post: black, grey, green
 #ifdef USE_INSTANCING
     else if(k==21||k==22){ // birds: walk in short arcs, stop to peck, fly off when someone comes close
       vec3 o=instanceMatrix[3].xyz;float id=fract(sin(dot(o.xz,vec2(12.9898,78.233)))*43758.5453),t=uTime*(.55+.3*id)+id*60.,u=t*.45,a=(floor(u)+smoothstep(0.,.55,fract(u)))*.62*(id>.5?1.:-1.),pk=smoothstep(.62,.72,fract(u))*pow(max(0.,sin(t*7.)),3.);

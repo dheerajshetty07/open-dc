@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { patch, G } from '../core/shading.js';
 import { loadDCB } from '../core/dcb.js';
+import { raise, byTile } from '../core/humps.js';
 import { WU, WATER, WaterMirror } from '../core/reflect.js';
 import { TILE, I0, I1, J0, J1, XMIN, ZMIN, tkey } from '../core/frame.js';
 const NI = I1 - I0, NJ = J1 - J0;
@@ -182,6 +183,9 @@ void gMark(int id,vec3 wp,vec3 N,vec3 V,inout Surf s){
     if(uSeason>2.5)gLitter(p,gCan(p).r*.35,gCan(p).b,s,wp,N);return;}
   if(id==6){ vec2 p=wp.xz,u=vec2(p.x*vGM.y+p.y*vGM.z,-p.x*vGM.z+p.y*vGM.y);vec4 C,n;dcTex(4,u,C,n);float g=gN(p*.23).g,h=gN(p*1.1).g;vec3 c=s.albedo*.92*C.rgb*(.80+.4*g);c=mix(c,vec3(.085,.075,.060),smoothstep(.40,.72,g*.4+h*.6)*.62);c*=1.-.5*step(1.50,abs(fract(u.x/3.05)-.5)*3.05)*dcFade(u,.04);s.albedo=c;s.rough=.92;s.dn=gDr(n.xy);vec3 can=gCan(p);gLitter(p,can.r*(uSeason>2.5?1.35:uSeason<.5?.35:.06),can.b,s,wp,N);if(uSeason>.5&&uSeason<1.5)gPetals(p,can.g*1.3,s);return;}
   if(id>=31&&id<=34){vec2 u=wp.xz;float f=dcFade(u,.05);float w=dcN(u*.19).g*.55+dcN(u*1.1).g*.25+mix(.1,dcN(u*2.9).a*.2,f);float k=smoothstep(id<33?.25:.22,id<33?.36:.33,w);vec4 C=dcTexC(3,u);k*=mix(1.,smoothstep(.30,.52,1.-C.a+k*.35),.55*f);float cr=smoothstep(.0,.02,abs(dcN(u*.31).g-.5));k*=mix(1.,.35+.65*cr,f*.7);s.albedo=mix(vec3(.075,.077,.08),s.albedo*(.86+.2*dcN(u*.7).g),mix(.30,1.,k));s.rough=.72;s.h=0.;return;}
+  if(id==46){vec2 p=wp.xz;float f=dcFade(p,.012),k=dcN(p*9.3).a,g=dcN(p*.21).g,h=dcN(p*1.7).g;s.albedo*=(.86+.28*g)*(.94+.12*h)*mix(1.,.72+.56*k,f);s.rough=.92;s.h=.0015*k*f;vec3 can=gCan(p);gLitter(p,can.r*(uSeason>2.5?.4:.05),can.b,s,wp,N);return;} /* poured rubber crumb */
+  if(id==47){vec2 p=wp.xz;float br,w=dcN(p*1.3).g*.6+dcN(p*5.1).g*.4;vec3 g=gTurf(p,gMac(p),gCan(p).r,0.,br);s.albedo=mix(g,s.albedo*.92,smoothstep(.22,.42,w)*.85);s.rough=.95;s.dn=vec3(0.);return;} /* paint on grass */
+  if(id==48){vec2 p=wp.xz;vec4 C=dcTexC(0,p*1.7);float f=dcFade(p,.02),k=dcN(p*11.7).a,g=dcN(p*.13).g,h=dcN(p*.9).g;s.albedo*=(.86+.28*g)*(.92+.16*h)*mix(vec3(1.),C.rgb,.55)*mix(1.,.70+.60*k,f*.8);s.rough=.95;s.ao=.92;return;} /* artificial turf with its rubber grains */
   gSurf(id,wp,N,V,s);}`, surface: 's.albedo=vCol;gMark(int(vGM.x+.5),vWp,N,V,s);' });
 const up = new Int8Array([0, 127, 0, 0]);
 function geo(d, pre, y0, y1) {
@@ -189,6 +193,11 @@ function geo(d, pre, y0, y1) {
   if (b[pre + 'nrm']) { const N = new THREE.InterleavedBuffer(b[pre + 'nrm'].array, 4); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(N, 3, 0, true)); g.setAttribute('aAux', new THREE.InterleavedBufferAttribute(N, 1, 3, true)); }
   g.setAttribute('aCol', new THREE.BufferAttribute(b[pre + 'col'].array, 4, true)); g.setIndex(new THREE.BufferAttribute(b[pre + 'idx'].array, 1));
   const Q = 1 / d.meta.q, c = (y0 + y1) / 2 * Q; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, c, 0), Math.hypot(128 * Math.SQRT2, (y1 - y0) / 2) * Q + 2); return g;
+}
+/** surfaces and lines of another module's tile (buffers mpos, mcol, midx as in the ground's own files), drawn just above the paint on the ground */
+let overMat; export function groundLayer(d) {
+  const m = d.meta, g = geo(d, 'm', m.y0 - 1, m.y1 + 1); if (!g) return null; if (!overMat) { const b = markMaterial(); overMat = b.clone(); overMat.onBeforeCompile = b.onBeforeCompile; overMat.customProgramCacheKey = b.customProgramCacheKey; overMat.polygonOffsetFactor = -3; overMat.polygonOffsetUnits = -12; }
+  const o = new THREE.Mesh(g, overMat); o.position.set(m.x, 0, m.z); o.scale.setScalar(m.q); return o;
 }
 /** where a tile has water and how high it stands, or null */
 export function waterIn(d) {
@@ -250,9 +259,11 @@ export default {
   name: 'ground', busy: true, list: [],
   async init(app) {
     this.app = app; const self = this, gm = this.map = new GroundMap(app.renderer); this.mirror = new WaterMirror(app); gm.trees(); const tl = new THREE.TextureLoader(), tx = async (k, u) => { const t = await tl.loadAsync('data/groundfar/' + u); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; GM[k].value = t; gm.dirty = true; }; GM.uMac.value = GM.uCan.value = new THREE.DataTexture(new Uint8Array([128, 100, 0, 255]), 1, 1); GM.uMac.value.needsUpdate = true;
+    const humps = byTile((await fetch('data/humps.json').then(r => r.ok ? r.json() : null).catch(() => null))?.humps || []);
     const maps = Promise.all([tx('uMac', 'macro.webp'), tx('uCan', 'canopy.webp')]).catch(e => console.error('ground maps', e));
     this.layer = app.tiles.register({ name: 'ground', dir: 'ground', radius: 620, build(d, i, j, group) {
-      const m = d.meta, nav = new Nav(d, ''), add = (pre, mt, y0, y1) => { const g = geo(d, pre, y0, y1); if (!g) return null; const o = new THREE.Mesh(g, mt); o.position.set(m.x, 0, m.z); o.scale.setScalar(m.q); group.add(o); return o; };
+      const m = d.meta, hp = humps.get(tkey(i, j)); if (hp) { const a = new Nav(d, ''), e = d.bufs.didx && new Nav(d, 'd'); raise(d, hp, (x, z) => { const y = a.y(x, z, 1e9), w = e ? e.y(x, z, 1e9) : NaN; return w === w && !(y > w) ? w : y === y ? y : app.terrainY(x, z); }); }
+      const nav = new Nav(d, ''), add = (pre, mt, y0, y1) => { const g = geo(d, pre, y0, y1); if (!g) return null; const o = new THREE.Mesh(g, mt); o.position.set(m.x, 0, m.z); o.scale.setScalar(m.q); group.add(o); return o; };
       const main = add('', groundMaterial(), m.y0 - 1, m.y1 + 1); if (main) gm.add(tkey(i, j), main); const dk = add('d', groundMaterial(), m.y0 - 1, m.y1 + 2); if (dk) app.shadow.add(dk); const mk = add('m', markMaterial(), m.y0 - 1, m.y1 + 1); if (mk) mk.renderOrder = 1;
       self.mask(i, j, 255); if (d.bufs.wall) app.colliders.add('ground:' + tkey(i, j), { segs: d.bufs.wall.array }); return { nav, deck: dk ? new Nav(d, 'd') : null, wet: waterIn(d) };
     }, unload(r) { gm.remove(tkey(r.i, r.j)); app.colliders.remove('ground:' + tkey(r.i, r.j)); self.mask(r.i, r.j, 0); } });
