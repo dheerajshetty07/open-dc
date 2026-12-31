@@ -88,9 +88,11 @@ def build():
     for e in P:
         t=e.get("tags",{}); g=e if "lat" in e else (e.get("geometry") or [None])[0]
         if not g: continue
-        if t.get("amenity") in("bench","restaurant","cafe","bar","pub","waste_basket","post_box","ice_cream","recycling","fast_food") or t.get("highway")=="street_lamp" or t.get("tourism")=="hotel":
+        if t.get("amenity") in("bench","restaurant","cafe","bar","pub","waste_basket","post_box","ice_cream","recycling","fast_food") or t.get("highway")=="street_lamp" or t.get("tourism")=="hotel" or AREA and t.get("emergency")=="fire_hydrant":
             x,z=ll(g["lon"],g["lat"])
             if inn(x,z): o.append((x,z,t))
+    if AREA and (RAW/"vec/cans.json").exists():   # the city's litter cans, for tiles added later
+        o+=[(x,z,dict(amenity="waste_basket")) for x,z,_ in pts("cans",["TYPE"]) if not any(t.get("amenity")=="waste_basket" and math.hypot(a-x,b-z)<4 for a,b,t in o)]
     D["poi"]=o
     H=json.load(open(RAW/"osm/highways.json"))["elements"]; fw=[];es=[]
     for e in H:
