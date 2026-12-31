@@ -4,7 +4,7 @@ The terms for each data source are in [DATA_LICENSES.md](../DATA_LICENSES.md). F
 
 ## Inspiration
 
-[Open Cambridge](https://github.com/burhanazeem/open-cambridge) by Burhan Azeem and contributors (MIT, Copyright (c) 2026 Cambridge parcel atlas contributors). The approach, and the idea of drawing rooms behind the glass (`viewer/rooms.js`), come from there. Our version in `src/core/facade.glsl.js` was written anew. A line-by-line comparison of those two files found no shared lines; other files were not compared. The Open Cambridge notice is kept in THIRD_PARTY_NOTICES.txt all the same.
+[Open Cambridge](https://github.com/burhanazeem/open-cambridge) by Burhan Azeem and contributors (MIT, Copyright (c) 2026 Cambridge parcel atlas contributors). The approach, and the idea of drawing rooms behind the glass (`viewer/rooms.js`), come from there. Our version in `src/core/facade.glsl.js` was written anew. A line-by-line comparison of those two files found no shared lines; other files were not compared. Loading files side by side, spreading work over frames and leaving far or unseen things for later (their commits 82e8b9f4, 71421863 and a09c53e9) are ideas from there too; no code was copied for them. The Open Cambridge notice is kept in THIRD_PARTY_NOTICES.txt all the same.
 
 ## Data
 

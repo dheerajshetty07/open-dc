@@ -19,10 +19,10 @@ let flagM; function flagMesh([x, y, z, w, kind]) { if (!flagM) { const cv = docu
 /** clear glass (kit.pane): one transparent mesh per landmark, two triangles per pane */
 let paneM; function paneMesh(L) { paneM ||= patch(new THREE.MeshStandardMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true }), { key: 'landmarkpane', surface: 'float fr=pow(1.-abs(dot(N,V)),4.);vec3 rd=reflect(-V,N);rd.y=abs(rd.y);s.albedo=vec3(.05,.075,.085);s.rough=.08;s.emit=dcSky(rd)*(.07+.5*fr)*(1.-.9*uNight);diffuseColor.a=mix(.17,.10,uNight)+.55*fr;' });
   const P = new Float32Array(L.length * 18); L.forEach((q, i) => [0, 1, 2, 0, 2, 3].forEach((c, j) => P.set(q.slice(c * 3, c * 3 + 3), i * 18 + j * 3))); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.computeVertexNormals(); return new THREE.Mesh(g, paneM); }
-/** nearest requests first, four at a time, so arriving anywhere fills in from the visitor outwards */
+/** nearest requests first, four at a time (sixteen while the game loads), so arriving anywhere fills in from the visitor outwards */
 const Q = { jobs: [], run: 0, due: false,
   add(j) { this.jobs.push(j); if (!this.due) { this.due = true; queueMicrotask(() => { this.due = false; this.pump(); }); } },
-  pump() { if (!this.jobs.length || this.run >= 4) return; this.jobs.sort((a, b) => a.pr() - b.pr()); while (this.run < 4 && this.jobs.length) { const j = this.jobs.shift(); this.run++; j.go().finally(() => { this.run--; this.pump(); }); } } };
+  pump() { const lim = this.app?.booting ? 16 : 4; if (!this.jobs.length || this.run >= lim) return; this.jobs.sort((a, b) => a.pr() - b.pr()); while (this.run < lim && this.jobs.length) { const j = this.jobs.shift(); this.run++; j.go().finally(() => { this.run--; this.pump(); }); } } };
 export class Landmark {
   constructor(app, meta) { this.app = app; this.m = meta; this.lods = []; this.cur = -1; this.d = 1e9; const g = this.g = new THREE.Group(); g.name = meta.id; g.position.set(meta.x, meta.y ?? app.terrainY(meta.x, meta.z), meta.z); g.rotation.y = Math.PI - meta.front * Math.PI / 180; app.scene.add(g); g.updateMatrixWorld(true); this.loading = {}; }
   want(l) {
@@ -55,7 +55,7 @@ export class Landmark {
 }
 const V = new THREE.Vector3();
 export default { name: 'landmarks', setSurface(v) { for (const l of this.list) { l.g.visible = v; if (!v) l.settle(); } }, list: [], get busy() { return this.app?.lmBusy > 0; },
-  async init(app) { this.app = app; app.lmBusy = 0; landmarkMaterial(); this.warm(app); const r = await fetch('data/landmarks/index.json'); if (!r.ok) return; const j = await r.json(); this.meta = j; for (const m of j) { if (m.id[0] === '_') continue; this.add(m); } },
+  async init(app) { this.app = Q.app = app; app.lmBusy = 0; landmarkMaterial(); this.warm(app); const r = await fetch('data/landmarks/index.json'); if (!r.ok) return; const j = await r.json(); this.meta = j; for (const m of j) { if (m.id[0] === '_') continue; this.add(m); } },
   /** compile the dissolving variant while loading, not in the middle of a walk */
   warm(app) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(12), 4)); g.setAttribute('aExt', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(new Int16Array(6), 2)); const m = new THREE.Mesh(g, fadeMaterial(true)); m.frustumCulled = false; app.scene.add(m); app.on('ready', () => { app.scene.remove(m); g.dispose(); pool.push(m.material); }); },
   add(m) { landmarkMaterial(); const L = new Landmark(this.app, m); this.list.push(L); if (m.lights?.length) { const M = L.g.matrixWorld, a = new Float32Array(m.lights.length * 8); m.lights.forEach((l, i) => { const p = new THREE.Vector3(l[0], l[1], l[2]).applyMatrix4(M); a.set([p.x, L.g.position.y, p.z, l[3], l[4], l[5], l[6], l[7]], i * 8); }); this.app.lamps.set('lm:' + m.id, a); } return L; },

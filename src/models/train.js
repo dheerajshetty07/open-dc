@@ -30,13 +30,19 @@ const KINDS = [[true, false], [false, false], [true, true]];
 export class Trains {
   constructor(app, uni, max = 128) {
     this.app = app; this.max = max; this.map = document.createElement('canvas'); [this.map.width, this.map.height] = STRIP; const mt = this.mapT = new THREE.CanvasTexture(this.map); mt.anisotropy = 8; const M = trainMaterials({ ...uni, uDec: { value: decalAtlas([paint7, paint6, paintInside]) }, uMap: { value: mt } }); this.strip([]);
-    this.sets = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const k = car(...KINDS[i % 3], i > 2 && i < 6, i > 5), i0 = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), i1 = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); i0.setUsage(THREE.DynamicDrawUsage); i1.setUsage(THREE.DynamicDrawUsage);
-      const out = [[k.g, M.mat], [k.gl, M.glass]].filter(([gb]) => gb.i.length).map(([gb, m]) => { const b = gb.build(true), g = new THREE.InstancedBufferGeometry(); g.index = b.index; for (const a of Object.keys(b.attributes)) g.setAttribute(a, b.attributes[a]); g.setAttribute('i0', i0); g.setAttribute('i1', i1); const me = new THREE.InstancedMesh(g, m, max); me.count = 0; me.visible = false; me.frustumCulled = false; me.instanceMatrix.setUsage(THREE.DynamicDrawUsage); app.scene.add(me); return me; });
-      if (out[1]) { out[1].instanceMatrix = out[0].instanceMatrix; out[1].renderOrder = 5; } return { m: out, i0, i1, n: 0, tris: k.g.tris + k.gl.tris }; }); this.tris = this.sets.map(s => s.tris);
+    this.mats = M; this.sets = KINDS.concat(KINDS, KINDS).map(() => ({ m: [], n: 0, tris: 0 })); for (const i of [3, 4, 5]) this.make(i); // the simple cars, seen from afar on bridges and open track
   }
+  /** builds a car when the first one comes near: most visits never do, and all nine models took longer than any other module at the start */
+  make(i) {
+    const { app, max, mats: M } = this, s = this.sets[i], k = car(...KINDS[i % 3], i > 2 && i < 6, i > 5), i0 = s.i0 = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4), i1 = s.i1 = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); i0.setUsage(THREE.DynamicDrawUsage); i1.setUsage(THREE.DynamicDrawUsage);
+    const out = s.m = [[k.g, M.mat], [k.gl, M.glass]].filter(([gb]) => gb.i.length).map(([gb, m]) => { const b = gb.build(true), g = new THREE.InstancedBufferGeometry(); g.index = b.index; for (const a of Object.keys(b.attributes)) g.setAttribute(a, b.attributes[a]); g.setAttribute('i0', i0); g.setAttribute('i1', i1); const me = new THREE.InstancedMesh(g, m, max); me.count = 0; me.visible = false; me.frustumCulled = false; me.instanceMatrix.setUsage(THREE.DynamicDrawUsage); app.scene.add(me); return me; });
+    if (out[1]) { out[1].instanceMatrix = out[0].instanceMatrix; out[1].renderOrder = 5; } s.tris = k.g.tris + k.gl.tris; app.shadow.add(out[0], { dynamic: true, max: 1 });
+  }
+  /** builds what is still missing, while the screen is black on the way into a station */
+  warm() { this.sets.forEach((s, i) => { if (!s.m.length) this.make(i); }); }
   begin() { for (const s of this.sets) s.n = 0; }
   /** type 0 cab car, 1 middle car (7000 only); a = [door right, door left, service, older], b = [0 leading cab | 1 rear cab | 2 cab coupled to another | -1 no cab, s, direction, number]; d = metres to the camera */
-  add(type, mat, a, b, d = 0) { const s = this.sets[(a[3] ? 2 : type) + (d > LODD ? 3 : d > LODM ? 6 : 0)]; if (s.n >= this.max) return; s.m[0].setMatrixAt(s.n, mat); s.i0.array.set(a, s.n * 4); s.i1.array.set(b, s.n * 4); s.n++; }
+  add(type, mat, a, b, d = 0) { const i = (a[3] ? 2 : type) + (d > LODD ? 3 : d > LODM ? 6 : 0), s = this.sets[i]; if (!s.m.length) this.make(i); if (s.n >= this.max) return; s.m[0].setMatrixAt(s.n, mat); s.i0.array.set(a, s.n * 4); s.i1.array.set(b, s.n * 4); s.n++; }
   end() { for (const s of this.sets) { for (const m of s.m) { m.count = s.n; m.visible = s.n > 0; } if (!s.n) continue; s.m[0].instanceMatrix.needsUpdate = true; s.i0.needsUpdate = s.i1.needsUpdate = true; } }
   /** what the screens in the cars show: names of the stops to come, last one is the terminus; o = { line, colour, here, side } (paintStrip in traininside.js) */
   strip(names, o = {}) { const key = names.join('|') + '#' + [o.line, o.here, o.side]; if (key === this.mapKey) { if (turnPage(this.map, performance.now() / 1000)) this.mapT.needsUpdate = true; return; } this.mapKey = key; paintStrip(this.map, names, o); this.mapT.needsUpdate = true; }
