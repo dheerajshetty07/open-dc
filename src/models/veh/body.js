@@ -5,7 +5,7 @@ const { sin, cos, abs, min, max, PI, sqrt, hypot, sign } = Math;
 export const CW = 1024, CH = 848, SHW = 2048, RG = { side: [2, 2, 1020, 234], front: [2, 240, 600, 300], rear: [2, 544, 600, 300], dec: [612, 300, 400, 120], text: [612, 440, 400, 200] };
 export const RGO = { side: [2, 2, 766, 236], top: [2, 244, 766, 138], front: [776, 2, 246, 250], rear: [776, 258, 246, 250], dec: [2, 390, 620, 118], wheel: [648, 390, 118, 118] }; // the open-top bus keeps flat projections
 export const SWN = ['rubber', 'dark', 'chrome', 'paint', 'white', 'seam', 'alloy', 'gun', 'disc', 'red', 'amber', 'gloss', 'lamp', 'grey', 'box', 'seat', 'mirror', 'tin'], SW = Object.fromEntries(SWN.map((k, i) => [k, i]));
-export const cell = k => [(KIND[k] & 1) * CW, (KIND[k] >> 1) * CH];
+export const cell = k => { const i = SPEC[k].cabin ? KIND.sedan : KIND[k]; return [(i & 1) * CW, (i >> 1) * CH]; }; // ready-made bodies use the plain swatches of the sedan's sheet
 export const sheetH = n => Math.ceil(n / 2) * CH;
 const swxy = i => [612 + (i % 18) * 22, 244 + (i / 18 | 0) * 22]; export { swxy };
 
@@ -31,6 +31,12 @@ export class Mesher {
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrmv = n => { const l = hypot(...n) || 1; return [n[0] / l, n[1] / l, n[2] / l]; };
 const mir = p => [-p[0], p[1], p[2]];
 
+/** a ready-made body from public/data/cars.bin (pipeline/cars.mjs): triangles that each know their paint and their wheel */
+export function ready(M, lod, d) {
+  const q = d.meta.kinds[M.k], [o, n] = q.lod[lod], P = d.bufs.pos.array, T = d.bufs.tag.array, I = d.bufs.idx.array, UV = [[0, 1], [1, 1], [1, 0], [0, 0]], g0 = Mesher.G = (Mesher.G || 0) + 1; Mesher.G += 5 * 32 * 6; // one smoothing group for each wheel and paint
+  for (let i = o; i < o + n; i += 3) { const c = [I[i], I[i + 1], I[i + 2]], [w, mt, sw] = T.subarray(c[0] * 4, c[0] * 4 + 3), u = M.sw(SWN[sw]); M.piv = w ? [...q.piv[w - 1], w < 3 ? 1 : 2] : [0, 0, 0, 0]; M.mt = mt; M.g = g0 + (w * 32 + sw) * 6 + mt; M.face(c.map(j => [P[j * 3] / 5000, P[j * 3 + 1] / 5000, P[j * 3 + 2] / 5000]), mt === 3 ? c.map(j => UV[T[j * 4 + 3]]) : u); }
+  M.mt = M.g = 0; M.piv = [0, 0, 0, 0];
+}
 /** surface helpers of one kind: shell(col, y) and so on; shared by the painter so that lamps and seams sit where the metal is */
 export function form(k) {
   const s = SPEC[k]; if (s.fo) return s.fo; const O = outline(s), belt = curve(s.belt), top = curve(s.top), fp = curve(s.fp), rp = curve(s.rp), w = s.W / 2, big = s.H > 1.8;

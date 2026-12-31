@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { SPEC, KINDS, KIND, ARC, curve, lerp } from './spec.js';
 import { RG, RGO, CW, CH, SHW, cell, sheetH, swxy, SWN, form } from './body.js';
-const { sin, cos, abs, min, max, PI, hypot } = Math; const SH = sheetH(KINDS.length);
+const { sin, cos, abs, min, max, PI, hypot } = Math; const DRAWN = KINDS.filter(k => !SPEC[k].cabin), SH = sheetH(DRAWN.length);
 const GL = '#0b0e11', TR = '#0d0e10';
 export class Paint2D { // draws the same path on colour and class sheets
   constructor() { this.c = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = SHW; c.height = SH; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, SHW, SH); return x; }); }
@@ -104,7 +104,7 @@ function plates(P) { const [cx, cy] = cell('scooter'), x = P.c[0]; const cls = (
   x.save(); x.translate(cx + g[0], cy + g[1]); x.fillStyle = '#eceef0'; x.fillRect(0, 0, g[2], g[3]); x.fillStyle = '#1f3f94'; x.font = '700 92px "Arial Narrow","Helvetica Neue",Arial,sans-serif'; [...PLATE.chars].forEach((c, i) => { const w = 34; x.save(); x.translate(i * w + w / 2, 44); const m = x.measureText(c).width; x.scale(min(.8, 29 / m), 1); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c, 0, 4); x.restore(); }); x.restore(); }
 const FREIGHT = ['CAPITAL', 'PRODUCE CO.'];
 let atlas; export function getAtlas() {
-  if (atlas) return atlas; const P = new Paint2D(); for (const k of KINDS) { const s = SPEC[k]; swatches(P, k); if (s.bike) { plates(P); continue; } if (s.old) { openTop(P, k); swatches(P, k); continue; } nose(P, k); tail(P, k); flank(P, k);
+  if (atlas) return atlas; const P = new Paint2D(); for (const k of DRAWN) { const s = SPEC[k]; swatches(P, k); if (s.bike) { plates(P); continue; } if (s.old) { openTop(P, k); swatches(P, k); continue; } nose(P, k); tail(P, k); flank(P, k);
     if (k === 'taxi') { P.region(k, RG.dec, [1, 0, 0, 1, 0, 0]); P.fill('sign', '#f3f1e6', rect(0, 0, 200, 60)); P.text('sign', '#1a1a1a', 'TAXI', 100, 30, 48, '800'); P.end(); }
     if (k === 'taxi' || k === 'police') { P.region(k, RG.text, [1, 0, 0, 1.95, 0, 0]); P.fill('paint', '#fff', rect(-9, -9, 420, 220)); if (k === 'taxi') { P.text('trim', '#f4f4f2', 'TAXICAB', 200, 35, 34, '800'); P.text('trim', '#f4f4f2', 'WASHINGTON, DC', 200, 63, 16, '600'); P.text('trim', '#f4f4f2', '1187', 200, 86, 20, '700'); } else { P.fill('trim', '#e9ebec', rect(-9, -9, 420, 220)); P.text('trim', '#1c3f8f', 'POLICE', 200, 50, 56, '900'); } P.end(); }
     if (k === 'truck') { P.region(k, RG.text, [1, 0, 0, 1, 0, 0]); P.fill('trim', '#e6e7e4', rect(-9, -9, 420, 220)); P.fill('trim', '#1f5b3a', rect(20, 142, 380, 150)); P.text('trim', '#1f5b3a', FREIGHT[0], 200, 58, 74, '800'); P.text('trim', '#b8472a', FREIGHT[1], 200, 112, 44, '700'); P.text('trim', '#3b4043', 'Union Market  Washington, DC', 200, 176, 25, '500'); P.end(); } }

@@ -26,7 +26,7 @@ export class MapData {
   /** is this point in the built area? */
   built(x, z) { return inside(this.outline, x, z); }
   /** where "Go here" leads for something picked on the map; null if there is nowhere to go. Everything on the map that moves the player asks here. */
-  target(h, yaw) { const s = h.l && !h.e ? this.street(h.x, h.z, 300) : null, t = h.l ? h.e ? { x: h.e[0], z: h.e[1], yaw: h.e[2] } : s && { x: s.x, z: s.z, yaw: 0 } : h.sx !== undefined ? { x: h.sx, z: h.sz, yaw: h.yaw } : { x: h.x, z: h.z, yaw: h.yaw ?? yaw }; return t && this.built(t.x, t.z) && (!h.l || this.built(h.x, h.z)) ? t : null; }
+  target(h, yaw) { const s = h.l && !h.e ? this.street(h.x, h.z, 300) : null, t = h.l ? h.e ? { x: h.e[0], z: h.e[1], yaw: h.e[2] } : s && { x: s.x, z: s.z, yaw: 0 } : h.sx !== undefined ? { x: h.sx, z: h.sz, yaw: h.yaw, y: h.sy } : { x: h.x, z: h.z, yaw: h.yaw ?? yaw }; return t && this.built(t.x, t.z) && (!h.l || this.built(h.x, h.z)) ? t : null; }
   img(src) { const im = new Image(); im.decoding = 'async'; im.onload = () => { im.ok = true; for (const f of this.onload) f(); }; im.src = src; return im; }
   tile(i, j) { if (!built(i, j)) return NOTILE; const k = i + '_' + j; let t = this.tiles.get(k); if (!t) { if (this.tiles.size > 260) for (const q of [...this.tiles.keys()].slice(0, 90)) this.tiles.delete(q); this.tiles.set(k, t = this.img(`ui/map/${k}.webp`)); } return t; }
   /** what is underfoot, read from the flat colours of the map */

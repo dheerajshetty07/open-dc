@@ -27,11 +27,13 @@ export class Planting {
     this.box = new THREE.InstancedMesh(g, this.soilM, 400); this.box.count = 0; this.box.frustumCulled = false; this.box.matrixAutoUpdate = false; root.add(this.box);
   }
   async load() {
-    const d = await loadDCB('data/trees/plant.bin'); if (!d) return; const { hedge, bedv, bedi, clump, cinfo } = d.bufs, H = hedge.array, C = (k) => this.cells.get(k) || this.cells.set(k, { h: [], c: [], b: [] }).get(k); this.d = d.bufs; this.m = d.meta;
+    const [d, e] = await Promise.all(['data/trees/plant.bin', 'data/parks/plant.bin'].map(f => loadDCB(f).catch(() => null))); if (!d) return; if (e) this.join(d.bufs, e.bufs); const { hedge, bedv, bedi, clump, cinfo } = d.bufs, H = hedge.array, C = (k) => this.cells.get(k) || this.cells.set(k, { h: [], c: [], b: [] }).get(k); this.d = d.bufs; this.m = d.meta;
     for (let i = 0; i < H.length; i += 6) { const L = Math.hypot(H[i + 2] - H[i], H[i + 3] - H[i + 1]), n = Math.max(1, Math.ceil(L / 24)); for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, s = [H[i] + (H[i + 2] - H[i]) * a, H[i + 1] + (H[i + 3] - H[i + 1]) * a, H[i] + (H[i + 2] - H[i]) * b, H[i + 1] + (H[i + 3] - H[i + 1]) * b, H[i + 4], H[i + 5]]; C(key((s[0] + s[2]) / 2, (s[1] + s[3]) / 2)).h.push(s); } }
     for (let i = 0; i < clump.count; i++) C(key(d.meta.x0 + clump.array[i * 2] / 8, d.meta.z0 + clump.array[i * 2 + 1] / 8)).c.push(i);
     for (let i = 0; i < bedi.array.length; i += 3) { const a = bedi.array[i] * 2; C(key(bedv.array[a], bedv.array[a + 1])).b.push(i); }
   }
+  /** the hedges and beds of the parks (pipeline/parks.py) stand in a file of their own with the same frame: put them behind the others */
+  join(a, b) { const n = a.bedv.array.length / 2, c = (x, y) => { const o = new x.constructor(x.length + y.length); o.set(x); o.set(y, x.length); return o; }; for (const k of ['hedge', 'clump', 'cinfo', 'bedi', 'bedv']) { a[k].array = c(a[k].array, k === 'bedi' ? b[k].array.map(v => v + n) : b[k].array); a[k].count = a[k].array.length / (a[k].itemSize || 1); } }
   season() { for (const [k, m] of this.live) this.drop(k, m); this.live.clear(); this.p.set(1e9, 0, 0); }
   drop(k, g) { g.children.forEach(m => { this.app.shadow.remove(m); m.geometry.dispose(); }); this.root.remove(g); }
   update(p) {
