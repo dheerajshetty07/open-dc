@@ -1,7 +1,7 @@
 // Main-thread cost, without a graphics card: draw calls are counted but not drawn, so what is left is the processor's work (also in a container or in CI).
 //   node tools/trace.mjs bundle      a.js                   freeze the current src/ and index.html as a.js and a.html
 //   node tools/trace.mjs boot        a.js[,b.js] [runs]     start page (or QUERY='p=1132,-866,35'): seconds until Start can be pressed, files and bytes, tasks over 16 ms and what they ran
-//   node tools/trace.mjs walk|drive  a.js[,b.js] [runs]     the same 1.3 km (drive, 14 m/s x4) or 300 m (walk, 6 m/s x2) across tile borders, along F St
+//   node tools/trace.mjs walk|drive  a.js[,b.js] [runs]     straight east from 15th St across tile borders, the same steps every time: 300 m in 500 frames or 1300 m in 465
 //   node tools/trace.mjs views       a.js[,b.js]            draw calls and triangles, by part of the city, in heavy places
 // Times are processor time of the main thread (tdur), which other programs on a busy computer disturb less than clock time. It says nothing about frame rates.
 // boot with NET=ms,mbit loads over a slower connection of that delay and speed. A page a.html beside a.js replaces index.html, MIN=1 with `bundle` shrinks the script.
@@ -41,7 +41,7 @@ try {
     if (cmd === 'boot') { const { p, go } = await open(br, f, process.env.QUERY || ''); await p.tracing.start({ categories: CAT }); await go(); const o = await p.evaluate('({b:__boot,l:__files})'), t = read(await p.tracing.stop());
       say(f, { ready: r1(o.b / 1000), files: o.l.length, MB: +(o.l.reduce((s, e) => s + e[1], 0) / 1e6).toFixed(2), busy: t.busy, over16: t.over(16), over50: t.over(50), over100: t.over(100), worst: Math.max(...t.long.map(x => x.ms)), excess: t.excess, long: t.long, fn: t.fn, list: o.l }); await p.close(); }
     else if (cmd === 'walk' || cmd === 'drive') { const { p, go } = await open(br, f, 'p=60,-850,90&t=15&season=2'); await go(); await wait(1500); await p.tracing.start({ categories: CAT });
-      const o = await p.evaluate(`(async()=>{const P=app.player,v=${cmd === 'walk' ? 12 : 56},far=${cmd === 'walk' ? 300 : 1300};let d=0,n=0,l=performance.now();while(d<far){await new Promise(requestAnimationFrame);const t=performance.now(),s=Math.min(.05,(t-l)/1000)*v;l=t;d+=s;n++;P.pos.x+=s;P.pos.y=app.groundY(P.pos.x,P.pos.z);P.vel?.set(0,0,0)}return{n,x:P.pos.x}})()`), t = read(await p.tracing.stop());
+      const o = await p.evaluate(`(async()=>{const P=app.player,s=${cmd === 'walk' ? .6 : 2.8},far=${cmd === 'walk' ? 300 : 1300},x=P.pos.x,z=P.pos.z;let d=0,n=0;while(d<far){await new Promise(requestAnimationFrame);d+=s;n++;P.pos.set(x+d,app.groundY(x+d,z),z);P.vel?.set(0,0,0)}return{n,x:P.pos.x}})()`), t = read(await p.tracing.stop());
       say(f, { frames: o.n, x: r1(o.x), busy: t.busy, over16: t.over(16), over33: t.over(33), over50: t.over(50), over100: t.over(100), worst: Math.max(0, ...t.long.map(x => x.ms)), excess: t.excess, long: t.long, fn: t.fn }); await p.close(); }
     else for (const [n, q] of Object.entries(VIEWS)) { const { p, go } = await open(br, f, q); await go(); await wait(2500);
       const o = await p.evaluate(`(()=>{const F=app.frame.bind(app),R=app.renderer,I=R.info.render,D=R.renderBufferDirect,S={},T={},N=120,ms=[];app.frame=()=>{};let calls=0,tris=0;
