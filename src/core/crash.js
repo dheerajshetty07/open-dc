@@ -5,7 +5,7 @@ const { abs, min, max, hypot, sin, cos, sign, sqrt } = Math;
 /** one physics step, s. 15, 20, 30, 60 and 120 pictures a second are whole numbers of these, so all of them drive the same way */
 export const TICK = 1 / 120;
 export const ticks = dt => max(1, Math.ceil(dt / TICK - 1e-6));
-export const MASS = { hatch: 1300, sedan: 1550, ev: 1850, suv: 1750, cuv: 1650, taxi: 1750, police: 2000, bigsuv: 2550, pickup: 2400, van: 2400, truck: 6500, tour: 11000, bus: 13000, mine: 1550 };
+export const MASS = { hatch: 1300, sedan: 1550, ev: 1850, suv: 1750, cuv: 1650, taxi: 1750, police: 2000, bigsuv: 2550, pickup: 2400, van: 2400, truck: 6500, tour: 11000, city14: 950, sedan98: 1400, wagon15: 1650, coupe19: 1650, roadster95: 1000, minivan22: 2050, pickup94: 1700, bus: 13000, mine: 1550 };
 const GRIP = 7.2; // m/s2, a car sliding with its wheels locked on dry asphalt
 export const inertia = b => b.m * (b.hx * b.hx + b.hz * b.hz) / 3;
 export const speed = b => hypot(b.vx, b.vz);

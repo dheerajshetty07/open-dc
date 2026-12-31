@@ -1,13 +1,15 @@
 // Vehicles: smooth body shells with real glass, pillars, wheels and lamps; shut lines, grilles and lettering come from an atlas drawn in code; cabins are traced inside the glass.
 // All kinds live in one vertex texture per level of detail, so any mix of vehicles is one draw call per level. Front is local +z, left (driver) is +x, y = 0 on the road.
 // Shapes: veh/spec.js. Geometry: veh/body.js. Painting: veh/atlas.js.
+//   loadBodies()                -> fetches the ready-made bodies; wait for it before the first of the calls below
 //   makeVehicleGeometry(kind, lod) -> BufferGeometry {position, normal, uv, aPiv}            (plain geometry, e.g. for the bus or player modules)
 //   makeVehicle(app, kind, {paint}) -> {root, set({spin, steer, brake, ind, lamp}), dispose} (one drivable car)
 //   makeFleet(app, {near, far})     -> instanced renderer used by the traffic module
 import * as THREE from 'three';
 import { patch, G } from '../core/shading.js';
 import { SPEC, KINDS, KIND, lerp, clamp } from './veh/spec.js';
-import { Mesher, car, RGO, SWN } from './veh/body.js';
+import { Mesher, car, ready, RGO, SWN } from './veh/body.js';
+import { loadDCB } from '../core/dcb.js';
 import { getAtlas, PLATE, SHW, SH } from './veh/atlas.js';
 import { cell } from './veh/body.js';
 export { SPEC, KINDS, KIND };
@@ -46,7 +48,8 @@ function openTop(M, lod) { const s = M.s, k = M.k, near = !lod, W = s.W, dk = M.
 function scooter(M, lod) { const s = M.s, dk = M.sw('dark'), pt = M.sw('paint'), n = lod ? 6 : 14; M.box(-.075, .13, -.36, .075, .185, .30, pt); M.box(-.07, .185, -.34, .07, .192, .24, dk); M.box(-.024, .16, .30, .024, .98, .37, pt, { taper: .1 }); M.box(-.24, .97, .30, .24, 1.005, .335, dk); if (!lod) { M.box(-.03, .92, .335, .03, .97, .375, M.sw('white')); M.box(-.05, .2, -.55, .05, .25, -.33, dk); }
   for (const z of [s.zf, s.zr]) { M.piv = [0, s.r, z, z > 0 ? 1 : 2]; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI, P = (t, R, x) => [x, s.r + sin(t) * R, z + cos(t) * R]; M.quad(P(a, s.r, -.025), P(b, s.r, -.025), P(b, s.r, .025), P(a, s.r, .025), dk); M.tri(P(a, s.r, .025), P(b, s.r, .025), P(0, 0, .03), dk, dk, dk); M.tri(P(b, s.r, -.025), P(a, s.r, -.025), P(0, 0, -.03), dk, dk, dk); } } M.piv = [0, 0, 0, 0]; }
 
-const built = {}; function mesh(k, lod) { const id = k + lod; if (built[id]) return built[id]; const M = new Mesher(k, SH), s = SPEC[k]; if (s.bike) scooter(M, lod); else if (s.old) openTop(M, lod); else car(M, lod); return built[id] = M.finish(); }
+let bodies = null; export const loadBodies = async () => { bodies ||= await loadDCB('data/cars.bin').catch(e => { console.warn('ready-made cars', e); return null; }); }; // without them these kinds look like the kind they are based on
+const built = {}; function mesh(k, lod) { const id = k + lod; if (built[id]) return built[id]; const s = SPEC[k]; if (s.cabin && !bodies) return mesh(s.base, lod); const M = new Mesher(k, SH); if (s.cabin) ready(M, lod, bodies); else if (s.bike) scooter(M, lod); else if (s.old) openTop(M, lod); else car(M, lod); return built[id] = M.finish(); }
 /** plain geometry. aPiv = wheel pivot xyz and part (0 body, 1 front wheel, 2 rear wheel) + 8 * material */
 export function makeVehicleGeometry(kind, lod = 0) { const M = mesh(kind, lod), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(M.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(M.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(M.u, 2)); g.setAttribute('aPiv', new THREE.Float32BufferAttribute(M.v, 4)); return g; }
 const packs = {}; function pack(lod) { // every kind padded to the same vertex count, 3 texels per vertex
@@ -103,7 +106,7 @@ else{vec4 ta=texture2D(uTA,vU),tb=texture2D(uTB,vU);float lens=step(.05,tb.r+tb.
  float on=vL.z;s.emit+=vec3(1.,.92,.78)*tb.r*tb.r*(on*6.5+.02)*mix(dot(s.albedo,vec3(.33)),1.,min(gl,1.));s.emit+=vec3(1.,.035,.02)*tb.g*tb.g*(on*.75+vL.x*3.4);
  float bk=step(.45,fract(uTime*1.35+vL.a))*step(.5,abs(vL.y))*step(0.,vL.y*-vO.x);s.emit+=vec3(1.,.42,.04)*(tb.b*3.+tb.g*.35)*bk;}
 `;
-const IN = KINDS.map(k => { const s = SPEC[k], b = s.old || s.bike ? 1 : tab(s.belt, s.seat[0]); return new THREE.Vector4(s.seat[0], s.seat[1], s.H, b); }), IN2 = KINDS.map(k => { const s = SPEC[k]; return s.old || s.bike ? new THREE.Vector4(1, -1, .8, 1.2) : new THREE.Vector4(s.ws[1], s.seat[1] < -8 ? s.seat[0] - .35 : s.bl[2] - .1, s.W / 2 - .13, 1.2); });
+const IN = KINDS.map(k => { const s = SPEC[k]; if (s.cabin) return new THREE.Vector4(...s.cabin); const b = s.old || s.bike ? 1 : tab(s.belt, s.seat[0]); return new THREE.Vector4(s.seat[0], s.seat[1], s.H, b); }), IN2 = KINDS.map(k => { const s = SPEC[k]; if (s.cabin) return new THREE.Vector4(s.cabin[4], s.cabin[5], s.W / 2 - .13, 1.2); return s.old || s.bike ? new THREE.Vector4(1, -1, .8, 1.2) : new THREE.Vector4(s.ws[1], s.seat[1] < -8 ? s.seat[0] - .35 : s.bl[2] - .1, s.W / 2 - .13, 1.2); });
 const uni = lod => { const a = getAtlas(), p = pack(lod); return { uVT: { value: p.t }, uVN: { value: p.n }, uTA: { value: a.A }, uTB: { value: a.B }, uIn: { value: IN }, uIn2: { value: IN2 } }; };
 const mats = {}; function mat(lod) { if (mats[lod]) return mats[lod]; const u = uni(lod), m = patch(new THREE.MeshStandardMaterial(), { key: 'vehicle', vertexPars: VP, vertex: vs(true), fragmentPars: FP, surface: FS, uniforms: u }); const d = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 }); d.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VP).replace('#include <begin_vertex>', 'vec3 transformed=vec3(position);vec3 objectNormal=vec3(0.,1.,0.);\n' + vs(false)); }; d.customProgramCacheKey = () => 'vehicle-depth'; return mats[lod] = { m, d }; }
 const ATT = ['iP', 'iR', 'iC', 'iL'];
