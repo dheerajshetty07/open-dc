@@ -556,7 +556,7 @@
   {"t":"put","kind":"picnic","at":[1044.5,-3702.5],"yaw":0.0,"l":1.8,"w":1.8,"src":"round table with umbrella"},
   {"t":"put","kind":"picnic","at":[1048.0,-3702.8],"yaw":0.0,"l":1.8,"w":1.8,"src":"round table with umbrella"},
   {"t":"put","kind":"picnic","at":[1048.3,-3699.5],"yaw":0.0,"l":1.8,"w":1.8,"src":"round table with umbrella"}]},
-{"id":"meyer","name":"Meyer school grounds (N. K. Humphries / Meyer Elementary)","kind":"school","at":[785.0,-3700.0],"src":"aerial 2025 and January 2026; OSM ways 1547365568, 1547365567, 292095127; city amenities 2019 to 2025","checked":true,"missing":["on the January 2026 photo building work covers the ball field; the 2025 state is given","side boards of the mini-pitch","yellow half circle at the south wall: hoop not provable"],"items":[
+{"id":"meyer","name":"Meyer school grounds (N. K. Humphries / Meyer Elementary)","kind":"school","at":[785.0,-3700.0],"src":"aerial 2025 and January 2026; OSM ways 1547365568, 1547365567, 292095127; city amenities 2019 to 2025","checked":true,"missing":["on the January 2026 photo building work covers the ball field; the 2025 state is given","side boards of the mini-pitch","the city's basketball court between the mini-pitch and the south fence: no such lines in 2023 or 2025, only one painted lane with its hoop","what is being built on the ball field"],"items":[
   {"t":"surface","mat":"turf","poly":[[768.0,-3705.5],[779.0,-3706.5],[779.2,-3695.0],[768.0,-3695.0]],"col":"#bdbf93"},
   {"t":"play","kind":"structure","c":[773.0,-3700.0],"yaw":150.0,"l":8,"w":5,"col":"#3a4a42"},
   {"t":"play","kind":"climber","c":[776.8,-3703.8],"yaw":30.0,"l":2.4,"w":1.2,"col":"#999d83"},
@@ -566,6 +566,9 @@
   {"t":"play","kind":"net_tower","c":[781.5,-3684.0],"yaw":0.0,"l":4.6,"w":4.6,"col":"#5a5f61"},
   {"t":"court","sport":"futsal","c":[775.1,-3665.1],"yaw":90.0,"l":20.8,"w":9.8,"surf":"#57677b","line":"#e8e8e4"},
   {"t":"fence","line":[[785.6,-3671.2],[786.4,-3665.0],[785.6,-3659.4]],"kind":"chainlink","h":3.0},
+  {"t":"paint","col":"#7f97a2","poly":[[775.7,-3651.6],[779.3,-3651.6],[779.3,-3649.4],[775.7,-3649.4]],"src":"aerials 2023 and 2025: faded blue lane"},
+  {"t":"paint","col":"#d9a24e","poly":[[775.6,-3651.6],[775.8,-3652.4],[776.3,-3653.0],[777.0,-3653.3],[777.8,-3653.3],[778.5,-3652.9],[779.1,-3652.3],[779.3,-3651.6]],"src":"aerials 2023 and 2025: yellow half circle"},
+  {"t":"court","sport":"basketball","c":[777.4,-3654.0],"yaw":0.0,"l":6,"w":5,"half":true,"lines":false,"hoops":[[776.7,-3651.8,0]],"src":"backboard in the 2023 aerial, its shadow in the 2025 one"},
   {"t":"put","kind":"bench","at":[771.5,-3659.4],"yaw":180.0,"l":1.4},
   {"t":"put","kind":"bench","at":[774.0,-3659.4],"yaw":180.0,"l":1.4},
   {"t":"put","kind":"bench","at":[777.2,-3659.4],"yaw":180.0,"l":1.4},

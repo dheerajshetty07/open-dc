@@ -1,4 +1,4 @@
-Written by pipeline/parks.py build: 609 checked sites, 362 automatic entries.
+Written by pipeline/parks.py build: 609 checked sites, 361 automatic entries.
 alethia_tanner_dog_park: gate at [2975.0,-2549.4] moved 0.6 m along the fence: a side fence stood in the opening
 alethia_tanner_park: not drawn: tall steel portal frame over the plaza, open rectangle standing on two concrete feet
 auto_n10608065530: gate at [3372.9,1236.7] moved 0.7 m along the fence, to where the footway passes
@@ -86,6 +86,7 @@ hospital_green: not drawn: dark bench or bin at the edge of the plaza
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
 jefferson_ms: a footway crosses the chainlink at [1012.4,1030.0]: gap of 2.0 m left, a gate may belong there
+jo_wilson_es: not drawn: nature play pieces, planting and new trees stand on the plan; the play pieces are only symbols there, so they are not drawn
 joseph_cole_rec: a footway crosses the concrete at [4048.5,-1577.1]: gap of 2.1 m left, a gate may belong there
 joseph_cole_rec: no open gate into the 82 m2 fenced at [4058,-1570]: nobody can walk in
 kc_lewis: no open gate into the 188 m2 fenced at [1705,-3366]: nobody can walk in
@@ -111,7 +112,7 @@ marie_reed: a steps crosses the chainlink at [-449.0,-3222.0]: gap of 2.0 m left
 marie_reed: a steps crosses the chainlink at [-538.7,-3232.0]: gap of 2.0 m left, a gate may belong there
 marie_reed: gate at [-521.3,-3191.7] opens onto a house wall
 marie_reed: gate at [-521.3,-3198.6] opens onto a house wall
-marie_reed: no gate is known into the 639 m2 fenced at [-530,-3176]: a plain opening of 1.5 m is left at [-539.6,-3157.9], where a path reaches the fence
+marie_reed: no gate is known into the 639 m2 fenced at [-530,-3176]: a plain opening of 1.5 m is left at [-539.6,-3157.8], where a path reaches the fence
 marie_reed: not drawn: wide stepped lawn seats from the plaza down to the field, west side
 marine_barracks_courts: a footway crosses the chainlink at [3657.6,1532.4]: gap of 2.0 m left, a gate may belong there
 marine_barracks_courts: a footway crosses the chainlink at [3672.0,1535.8]: gap of 2.0 m left, a gate may belong there
@@ -122,7 +123,7 @@ marion_park: a footway crosses the iron at [3121.5,705.4]: gap of 2.0 m left, a 
 marion_park: a footway crosses the iron at [3160.8,705.4]: gap of 2.0 m left, a gate may belong there
 mckinley_tech: not drawn: loose small soccer goals parked beside the track
 meridian_pcs: not drawn: eight dark planters or seats in two rows on the forecourt
-mitchell_park: no gate is known into the 684 m2 fenced at [-1305,-2758]: a plain opening of 2.0 m is left at [-1293.0,-2768.2], where a path reaches the fence
+mitchell_park: no gate is known into the 684 m2 fenced at [-1305,-2758]: a plain opening of 2.0 m is left at [-1293.0,-2768.1], where a path reaches the fence
 montrose_park: NO GATE KNOWN into the 986 m2 fenced at [-2294,-2646]: the fence is drawn but lets the player through
 new_york_ave_rec: a footway crosses the chainlink at [1987.6,-1870.7]: gap of 2.0 m left, a gate may belong there
 nj_o_park: not drawn: white upright pieces on the red plaza
@@ -157,7 +158,7 @@ park_police_stables: no open gate into the 300 m2 fenced at [-835,178]: nobody c
 park_police_stables: no open gate into the 301 m2 fenced at [-875,178]: nobody can walk in
 play_12th_r: NO GATE KNOWN into the 162 m2 fenced at [540,-2635]: the fence is drawn but lets the player through
 play_12th_r: NO GATE KNOWN into the 174 m2 fenced at [540,-2649]: the fence is drawn but lets the player through
-playground_26_i: no gate is known into the 230 m2 fenced at [-1705,-1393]: a plain opening of 2.0 m is left at [-1700.0,-1384.3], where a path reaches the fence
+playground_26_i: no gate is known into the 230 m2 fenced at [-1705,-1393]: a plain opening of 1.0 m is left at [-1703.5,-1411.2], where a path reaches the fence
 playground_26_i: no gate is known into the 302 m2 fenced at [-1706,-1358]: a plain opening of 1.5 m is left at [-1700.0,-1352.4], where a path reaches the fence
 playground_60: gate at [2897.5,-2885.6] moved 1.5 m along the fence, to where the footway passes
 rose_park: NO GATE KNOWN into the 393 m2 fenced at [-1723,-2098]: the fence is drawn but lets the player through
