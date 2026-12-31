@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { loadDCB } from './dcb.js';
+import { wall } from './crash.js';
 const { min, max, abs, hypot, floor, sqrt, sin, cos } = Math, V3 = THREE.Vector3;
 export const STEP = 0.45; const CELL = 8;
 const ray = new THREE.Ray(), box = new THREE.Box3(), seg = new THREE.Line3(), tp = new V3(), cp = new V3(), nrm = new V3(), tmp = new V3();
@@ -86,11 +87,13 @@ export class Physics {
         if (g.k === 0) { if (a[o + 5] < y0 - .1 || a[o + 4] > y1) return; const ex = a[o + 2] - a[o], ez = a[o + 3] - a[o + 1], L = ex * ex + ez * ez, t = L ? max(0, min(1, ((p.x - a[o]) * ex + (p.z - a[o + 1]) * ez) / L)) : 0, dx = p.x - a[o] - ex * t, dz = p.z - a[o + 1] - ez * t, d = hypot(dx, dz); if (d < r) out(dx || ez, dz || -ex, r - d + 1e-4); }
         else if (g.k === 1) { if (a[o + 6] < y0 || a[o + 5] > y1) return; this.obb(p, r, a[o], a[o + 1], a[o + 2], a[o + 3], a[o + 4], out); }
         else { if (a[o + 4] < y0 || a[o + 3] > y1) return; const dx = p.x - a[o], dz = p.z - a[o + 1], d = hypot(dx, dz), R = r + a[o + 2]; if (d < R) out(dx || 1, dz, R - d + 1e-4); } });
-      for (const c of this.dyn) { if (c === this.ignore || c.y !== undefined && (c.y > y1 || c.y + (c.h || 1.6) < y0)) continue; if (c.hx) this.obb(p, r, c.x, c.z, c.hx, c.hz, c.yaw || 0, out); else { const dx = p.x - c.x, dz = p.z - c.z, d = hypot(dx, dz), R = r + (c.r || .3); if (d < R) out(dx || 1, dz, R - d + 1e-4); } }
+      if (!this.noDyn) for (const c of this.dyn) { if (c === this.ignore || c.y !== undefined && (c.y > y1 || c.y + (c.h || 1.6) < y0)) continue; if (c.hx) this.obb(p, r, c.x, c.z, c.hx, c.hz, c.yaw || 0, out); else { const dx = p.x - c.x, dz = p.z - c.z, d = hypot(dx, dz), R = r + (c.r || .3); if (d < R) out(dx || 1, dz, R - d + 1e-4); } }
       if (this.soups.size) { const s0 = min(y0 + r, y1 - r), s1 = max(s0, y1 - r); seg.start.set(p.x, s0, p.z); seg.end.set(p.x, s1, p.z); box.min.set(p.x - r, s0 - r, p.z - r); box.max.set(p.x + r, s1 + r, p.z + r); const bx = box; for (const c of this.chunks(bx)) c.bvh.shapecast({ intersectsBounds: b => b.intersectsBox(bx), intersectsTriangle: tri => { const d = tri.closestPointToSegment(seg, tp, cp); if (d >= r) return; tri.getNormal(nrm); const dx = cp.x - tp.x, dz = cp.z - tp.z, dy = cp.y - tp.y; if (nrm.y > .72 && dy > 0) return; // floor handled by support()
             const h = hypot(dx, dz); if (abs(nrm.y) > .72 && h < d * .6) { if (dy < 0) this.ceil = true; return; } let nx = dx, nz = dz; if (h < 1e-5) { nx = nrm.x; nz = nrm.z; } const l = hypot(nx, nz); if (l < 1e-5) return; const need = sqrt(max(0, r * r - dy * dy)) - h; if (need <= 0) return; nx = nx / l * (need + 1e-4); nz = nz / l * (need + 1e-4); p.x += nx; p.z += nz; seg.start.x += nx; seg.end.x += nx; seg.start.z += nz; seg.end.z += nz; bx.min.x += nx; bx.max.x += nx; bx.min.z += nz; bx.max.z += nz; this.hx = nx / hypot(nx, nz); this.hz = nz / hypot(nx, nz); moved = any = true; } }); }
       if (!moved) break; } return any;
   }
+  /** keep a sliding car (a body of core/crash.js) out of walls, trees and the water: round probes along its length, as for the player's car */
+  shove(b) { const s = sin(b.yaw), c = -cos(b.yaw), L = max(0, b.hz - b.hx * .95), n = max(2, Math.ceil(L * 2 / 1.5) + 1); const was = this.noDyn; this.noDyn = true; for (let i = 0; i < n; i++) { const o = L - 2 * L * i / (n - 1), q = this.sq ||= new V3(); q.set(b.x + s * o, b.y, b.z + c * o); if (!this.push(q, b.hx * .97, 1.35, .42, 2)) continue; b.x = q.x - s * o; b.z = q.z - c * o; wall(b, s * o - this.hx * b.hx, c * o - this.hz * b.hx, this.hx, this.hz); } this.noDyn = was; if (this.wade(b.x, b.z) > .2 && b.ox !== undefined) { b.x = b.ox; b.z = b.oz; b.vx = b.vz = b.w = 0; } else { b.ox = b.x; b.oz = b.z; } }
   obb(p, r, cx, cz, hx, hz, yaw, out) { const c = cos(yaw), s = sin(yaw), dx = p.x - cx, dz = p.z - cz, u = dx * c + dz * s, v = dx * s - dz * c; const qu = max(-hx, min(hx, u)), qv = max(-hz, min(hz, v)); let nu = u - qu, nv = v - qv, d = hypot(nu, nv); if (d >= r) return; if (d < 1e-6) { const a = hx - abs(u), b = hz - abs(v); if (a < b) { nu = Math.sign(u) || 1; nv = 0; d = -a; } else { nv = Math.sign(v) || 1; nu = 0; d = -b; } } out(nu * c + nv * s, nu * s - nv * c, r - d + 1e-4); }
   /** free distance from o along unit d (camera arm). r = margin */
   cast(o, d, L, r = .18) {

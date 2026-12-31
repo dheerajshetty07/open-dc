@@ -1,6 +1,7 @@
 // People: a crowd on the walk network. They steer towards a point ahead of them on the path (so nothing ever snaps), keep to their side,
 // step around each other, wait for walk signals and stop to look at things. Plain JS, no three.js.
 import { walk as sigWalk } from '../core/signalclock.js';
+import { evade, out } from '../core/crash.js';
 const { hypot, min, max, abs, floor, atan2, sin, cos, PI, round } = Math; const wrap = a => a - round(a / (2 * PI)) * 2 * PI;
 export class Walks {
   constructor(d, signals, roads) {
@@ -16,14 +17,15 @@ export class Walks {
   at(e, s, o) { const { po, S, X, Z } = this; let a = po[e], b = po[e + 1] - 1; s = max(0, min(this.len[e], s)); while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; } const d = S[b] - S[a] || 1, t = (s - S[a]) / d, ux = (X[b] - X[a]) / d, uz = (Z[b] - Z[a]) / d; o[0] = X[a] + ux * (s - S[a]); o[1] = Z[a] + uz * (s - S[a]); o[2] = ux; o[3] = uz; }
   near(x, z, r, out, grid = this.grid) { out.length = 0; const seen = new Set(); for (let i = floor((x - r) / 64); i <= floor((x + r) / 64); i++) for (let j = floor((z - r) / 64); j <= floor((z + r) / 64); j++) { const a = grid.get((i + 200) * 512 + j + 200); if (a) for (const e of a) if (!seen.has(e)) { seen.add(e); out.push(e); } } return out; }
 }
+export const HOP = .42; // s in the air when somebody jumps clear
 export const MODE = { walk: 0, wait: 1, stand: 2, sit: 3 };
 export class People {
-  constructor(W, { max: cap = 400, rand = Math.random, cars = null } = {}) { this.W = W; this.cap = cap; this.rand = rand; this.cars = cars; this.P = Array.from({ length: cap }, (_, i) => ({ i, on: false })); this.n = 0; this.act = []; this.ax = this.az = 1e9; this.radius = 170; this.target = cap; this.mix = [1, 1, 1]; this.t = 0; this.tick = 0; this.o = new Float32Array(4); this.head = new Int32Array(4096); this.nxt = new Int32Array(cap); this.onX = new Map(); this.player = null; this.benches = []; this.taken = new Set(); this.gather = []; }
+  constructor(W, { max: cap = 400, rand = Math.random, cars = null } = {}) { this.W = W; this.cap = cap; this.rand = rand; this.cars = cars; this.P = Array.from({ length: cap }, (_, i) => ({ i, on: false })); this.n = 0; this.act = []; this.ax = this.az = 1e9; this.radius = 170; this.target = cap; this.mix = [1, 1, 1]; this.t = 0; this.tick = 0; this.o = new Float32Array(4); this.head = new Int32Array(4096); this.nxt = new Int32Array(cap); this.onX = new Map(); this.player = null; this.benches = []; this.taken = new Set(); this.gather = []; /* cars and bicycles of the player and whatever they set sliding, see core/crash.js */ this.danger = []; this.open = null; }
   weight(e) { const W = this.W, w = W.w, k = W.kind[e], m = this.mix; return (.045 + (w[e * 3] * m[0] + w[e * 3 + 1] * m[1] + w[e * 3 + 2] * m[2]) / 255) * (k === 3 ? .1 : k === 1 ? .7 : 1); }
   join(p, e) { const x = this.W.xid[e]; if (x < 0) return; let a = this.onX.get(x); if (!a) this.onX.set(x, a = []); if (!a.includes(p)) a.push(p); p.x_ = x; }
   leave(p) { if (p.x_ === undefined || p.x_ < 0) return; const a = this.onX.get(p.x_); if (a) { const i = a.indexOf(p); if (i >= 0) a.splice(i, 1); } p.x_ = -1; }
   free() { for (const p of this.P) if (!p.on) return p; return null; }
-  spawn(e, s, o = {}) { const p = this.free(); if (!p) return null; const W = this.W, r = this.rand; Object.assign(p, { on: true, e, dir: r() < .5 ? 1 : -1, s, off: 0, want: 0, v: 0, sp: 1.12 + r() * .42, mode: MODE.walk, clip: 'walk', left: 0, seed: r(), phase: r(), acc: 0, far: false, idle: 0, x_: -1, mate: null, follow: null, side: 0, y: NaN, avoid: 0, slow: 1, kid: false, jog: false, wx: -1, bench: -1, age: 0, stay: 0, yawT: null, g: -1 }, o); p.want = (r() * .8 + .15) * W.hw[e]; W.at(e, s, this.o); const off = p.want * p.dir; p.x = this.o[0] - this.o[3] * off; p.z = this.o[1] + this.o[2] * off; p.yaw = atan2(this.o[0] * 0 + this.o[2] * p.dir, this.o[3] * p.dir); if (W.kind[e] === 1) this.join(p, e); this.onspawn?.(p); return p; }
+  spawn(e, s, o = {}) { const p = this.free(); if (!p) return null; const W = this.W, r = this.rand; Object.assign(p, { on: true, e, dir: r() < .5 ? 1 : -1, s, off: 0, want: 0, v: 0, sp: 1.12 + r() * .42, mode: MODE.walk, clip: 'walk', left: 0, seed: r(), phase: r(), acc: 0, far: false, idle: 0, x_: -1, mate: null, follow: null, side: 0, y: NaN, avoid: 0, slow: 1, kid: false, jog: false, wx: -1, bench: -1, age: 0, stay: 0, yawT: null, g: -1, hop: 0, flee: 0 }, o); p.want = (r() * .8 + .15) * W.hw[e]; W.at(e, s, this.o); const off = p.want * p.dir; p.x = this.o[0] - this.o[3] * off; p.z = this.o[1] + this.o[2] * off; p.yaw = atan2(this.o[0] * 0 + this.o[2] * p.dir, this.o[3] * p.dir); if (W.kind[e] === 1) this.join(p, e); this.onspawn?.(p); return p; }
   ungather(p) { if (p.g >= 0) { this.gather[p.g].n--; p.g = -1; } }
   kill(p) { this.leave(p); this.ungather(p); if (p.bench >= 0) this.taken.delete(p.bench); p.on = false; for (const q of this.P) if (q.on && q.follow === p) q.follow = null; }
   /** cars ask: is somebody on crossing x near u when the car gets there in eta seconds? */
@@ -35,7 +37,7 @@ export class People {
     for (const p of P) { if (!p.on) continue; p.age += dt0; p.left -= dt0; p.idle += dt0; if (p.mode === MODE.sit) { p.v = 0; continue; } dt = dt0; p.acc += dt0; if (p.far && (this.tick + p.i) % 4) { this.mv = dt0; this.move(p); continue; } dt = min(.12, p.acc); p.acc = 0; this.mv = dt0; // distant people think every fourth frame but move every frame
       if (p.far || (this.tick + p.i) % 3 === 0) this.look(p);
       if (p.mode === MODE.stand) { p.v += (0 - p.v) * min(1, dt * 7); if (p.yawT !== null) p.yaw += wrap(p.yawT - p.yaw) * min(1, dt * 2.5); if (p.left < 0) { if (p.g >= 0 && this.rand() < .7) this.pose(p); else { this.ungather(p); p.mode = MODE.walk; p.yawT = null; } } this.move(p, dt); continue; }
-      const f = p.follow; let tx, tz, sp = p.sp * p.slow;
+      const f = p.follow; let tx, tz, sp = p.flee > 0 ? 0 : p.sp * p.slow;
       if (f) { if (!f.on) { p.follow = null; continue; } const fx = sin(f.yaw), fz = cos(f.yaw), bk = f.kidBack || -.12; tx = f.x + fz * p.side + fx * bk; tz = f.z - fx * p.side + fz * bk; const dx = tx - p.x, dz = tz - p.z, al = dx * fx + dz * fz; p.e = f.e; p.s = f.s; p.dir = f.dir; if (f.mode !== MODE.walk && hypot(dx, dz) < .35) { p.v += -p.v * min(1, dt * 8); p.yaw += wrap((f.yawT ?? f.yaw) + (p.side > 0 ? -.35 : .35) - p.yaw) * min(1, dt * 2.5); this.move(p, dt); continue; } sp = max(0, min(f.v * 1.0 + al * 1.6, 2.6)); if (al < -.2 && f.v < .2) sp = .5; tx += fx * .9; tz += fz * .9; if (al < -.1) { sp = max(0, f.v - .5); } }
       else {
         const L = W.len[p.e]; let guard = 0; const la = p.jog ? 1.8 : 1.15;
@@ -45,6 +47,18 @@ export class People {
               this.leave(p); p.e = n[0]; p.dir = n[1]; p.s = n[1] > 0 ? 0 : W.len[n[0]]; p.want = min(W.hw[p.e], (.12 + p.seed * .85) * W.hw[p.e] + .1); if (W.kind[p.e] === 1) this.join(p, p.e); else if (p.seed > .5 && this.rand() < this.pause(p.e)) this.stop(p); } }
         p.off += (p.want - p.off) * min(1, dt * .9); if (W.kind[p.e] === 1 && p.mode === MODE.walk) { const g = W.sig.get(p.e); if (g && !p.jog) { const w = sigWalk(g[0], g[1], t); if (w.s !== 'walk') sp = max(sp, 1.75); } } }
       if (sp > .02) { const dy = wrap(atan2(tx - p.x, tz - p.z) - p.yaw); const st = dy * min(1, dt * (3.2 + 2 / (.4 + p.v))), mx = dt * 4.2; p.yaw += max(-mx, min(mx, st)); if (abs(dy) > 1.2) sp *= .35; } p.v += (sp - p.v) * min(1, dt * 4.5); this.move(p, dt); }
+    this.clear(dt0);
+  }
+  /** Out of the way of a car or bicycle that is coming: look where it is heading, step or jump to the nearer side in time, and wait until it is gone. Whoever is still in its way is carried clear, so nobody is ever hit. */
+  clear(dt) {
+    for (const p of this.P) { if (!p.on) continue; p.run = 0; if (p.hop > 0) p.hop -= dt; if (p.flee > 0) p.flee -= dt; for (const b of this.danger) {
+      const dx = p.x - b.x, dz = p.z - b.z, L = 9 + 1.5 * hypot(b.vx, b.vz); if (dx * dx + dz * dz > L * L) continue; const e = evade(p.x, p.z, .55, b, 1.4, p.seed < .5 ? -1 : 1, p.flee > 0 ? p.fs : 0); let q = out(p.x, p.z, .32, b); if (!e && !q) continue;
+      if (p.mode === MODE.sit) { if (!q && e.t > .5) continue; if (p.bench >= 0) this.taken.delete(p.bench); p.bench = -1; const n = this.edgeNear(p.x, p.z); if (n < 0) continue; p.mode = MODE.walk; p.e = n; p.s = this.es; p.dir = 1; p.y = NaN; }
+      if (p.flee <= 0) { p.hop = HOP; p.fs = e ? e.k : 0; if (e && e.t > .5 && this.open && !this.open(p.x + e.x * e.need, p.z + e.z * e.need) && this.open(p.x - e.x * 2.2, p.z - e.z * 2.2)) p.fs = -e.k; } p.flee = 1.1;
+      if (e) { const d = min(e.need, max(1.8, min(6, e.need / max(.1, e.t - .25))) * dt); p.x += e.x * d; p.z += e.z * d; p.run = d; p.yaw += wrap(atan2(e.x, e.z) - p.yaw) * min(1, dt * 14); p.v = 0; q = out(p.x, p.z, .32, b); }
+      if (q) { p.x += q[0]; p.z += q[1]; p.run += hypot(q[0], q[1]); } } }
+    // those who stepped to the same spot make room for each other, never towards the vehicle
+    const F = this.P.filter(p => p.on && p.flee > 0); for (let i = 0; i < F.length; i++) for (let j = 0; j < i; j++) { const p = F[i], q = F[j]; let x = p.x - q.x, z = p.z - q.z, d = hypot(x, z); if (d >= .6) continue; if (d < .02) { x = sin(p.i * 2.4); z = cos(p.i * 2.4); d = 1; } const m = min((.6 - min(d, .6)) / 2 + .005, 1.5 * dt); for (const [o, k] of [[p, m / d], [q, -m / d]]) { const ox = o.x, oz = o.z; o.x += x * k; o.z += z * k; if (this.danger.some(b => out(o.x, o.z, .4, b)) || this.open && !this.open(o.x, o.z)) { o.x = ox; o.z = oz; } } }
   }
   pause(e) { return .015 + this.W.w[e * 3 + 2] / 255 * .16; }
   stop(p) { p.mode = MODE.stand; const r = this.rand(), tour = this.W.w[p.e * 3 + 2] > 90; p.clip = tour ? (r < .42 ? 'photo' : r < .75 ? 'look' : 'phone') : (r < .6 ? 'phone' : 'look'); p.left = 5 + this.rand() * 14; p.idle = this.rand() * 5; p.yawT = this.gaze ? this.gaze(p) : null; }
