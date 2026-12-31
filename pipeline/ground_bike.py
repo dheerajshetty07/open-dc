@@ -154,7 +154,7 @@ def side(m,a,F,U,sg,kerb,o,s0,s1,name):
     f0,f1=s0,s1; dd=o["dir"] or sg; e=s1 if dd>0 else s0; q9=F.at(e,0)[0]+F.dirn(e)*dd*9
     if name in MIX and k=="prot" and Ln>38 and len(m.r.int.query(Point(*q9),predicate="dwithin",distance=9)): # the lane slides out to let turning cars reach the kerb
         mixing(m,F,U,X,lambda x:e-dd*x,dd,L,name,e); s0,s1=(s0,s1-36) if dd>0 else (s0+36,s1); e0,e1=s0+.2,s1-.2; Ln=s1-s0
-        if hasattr(m,"tracks"): m.tracks.append(dict(name=name,kind=k,w=L-.12,p=F.at([f0,min(f0+3,(f0+f1)/2),max(f1-3,(f0+f1)/2),f1],X((L+.12)/2)).tolist()))
+        if hasattr(m,"tracks"): m.tracks.append(dict(name=name,kind=k,w=L-.12,p=F.at(np.r_[f0:f1:4.,f1],X((L+.12)/2)).tolist()))
         if Ln<6: return
     if k in("std","buf"):
         if P: ln(m,F,U,[(e0,X(P)),(e1,X(P))],.1)
@@ -179,7 +179,7 @@ def side(m,a,F,U,sg,kerb,o,s0,s1,name):
                 ln(m,F,U,[(x,X(C)),(x,X(P))],.12); ln(m,F,U,[(x,X(P)),(x+z*8.5,X(C))] if z>0 else [(x+z*8.5,X(C)),(x,X(P))],.12)
                 for u in(2.,4.,6.): ln(m,F,U,[(x+z*(u-1.2),X(C)+(X(P)-X(C))*.0),(x+z*u,X(P)-(X(P)-X(C))*u/8.5)] if z>0 else [(x+z*u,X(P)-(X(P)-X(C))*u/8.5),(x+z*(u-1.2),X(C))],.14)
         symbols(m,F,U,s0,s1,lo,hi,o["dir"],44.)
-    if hasattr(m,"tracks") and k in("prot","dual") and (f0,f1)==(s0,s1): m.tracks.append(dict(name=name,kind=k,w=L-.12,p=F.at([s0,min(s0+3,(s0+s1)/2),max(s1-3,(s0+s1)/2),s1],X((L+.12)/2)).tolist()))
+    if hasattr(m,"tracks") and k in("prot","dual") and (f0,f1)==(s0,s1): m.tracks.append(dict(name=name,kind=k,w=L-.12,p=F.at(np.r_[s0:s1:4.,s1],X((L+.12)/2)).tolist()))
     lo,hi=sorted((X((P or 0)+.12) if k in("std","buf") else X(.15),X(L)))
     c=F.P[len(F.P)//2]; gr=[(s0+.3,s1-.3,False)] if k=="dual" and any(name==n and x0<c[0]<x1 and z0<c[1]<z1 for n,x0,x1,z0,z1 in SOLID) else regular(lm.get("green",[]))
     for x,y,sk in gr: green(m,F,U,max(x,s0),min(y,s1),lo+.1,hi-.1,sk)

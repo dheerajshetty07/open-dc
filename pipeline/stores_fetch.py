@@ -1,8 +1,8 @@
 """Download the open business data used by stores.py into raw/places/ (run once, about 2 minutes): Overture Maps places and DC Open Data licences.
-cd pipeline && ../.venv/bin/python stores_fetch.py [overture] [osm] [dc]"""
+cd pipeline && ../.venv/bin/python stores_fetch.py [overture | overture_arrow] [osm | osm_undated] [dc]"""
 import json,sys,time,urllib.request,urllib.parse
-from config import RAW,E0,E1,N0,N1
-D=RAW/"places"; D.mkdir(exist_ok=True); UA="city-model-builder/1.0"; REL="2026-12-16.0"; BB=(-77.075,-76.985,38.868,38.925)
+from config import RAW,E0,E1,N0,N1,AREA
+D=RAW/"places"; D.mkdir(exist_ok=True); UA="city-model-builder/1.0"; REL="2026-12-16.0"; BB=(-77.075,-76.985,38.868,38.925) if not AREA else (-77.030,-77.004,38.916,38.932)
 B="https://maps2.dcgis.dc.gov/dcgis/rest/services/"; LIC="DCGIS_DATA/Business_Licensing_and_Grants_WebMercator/FeatureServer/"; GS="DCGIS_DATA/Business_Goods_and_Service_WebMercator/MapServer/"
 # name: (layer, where, fields). No personal names, phone numbers or billing addresses are kept.
 DC=dict(abca=(LIC+"5","1=1","LICENSE,TRADE_NAME,APPLICANT,CLASS,ADDRESS,STATUS,TYPE,SIDEWALK_CAFE,STREATERY,EXPIRATION_DATE,MAR_ID,EDITED"),abca_gone=(LIC+"42","1=1","LICENSE,TRADE_NAME,ADDRESS,TYPE,CANCELLATION_DATE,MAR_ID"),
@@ -36,6 +36,18 @@ def osm():
     for e in d["elements"]:
         for k in ("user","uid","changeset","version","nodes","members"): e.pop(k,None)
     (D/"osm.json").write_text(json.dumps(d)); print("osm",len(d["elements"]))
+def osm_undated():
+    "the shops of raw/<area>/osm/pois.json, for when Overpass does not answer: that file has no edit dates, so stores.py weighs them as old (.5) and never as a sign of 2025 or later"
+    K={"shop","amenity","leisure","tourism","office","craft"}; o=[]
+    for e in json.load(open(RAW/"osm/pois.json"))["elements"]:
+        t=e.get("tags",{}); g=e if "lat" in e else e.get("center") or (e.get("geometry") or [None])[0]
+        if g and K&t.keys() and ("name" in t or t.get("shop")=="vacant"): o.append(dict(type=e["type"],id=e["id"],lat=g["lat"],lon=g["lon"],tags=t,timestamp="2000-01-01T00:00:00Z"))
+    (D/"osm.json").write_text(json.dumps(dict(elements=o))); print("osm without dates",len(o))
+def overture_arrow():
+    "the same as overture() without DuckDB's extensions"
+    import duckdb,pyarrow.dataset as ds,pyarrow.compute as pc,pyarrow.fs as pf
+    f=lambda k:pc.field("bbox",k); t=ds.dataset(f"overturemaps-us-west-2/release/{REL}/theme=places/type=place/",filesystem=pf.S3FileSystem(anonymous=True,region="us-west-2"),format="parquet").to_table(filter=(f("xmin")<BB[1])&(f("xmax")>BB[0])&(f("ymin")<BB[3])&(f("ymax")>BB[2])).drop(["geometry"])
+    c=duckdb.connect(); c.register("t",t); c.execute(f"copy (select id,names.primary n,basic_category cat,taxonomy.hierarchy tax,taxonomy.alternates alt,confidence,operating_status st,websites,brand.names.primary brand,addresses,sources,(bbox.xmin+bbox.xmax)/2 lon,(bbox.ymin+bbox.ymax)/2 lat from t) to '{D/'overture.parquet'}'"); print("overture",t.num_rows)
 def overture():
     import duckdb
     c=duckdb.connect(config={"custom_user_agent":UA}); c.execute("install httpfs; load httpfs; install spatial; load spatial; set s3_region='us-west-2'; set memory_limit='1500MB'; set threads=2")
