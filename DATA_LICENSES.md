@@ -31,6 +31,8 @@ For the Mahatma Gandhi Memorial, we adapted DC OCTO footprint 25963 and the 2025
 
 For One Franklin Square, we adapted DC OCTO footprint 2656, the 2025 aerial and 2024 survey heights. We checked the façade against [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:One_Franklin_Square) and the entrance against [The Washington Post’s exterior photo](https://www.washingtonpost.com/pr/2025/03/06/posts-investigations-team-announces-expansion/), [door detail](https://www.washingtonpost.com/opinions/2024/11/01/washington-post-digital-subscribers-endorsement/) and [west tower description](https://www.washingtonpost.com/news/digger/wp/2015/09/04/inside-the-wild-ride-that-landed-the-washington-post-on-k-street/). The lettering uses system fonts. No photos or logo files are distributed.
 
+For the Dumbarton Bridge, we adapted the curve and heights of the Q Street deck already in the city (DC OCTO and OpenStreetMap) and the 2024 survey heights. We measured the arches, piers and parapet on the drawings and photographs of the [Historic American Engineering Record](https://www.loc.gov/pictures/item/dc0775/) and checked the parapet, pedestals and buffalo against [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Dumbarton_Bridge_(Washington,_D.C.)). No photos or drawings are included.
+
 ### Overture Maps places, by source
 
 - Data from Meta, Microsoft, PinMeTo, RenderSEO, DAC, BrightQuery, Birdeye, Uberall and OpenTravel Alliance: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/).

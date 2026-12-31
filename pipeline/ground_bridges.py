@@ -1,19 +1,21 @@
 """Substructure of bridges: masonry arches for Arlington Memorial and Key Bridge, columns and wall piers elsewhere. Quads in world space, bucketed by tile."""
 import math,numpy as np,shapely,collections
-from shapely.geometry import Point
+from shapely.geometry import Point,Polygon
 from config import *
 ARCH=[ # centre lon/lat pick, spans, pier width, fraction of rise kept over crown, open spandrel, tint
  dict(at=(-1739,229),n=9,pier=5.2,crown=1.5,spring=2.2,open=False,c=(176,168,152)),
  dict(at=(-2906,-1539),n=7,pier=7.0,crown=2.2,spring=3.0,open=True,c=(178,166,142))]
 CABLE=[ # Thompson Boat Center: three spans on steel girders, cable railings on a low concrete ledge. Pier offsets along the deck, pitch of the railing posts
  dict(at=(-1997.55,-1268.61),piers=(-8.6,8.6),post=1.22)]
+OWN=[ # bridges whose whole structure is a landmark model: no columns, plain parapets, or mapped walls inside the outline. The deck and the road on it stay
+ dict(at=(-1385.5, -2363.0),clear=Polygon([(-1427.4, -2362.0), (-1422.1, -2335.7), (-1419.8, -2336.2), (-1421.0, -2341.5), (-1402.1, -2346.9), (-1382.8, -2355.4), (-1363.1, -2367.7), (-1346.6, -2381.8), (-1333.3, -2368.3), (-1326.9, -2375.0), (-1340.8, -2388.0), (-1345.2, -2386.9), (-1353.2, -2394.5), (-1352.7, -2398.7), (-1366.9, -2411.3), (-1371.3, -2406.7), (-1357.9, -2393.2), (-1372.7, -2380.6), (-1390.2, -2369.5), (-1407.5, -2361.9), (-1424.4, -2357.1), (-1425.5, -2362.4)]))] # Dumbarton Bridge, Q Street
 def build(r):
     B=collections.defaultdict(list)  # tile -> [(p0..p3 (4x3), normal, mat, col)]
     def q(P,n,mat,c): P=np.asarray(P,float); m=P.mean(0); B[(int(m[0]//TILE),int(m[2]//TILE))].append((P,n,mat,c))
     def boxy(c,u,hu,hv,y0,y1,mat,col):
         v=np.array([-u[1],u[0]]); K=[c+u*hu+v*hv,c-u*hu+v*hv,c-u*hu-v*hv,c+u*hu-v*hv]
         for a,b in zip(K,K[1:]+K[:1]): d=b-a; n=np.array([d[1],0,-d[0]])/np.linalg.norm(d); n=n if n[[0,2]]@((a+b)/2-c)>0 else -n; q([[a[0],y1,a[1]],[b[0],y1,b[1]],[b[0],y0,b[1]],[a[0],y0,a[1]]],n,mat,col)
-    skip=[]
+    skip=[r.deck[r.dt.nearest(Point(*o["at"]))].buffer(3) for o in OWN]
     for A in ARCH:
         k=r.dt.nearest(Point(*A["at"])); D=r.deck[k]; skip.append(D.buffer(3)); c=shapely.get_coordinates(D.minimum_rotated_rectangle); e0,e1=c[1]-c[0],c[2]-c[1]; l0,l1=np.linalg.norm(e0),np.linalg.norm(e1); u=e0/l0 if l0>l1 else e1/l1; v=np.array([-u[1],u[0]]); o=(c[0]+c[2])/2; L=max(l0,l1); W=D.area/L/2-.35
         # keep to the water plus the banks

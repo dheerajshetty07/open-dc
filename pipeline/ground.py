@@ -352,6 +352,7 @@ def barriers(r,out,bx):
         kind,g=r.V["barrier"][k]
         if kind.startswith("Hidden") or any(g.distance(Point(*s["at"]))<4 for s in ground_bridges.CABLE): continue
         g=g.intersection(bx)
+        for o in ground_bridges.OWN: g=g.difference(o["clear"])
         if not hasattr(r,"wat"): r.wat=shapely.STRtree([x[0] for x in r.f if x[4]=="W"]); r.watg=[x[0] for x in r.f if x[4]=="W"]
         for w in r.wat.query(g,predicate="intersects"): q=r.watg[w].intersection(bx.buffer(3)).buffer(-.8); dn=[r.deck[d].buffer(.4) for d in r.dt.query(q,predicate="intersects")] if not q.is_empty else []; g=g.difference(q.difference(shapely.unary_union(dn)) if dn else q)
         if g.is_empty: continue
@@ -402,6 +403,7 @@ def deck(r,out,dk,DF,bx):
         weld=((np.abs(gnd-ym)<.95)&(dRo<3))|other
         quad(out,p0,p1,y[be[:,0]]-th-.16,y[be[:,1]]-th-.16,y[be[:,0]]+.0,y[be[:,1]]+.0,no,MAT["concrete"],(164,158,146))
         if S: ground_bridges.cable(r,out,S,D,P,y); continue
+        if any(D.contains(Point(*o["at"])) for o in ground_bridges.OWN): continue
         s=~weld
         if s.any():
             hgt=.95; q0,q1,m=p0[s],p1[s],no[s]; a,b=y[be[s,0]],y[be[s,1]]; out.__dict__.setdefault("wall",[]).append(np.c_[q0,q1,np.minimum(a,b)-.8,np.maximum(a,b)+hgt]); w=.28; i0,i1=q0-m*w,q1-m*w; c=(186,180,168)
