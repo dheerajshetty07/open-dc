@@ -45,7 +45,7 @@
  "flag_note": "Where a flag flies: a pole or a wall bracket seen in the city aerial (spring 2025, winter 2026) or in a Wikimedia Commons photo. Heights are estimates from the photo or the building, not measurements. Embassies without an entry: no pole or bracket found, so no flag outside.",
  "flags": {
   "ag": {"kind": "wall", "off": -1, "h": 4.5, "w": 1.7, "src": "Commons photo Embassy of Antigua and Barbuda - Washington D.C. (55264974925).jpg"},
-  "al": {"kind": "pole", "at": [-1006.5, -2716.9], "h": 8, "w": 2, "src": "aerial 2025"},
+  "al": {"kind": "pole", "at": [-1005.6, -2718], "h": 8, "w": 2, "src": "aerial 2025"},
   "am": {"kind": "wall", "off": 1, "h": 6.5, "w": 1.7, "src": "Commons photo Embassy of Armenia - Washington D.C. (55264975725).jpg"},
   "ao": {"kind": "pole", "at": [-122.5, -3224.5], "h": 10, "w": 2.2, "src": "Commons photo Embassy of Angola - Washington D.C. (55257245869).jpg; aerials 2025 and 2026"},
   "ar": {"kind": "wall", "off": 0, "h": 7.5, "w": 1.7, "src": "Commons photo Embassy of Argentina, Washington, D.C..jpg"},
@@ -96,7 +96,7 @@
   "mh": {"kind": "wall", "off": -1.2, "h": 5.5, "w": 1.7, "src": "Commons photo Embassy of the Marshall Islands - Washington D.C. (55264203795).jpg"},
   "mk": {"kind": "pole", "at": [-1126.5, -3115.5], "h": 9, "w": 2, "src": "Commons photo Embassy of North Macedonia - Washington D.C. (55265209255).jpg; aerial 2025"},
   "ml": {"kind": "pole", "off": -3.4, "out": 2.3, "h": 7.5, "w": 1.8, "src": "Commons photo Embassy of Mali - Washington D.C. (55264712548).jpg"},
-  "mm": {"kind": "pole", "at": [-1337.8, -2719.7], "h": 8, "w": 1.8, "src": "aerial 2025; Commons photo Embassy of Myanmar - Washington, D.C.jpg: two poles"},
+  "mm": {"kind": "pole", "at": [-1337.8, -2721], "h": 8, "w": 1.8, "src": "aerial 2025; Commons photo Embassy of Myanmar - Washington, D.C.jpg: two poles"},
   "mn": {"kind": "wall", "at": [-1961, -1763], "h": 6, "w": 1.7, "src": "aerial 2025"},
   "mr": {"kind": "pole", "at": [-1085.6, -2888.7], "h": 8, "w": 1.8, "src": "Commons photo Embassy of Mauritania - Washington D.C. (55264947473).jpg; aerial 2025"},
   "mt": {"kind": "wall", "at": [-1003.2, -3092.1], "h": 6.5, "w": 1.7, "src": "aerial 2025"},
@@ -113,7 +113,10 @@
   "pt": {"kind": "wall", "off": -2.2, "h": 6.5, "w": 1.7, "src": "Commons photo Embassy of Portugal, Washington, D.C.jpg"},
   "py": {"kind": "wall", "at": [-1225.2, -2489.6], "h": 7, "w": 1.7, "src": "aerial 2025; Commons photo Embassy of Paraguay - Washington D.C. (55264812564).jpg"},
   "ro": {"kind": "pole", "off": -0.8, "out": 4, "h": 10, "w": 2.2, "src": "Commons photo Embassy of Romania, Washington, D.C.jpg: two poles before the door, bare that day"},
+  "rw": {"kind": "pole", "off": 1.2, "out": 3, "h": 9, "w": 2, "src": "Commons photo Embassy of Rwanda - Washington D.C. (55265048819).jpg"},
+  "sa": {"kind": "pole", "at": [-1597.9, -905.1], "h": 16, "w": 3.4, "src": "aerial 2025; aerial 2026"},
   "sd": {"kind": "wall", "off": -2, "h": 9.5, "w": 1.7, "src": "Commons photo Embassy of Sudan - Washington D.C. (55264975985).jpg"},
+  "si": {"kind": "pole", "at": [-1567.5, -2884], "h": 11, "w": 2.2, "src": "Commons photo Embassy of Slovenia - Washington D.C. (55264203290).jpg: the outer of two poles"},
   "sl": {"kind": "wall", "off": 0, "h": 5, "w": 1.7, "src": "Commons photo Embassy of Sierra Leone - Washington D.C. (55264815956).jpg"},
   "sn": {"kind": "wall", "off": 1, "h": 5.5, "w": 1.7, "src": "Commons photo Embassy of Senegal - Washington, D.C.jpg"},
   "so": {"kind": "pole", "off": 3, "out": 3, "h": 8, "w": 1.8, "src": "Commons photo Embassy of Somalia - Washington D.C. (55263673192).jpg"},
@@ -124,7 +127,10 @@
   "tj": {"kind": "wall", "off": -2.5, "h": 5, "w": 1.7, "src": "Commons photo Embassy of Tajikistan (Washington, D.C.).JPG"},
   "tm": {"kind": "wall", "off": 0, "h": 9, "w": 1.7, "src": "Commons photo Embassy of Turkmenistan - Washington D.C. (55264579616).jpg"},
   "tn": {"kind": "pole", "at": [1.9, -1943.4], "h": 13, "w": 2.4, "src": "aerial 2025; Commons photo Embassy of Tunisia.JPG"},
-  "tr": {"kind": "wall", "at": [-1792.1, -2981.3], "h": 7, "w": 1.7, "src": "aerial 2026"}
+  "tr": {"kind": "wall", "at": [-1792.1, -2981.3], "h": 7, "w": 1.7, "src": "aerial 2026"},
+  "tz": {"kind": "wall", "at": [-1187.5, -1839.5], "h": 5, "w": 1.7, "src": "Commons photo Embassy of Tanzania - Washington D.C. (55263672757).jpg"},
+  "uy": {"kind": "pole", "at": [-776.4, -1327], "h": 8.5, "w": 2, "src": "Commons photo Embassy of Uruguay - Washington D.C. (55266724581).jpg"},
+  "zm": {"kind": "pole", "at": [-1577.5, -2772], "h": 11, "w": 2.2, "src": "Commons photo Embassy of Zambia - Washington D.C. (55264035839).jpg; place read from the photo and the aerial, within a metre or two"}
  },
  "records": [
   {"id": 4670, "name": "EMBASSY OF THE REPUBLIC OF TAJIKISTAN", "address": "1005 NEW HAMPSHIRE AVENUE NW", "at": [-1212.3, -1514.9], "checked": "2026-12-31", "status": "open", "code": "tj", "by": ["CIA World Factbook, last edition (closed February 2026)", "Overture Maps places, December 2026", "OpenStreetMap name", "Commons photo of 2026 taken within 45 m: Embassy of Tajikistan - Washington DC (55266857813).jpg"], "permit": {"year": 1889, "architect": "Schneider, T. Franklin", "purpose": "dwelling"}},
