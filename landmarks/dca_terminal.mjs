@@ -23,7 +23,7 @@ export function build(k) {
   const lin = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
   // ---- ground floor, road and kerb
-  k.glow(0).solid(true); k.mat('concrete', '#b3ab9b'); box(-62, 442, 13.9, 14.7, RW, -54, ''); box(-62, 442, 14, 15.06, -54, KERB, ''); box(-67, 433, 14, FLOOR - .02, KERB, FW, ''); k.mat('asphalt', '#5c5c5d'); Q(P(-62, 15.08, -54), P(442, 15.08, -54), P(442, 15.08, KERB), P(-62, 15.08, KERB), [0, 1, 0]);
+  k.glow(0).solid(true); k.mat('concrete', '#b3ab9b'); k.solid(false); box(-62, 442, 13.9, 14.7, RW, -54, ''); box(-71, 442, 14, 15.06, -54, KERB, ''); k.solid(true); box(-67, 433, 14, FLOOR - .02, KERB, FW, ''); k.mat('asphalt', '#5c5c5d'); Q(P(-71, 15.08, -54), P(442, 15.08, -54), P(442, 15.08, KERB), P(-71, 15.08, KERB), [0, 1, 0]);
   k.mat('sidewalk', '#b9b2a2'); Q(P(-67, FLOOR, KERB), P(433, FLOOR, KERB), P(433, FLOOR, -32), P(-67, FLOOR, -32), [0, 1, 0]); k.mat('concrete', '#b8ae98'); box(56, 325, 14.2, 15.9, RW - .3, RW, ''); // parapet
   if (L < 2) { k.solid(true).mat('concrete', '#aaa292'); for (let i = -4; i <= 32; i++) for (const v of [-63.5, -52.5]) k.at(i * B - U0, 0, V0 - v, 0, () => k.cylinder(.6, 11, { seg: 12, cap: false, y: 3 })); for (let i = -4; i <= 32; i++) box(i * B - .55, i * B + .55, 13, 14, RW, -47); }
   // lower storeys: only their walls are known
