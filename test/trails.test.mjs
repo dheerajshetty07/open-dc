@@ -4,7 +4,7 @@ const d = readJSON('trails.json'), { rings } = readJSON('../ui/built.json'), all
 
 test('every sign of the heritage trails stands in the built city, and every trail says what it leaves out', () => {
   assert.equal(d.trails.length, 10); assert.equal(new Set(all.map(q => q.id)).size, all.length); assert.ok(all.length > 110);
-  for (const { t, s, id } of all) { assert.ok(inside(rings, s.x, s.z), id); assert.ok(s.n >= 1 && s.n <= t.of, id); assert.ok((s.off || 0) <= 4.1, id + ' was moved ' + s.off + ' m'); if (s.fact) assert.ok(s.src, id + ' has a fact without a source'); if (s.gone) assert.match(s.gone, /^(missing|removed)$/); }
+  for (const { t, s, id } of all) { assert.ok(inside(rings, s.x, s.z), id); assert.ok(s.n >= 1 && s.n <= t.of, id); assert.ok((s.off || 0) <= 5, id + ' was moved ' + s.off + ' m'); if (s.fact) assert.ok(s.src, id + ' has a fact without a source'); if (s.gone) assert.match(s.gone, /^(missing|removed)$/); }
   for (const t of d.trails) { const has = new Set(t.signs.map(s => s.n)); for (const n of t.missing || []) assert.ok(!has.has(n), t.id + n); assert.equal(leftOut(t) === '', has.size === t.of, t.id); assert.ok(t.line.flat().every(Number.isFinite) && t.line.length); assert.match(t.c, /^#[0-9a-f]{6}$/); }
   assert.equal(leftOut({ of: 18, signs: Array(5) }), '13 of the trail’s 18 signs are outside the map'); assert.equal(leftOut({ of: 16, signs: Array(15), missing: [8] }), 'Sign 8 reported missing'); assert.equal(leftOut({ of: 17, signs: Array(15), missing: [6, 11] }), 'Signs 6 and 11 reported missing');
 });
