@@ -68,6 +68,8 @@ Result: weekday 99.3 % of official calls found, 95.6 % within 30 s; Saturday 98.
 
 **Full map.** `src/ui/map.js` `paint()` draws both the corner map and the full map. The country around the built area is `public/ui/wide.bin` (`pipeline/fetch_wide.py`, then `widemap.py`; read by `src/ui/wide.js`), loaded when the full map is first opened. `public/ui/built.json` is the outline of the ground tiles; `MapData.built(x, z)` tests a point against it, and `MapData.target()` decides where "Go here" leads, so nothing on the map moves the player outside. After adding ground tiles run `widemap.py outline`. Keep `ui/map/*.webp` as they are: `MapData.surface()` reads their colours for footsteps.
 
+**Parks and schools.** The survey `parks/*.json` and `pipeline/parks_data.json` go through `pipeline/parks.py` into `public/data/parks/`, drawn by `src/modules/parks.js`. The build reads the ground, building, path and landmark files, so run it after those change. Details in `docs/PARKS.md`.
+
 **Lamps, litter bins, bike racks.** `pipeline/street_fix.py` patches the finished `public/data/props` after `props.py` and `props_chinatown.py`, before `signs.py`: replaced lamps go, standing ones come, with colour, strength and paint of the city's record; bins and racks stand where the records have them. Posts in no list come from `pipeline/lamp_posts.json`, each street with its evidence. No lamp is guessed, no light is without a lamp. Running it again changes nothing.
 
 **Speed humps.** `pipeline/humps.py` (+ `pipeline/humps_seen.json`, read off the 2025 aerial) writes `public/data/humps.json`. `src/core/humps.js` lifts the triangles of a ground tile when it loads, so the wheels feel what is drawn.

@@ -63,7 +63,9 @@ The agreement allows use, change and distribution of the data inside a product. 
 The ODbL says that a database built from OpenStreetMap data, if you publish it, must be under the ODbL too. We treat these files as such databases and offer them under the ODbL 1.0, © OpenStreetMap contributors, as far as our rights go:
 
 - `public/data/`: `roads.bin`, `peds.bin`, `metro.json`, `metro.bin`, `metro_entrances.json`, `buses.json`, `buses.bin`, `bikeway.bin`, `pois.json`, `places.json`, `streets.json`, `bldsigns.json`, `brands.json`, `bldrec.bin`, `waterdepth.bin`
-- the folders `public/data/ground`, `groundfar`, `bld`, `bldfar`, `bldseg`, `props`, `signs`, `trees`, `nav` and `public/ui` (with `wide.bin`, `built.json` and `metromap.json`)
+- the folders `public/data/ground`, `groundfar`, `bld`, `bldfar`, `bldseg`, `props`, `signs`, `trees`, `nav`, `parks` and `public/ui` (with `wide.bin`, `built.json` and `metromap.json`)
+- the survey `parks/*.json`: measured on DC's aerial photographs, partly from OpenStreetMap
+- `pipeline/parks_data.json`: fences, walls, gates, sports grounds and land use from OpenStreetMap by way of [Overture Maps](https://docs.overturemaps.org/attribution/) `infrastructure` and `land_use` (ODbL 1.0), with courts, pools, parks and schools from DC Open Data (CC BY 4.0)
 - `pipeline/bike_facts.json` and the other data files in `pipeline/` and `facades/` that come from OpenStreetMap
 
 This list is deliberately wide. Some of these files hold little or no OpenStreetMap data. The CC BY credit to DC Open Data, and the WMATA, Bikeshare and Overture terms above, still apply to their parts of the same files.
