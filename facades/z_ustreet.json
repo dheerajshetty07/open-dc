@@ -1,0 +1,993 @@
+{
+ "b12658": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#b8a88c",
+  "trim": "#34343a",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1767, pale brick, corner tower, dark cornice",
+  "frame": "black"
+ },
+ "b24029": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#a8977a",
+  "trim": "#7c3032",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1763, arched top storey, red cornice",
+  "topFloors": 1,
+  "topType": "arched"
+ },
+ "b25751": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#8f8068",
+  "trim": "#4a4138",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1761, gable",
+  "cornice": "corbelled"
+ },
+ "b30508": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#a8977a",
+  "trim": "#dcd9d0",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1759, arched top storey, white cornice",
+  "topFloors": 1,
+  "topType": "arched"
+ },
+ "b26193": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#a8977a",
+  "trim": "#d6d2c8",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1757, arched top storey, white cornice",
+  "topFloors": 1,
+  "topType": "arched"
+ },
+ "b8363": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#97866a",
+  "trim": "#c9bda4",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1755, tan brick gable with stone trim",
+  "cornice": "corbelled"
+ },
+ "b18699": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#97866a",
+  "trim": "#33303a",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1753, tan brick, arched top storey, dark cornice",
+  "topFloors": 1,
+  "topType": "arched"
+ },
+ "b25387": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#97866a",
+  "trim": "#6a786c",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 0.8,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1751, tan brick, green cornice",
+  "frame": "white",
+  "corniceH": 0.6
+ },
+ "b5793": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#8a5450",
+  "trim": "#6d625a",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1749, painted dusty red, twin gables",
+  "frame": "black"
+ },
+ "b13760": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#7e2f2a",
+  "trim": "#ddd8cc",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1747, red brick gable, white trim",
+  "cornice": "corbelled"
+ },
+ "b5368": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#bccbb6",
+  "trim": "#5c5a56",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1745, painted pale green, twin gables"
+ },
+ "b19612": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#a5967e",
+  "trim": "#4b4642",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 0.8,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1743, arched top storey",
+  "topFloors": 1,
+  "topType": "arched",
+  "corniceH": 0.6
+ },
+ "b7182": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#b09c8c",
+  "trim": "#d8d4ca",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1741, pinkish tan, arched top storey",
+  "topFloors": 1,
+  "topType": "arched"
+ },
+ "b8280": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#938266",
+  "trim": "#d0c8b6",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1739, tan brick"
+ },
+ "b28261": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#c0c8d0",
+  "trim": "#e4e4e2",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1735, painted pale blue-white"
+ },
+ "b22576": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#c99c98",
+  "trim": "#e4dfd8",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1733, painted pink"
+ },
+ "b4186": {
+  "preset": "row-victorian",
+  "floors": 2,
+  "wall": "#b58b62",
+  "trim": "#d8d0c0",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 0.8,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1731, orange-tan; drawn with 2 because the game wall is only 6.9 m high",
+  "corniceH": 0.6
+ },
+ "b19102": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#97866a",
+  "trim": "#5b5046",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1729, tan brick gable",
+  "cornice": "corbelled"
+ },
+ "b6088": {
+  "preset": "row-victorian",
+  "floors": 3,
+  "wall": "#a8987c",
+  "trim": "#6a786c",
+  "trimMat": "paint",
+  "base": "#9d9484",
+  "baseMat": "sandstone",
+  "window": "punched",
+  "lintel": "flat",
+  "winW": 0.5,
+  "groundH": 1.6,
+  "note": "photo: 1700 block of U Street, N.W..JPG and 1700 block of U Street.JPG, 2010 (Commons); city record: 3 storeys, brick and stone, 1902; 1765, green mansard trim"
+ },
+ "b22016": {
+  "preset": "office-beauxarts",
+  "floors": 4,
+  "wall": "#8d7567",
+  "wallMat": "brick",
+  "base": "#8d7567",
+  "baseMat": "brick",
+  "trim": "#c9c2b4",
+  "window": "paired",
+  "bay": 5.8,
+  "winW": 0.5,
+  "winH": 0.62,
+  "recess": 0.2,
+  "panes": [
+   1,
+   2
+  ],
+  "frame": "white",
+  "groundH": 5.2,
+  "ground": "plain",
+  "topFloors": 0,
+  "topType": "same",
+  "pilasters": 1,
+  "cornice": "dentil",
+  "corniceH": 3.2,
+  "beltTop": false,
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); U Street front seen at an angle: brown brick, three bays of paired windows, pale stone cornice; city record: 4 storeys, brick and stone, 1902"
+ },
+ "b25398": {
+  "preset": "office-1980s-brick",
+  "floors": 4,
+  "wall": "#b08a62",
+  "wallMat": "brick",
+  "base": "#cfcac0",
+  "baseMat": "limestone",
+  "trim": "#cfcac0",
+  "spandrel": "#4a4e55",
+  "spandrelMat": "metal",
+  "window": "piers",
+  "bay": 3,
+  "winW": 0.55,
+  "winH": 0.72,
+  "sill": 0.12,
+  "recess": 0.25,
+  "panes": [
+   2,
+   3
+  ],
+  "frame": "black",
+  "ground": "retail",
+  "cornice": "band",
+  "corniceH": 1,
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); tan brick piers, dark window strips, pale stone base"
+ },
+ "b23407": {
+  "preset": "shop-1920s",
+  "floors": 2,
+  "wall": "#45474c",
+  "wallMat": "paint",
+  "base": "#3b3d41",
+  "baseMat": "paint",
+  "trim": "#55575b",
+  "trimMat": "paint",
+  "window": "punched",
+  "lintel": "none",
+  "frame": "black",
+  "ground": "retail",
+  "cornice": "band",
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); 1214 painted dark grey (the mural on its west side is not drawn); city record: 2 storeys, brick, 1921"
+ },
+ "b23963": {
+  "preset": "shop-1920s",
+  "floors": 2,
+  "wall": "#bcb9b1",
+  "wallMat": "paint",
+  "base": "#bcb9b1",
+  "baseMat": "paint",
+  "ground": "retail",
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); 1212, pale front seen at an angle; city record: 2 storeys, brick, 1921"
+ },
+ "b18776": {
+  "preset": "row-victorian",
+  "floors": 2,
+  "wall": "#a65a47",
+  "trim": "#e2ddd3",
+  "trimMat": "paint",
+  "window": "punched",
+  "lintel": "flat",
+  "frame": "white",
+  "cornice": "dentil",
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); 1209, salmon brick, white trim; city record: 2 storeys, brick, 1891"
+ },
+ "b13349": {
+  "preset": "row-victorian",
+  "floors": 2,
+  "wall": "#7f4c3d",
+  "trim": "#6e4a3c",
+  "window": "segmental",
+  "frame": "darkgreen",
+  "cornice": "corbelled",
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); 1207, dark red brick gable; city record: 2 storeys, brick, 1891"
+ },
+ "b23866": {
+  "preset": "row-victorian",
+  "floors": 2,
+  "wall": "#7f4c3d",
+  "trim": "#6e4a3c",
+  "window": "segmental",
+  "frame": "darkgreen",
+  "cornice": "corbelled",
+  "note": "photo: 1200 block of U Street NW.jpg, 2020 (Commons); 1205, dark red brick gable; city record: 2 storeys, brick, 1891"
+ },
+ "b12172": {
+  "preset": "shop-victorian",
+  "floors": 3,
+  "wall": "#7d675e",
+  "wallMat": "brick",
+  "base": "#7d675e",
+  "baseMat": "brick",
+  "trim": "#8d7a70",
+  "trimMat": "paint",
+  "window": "punched",
+  "lintel": "flat",
+  "panes": [
+   4,
+   4
+  ],
+  "frame": "black",
+  "winW": 0.55,
+  "cornice": "corbelled",
+  "ground": "retail",
+  "awning": "black",
+  "note": "photo: Ben's Chili Bowl reopening, 1 May 2026 (Commons): two window rows above the shop, brown painted brick"
+ },
+ "b12809": {
+  "preset": "office-1930s",
+  "floors": 5,
+  "wall": "#aca08d",
+  "wallMat": "limestone",
+  "base": "#aca08d",
+  "baseMat": "limestone",
+  "trim": "#b3a896",
+  "trimMat": "limestone",
+  "window": "tripartite",
+  "bay": 5.7,
+  "winW": 0.6,
+  "winH": 0.58,
+  "recess": 0.3,
+  "panes": [
+   1,
+   2
+  ],
+  "frame": "darkgreen",
+  "groundH": 4.8,
+  "ground": "retail",
+  "pilasters": 1,
+  "cornice": "dentil",
+  "corniceH": 3.2,
+  "note": "photo: Prince Hall Masonic Temple.jpg, 2008 (Commons): five window rows incl. shops, pilasters, deep frieze; east side also in African American Civil War Memorial 01.jpg, 2016; city record: Cutler and Moss, 1922"
+ },
+ "b14785": {
+  "preset": "warehouse",
+  "floors": 4,
+  "wall": "#84705a",
+  "wallMat": "brick",
+  "base": "#84705a",
+  "baseMat": "brick",
+  "trim": "#a59880",
+  "window": "paired",
+  "bay": 5,
+  "winW": 0.62,
+  "winH": 0.72,
+  "sill": 0.14,
+  "recess": 0.2,
+  "panes": [
+   3,
+   3
+  ],
+  "frame": "black",
+  "ground": "retail",
+  "awning": "black",
+  "topFloors": 1,
+  "topType": "arched",
+  "pilasters": 1,
+  "cornice": "band",
+  "note": "photo: 1602-1612 U Street NW.jpg, 2020 (Commons): brown brick, tall windows, small arched top storey; city record: 4 storeys, 1921"
+ },
+ "b18288": {
+  "preset": "shop-victorian",
+  "floors": 2,
+  "wall": "#d9d2bb",
+  "wallMat": "paint",
+  "base": "#d9d2bb",
+  "baseMat": "paint",
+  "trim": "#e2dcc8",
+  "trimMat": "paint",
+  "window": "segmental",
+  "lintel": "none",
+  "frame": "navy",
+  "ground": "retail",
+  "awning": "none",
+  "cornice": "dentil",
+  "shops": [
+   [
+    "Exiles",
+    -178.9,
+    -3040.8
+   ]
+  ],
+  "note": "photo: 1602-1612 U Street NW.jpg, 2020 (Commons): cream front, blue windows; city record: 2 storeys, 1911; shop: OpenStreetMap"
+ },
+ "b5102": {
+  "preset": "shop-1920s",
+  "wall": "#d0c5a9",
+  "wallMat": "brick",
+  "base": "#cdc1a5",
+  "baseMat": "rusticated",
+  "trim": "#5b6872",
+  "trimMat": "paint",
+  "window": "segmental",
+  "lintel": "keystone",
+  "frame": "black",
+  "bay": 3.6,
+  "winW": 0.36,
+  "winH": 0.66,
+  "ground": "retail",
+  "awning": "green",
+  "cornice": "dentil",
+  "corniceH": 0.9,
+  "note": "photo: 1600 U Street NW.jpg, 2020 (Commons): cream painted brick, white keystones, blue-grey cornice",
+  "floors": 2,
+  "groundH": 3.4
+ },
+ "b18263": {
+  "preset": "shop-victorian",
+  "floors": 2,
+  "wall": "#66302d",
+  "wallMat": "paint",
+  "base": "#66302d",
+  "baseMat": "paint",
+  "trim": "#26262a",
+  "trimMat": "paint",
+  "window": "segmental",
+  "frame": "black",
+  "ground": "retail",
+  "cornice": "bracketed",
+  "note": "photo: Lincoln Theatre (55257411845).jpg, 1 May 2026 (Commons): east side painted dark red, black cornice; city record: 2 storeys"
+ },
+ "b10297": {
+  "preset": "apt-2000s-brick",
+  "floors": 10,
+  "wall": "#594841",
+  "wallMat": "brick",
+  "base": "#594841",
+  "baseMat": "brick",
+  "trim": "#d2d0ca",
+  "trimMat": "precast",
+  "window": "paired",
+  "balcony": true,
+  "topFloors": 0,
+  "cornice": "band",
+  "corniceH": 1.6,
+  "frame": "grey",
+  "note": "photo: Lincoln Theatre (55257411845).jpg, 1 May 2026 (Commons): dark brown brick, white band at the roof, balconies"
+ },
+ "b28741": {
+  "preset": "office-beauxarts",
+  "floors": 3,
+  "wall": "#c0ae90",
+  "wallMat": "limestone",
+  "base": "#c0ae90",
+  "baseMat": "limestone",
+  "trim": "#c6b698",
+  "spandrel": "#a08f74",
+  "spandrelMat": "limestone",
+  "window": "paired",
+  "bay": 4.3,
+  "winW": 0.7,
+  "winH": 0.6,
+  "frame": "darkbronze",
+  "panes": [
+   2,
+   2
+  ],
+  "groundH": 4.9,
+  "ground": "arcade",
+  "topFloors": 0,
+  "topType": "same",
+  "beltTop": true,
+  "cornice": "band",
+  "corniceH": 1.0,
+  "note": "photo: 1536 U Street, N.W..JPG, 2009 (Commons): tan stone or terracotta, arched ground floor, two window rows with a belt between; city record says 2 storeys, 1920"
+ },
+ "b7141": {
+  "preset": "apt-1920s-brick",
+  "floors": 8,
+  "wall": "#7d4a3a",
+  "wallMat": "brick",
+  "base": "#cdc6b6",
+  "baseMat": "limestone",
+  "trim": "#d2cbbb",
+  "window": "paired",
+  "bay": 3.6,
+  "winW": 0.5,
+  "winH": 0.55,
+  "lintel": "none",
+  "frame": "white",
+  "panes": [
+   1,
+   2
+  ],
+  "groundH": 4.2,
+  "cornice": "band",
+  "corniceH": 1.2,
+  "note": "photo: Hampton Court - U Street Corridor.JPG, 2009 (Commons): eight window rows, red brick, pale stone base, stone band below the top storey; 1925 by Frank R. White"
+ },
+ "b6124": {
+  "preset": "shop-modern",
+  "floors": 2,
+  "wall": "#b7a57e",
+  "wallMat": "brick",
+  "base": "#343a44",
+  "baseMat": "metal",
+  "trim": "#b7a57e",
+  "window": "grid",
+  "bay": 8,
+  "winW": 0.86,
+  "winH": 0.84,
+  "sill": 0.08,
+  "recess": 0.15,
+  "panes": [
+   5,
+   3
+  ],
+  "frame": "black",
+  "glass": "blue",
+  "ground": "lobby",
+  "cornice": "band",
+  "note": "photo: 1602-1612 U Street NW.jpg, 2020 (Commons): tan brick bay with one great window between the Exiles front and number 1612"
+ },
+ "b3871": {
+  "preset": "apt-2010s-panel",
+  "floors": 11,
+  "wall": "#b9a482",
+  "wallMat": "panel",
+  "base": "#3b3c43",
+  "baseMat": "granite",
+  "trim": "#6d6f74",
+  "spandrel": "#8f5338",
+  "frame": "black",
+  "winW": 0.55,
+  "balcony": true,
+  "ground": "retail",
+  "shops": [
+   [
+    "[solidcore]",
+    159.1,
+    -3067.0
+   ],
+   [
+    "Nuboxx",
+    119.3,
+    -3069.0
+   ]
+  ],
+  "note": "photo: Sonnet Apartments in Washington D.C..jpg, 2024, and Franklin D. Reeves Municipal Center (55256118612).jpg, 2026 (Commons): tan panels, dark stone base, balconies; storeys from the LiDAR height, not counted; shops: OpenStreetMap"
+ },
+ "b21589": {
+  "preset": "row-victorian",
+  "floors": 2,
+  "wall": "#cdcabb",
+  "wallMat": "paint",
+  "trim": "#8b8e86",
+  "trimMat": "paint",
+  "window": "punched",
+  "lintel": "flat",
+  "frame": "red",
+  "cornice": "bracketed",
+  "note": "photo: African American Civil War Memorial 04.jpg, 2016 (Commons): houses behind the memorial; 1928 10th Street, cream paint, red window frames, bracketed cornice; city record: 2 storeys, brick"
+ },
+ "b4074": {
+  "preset": "row-victorian",
+  "floors": 2,
+  "wall": "#866a69",
+  "wallMat": "paint",
+  "trim": "#6f5a5c",
+  "trimMat": "paint",
+  "window": "punched",
+  "lintel": "flat",
+  "frame": "white",
+  "note": "photo: African American Civil War Memorial 04.jpg, 2016 (Commons): houses behind the memorial; 1926, painted mauve; city record: 2 storeys, brick"
+ },
+ "b8432": {
+  "preset": "house-frame",
+  "floors": 2,
+  "wall": "#d5cfb6",
+  "wallMat": "wood",
+  "trim": "#e4e0d2",
+  "frame": "white",
+  "groundH": 0.5,
+  "note": "photo: African American Civil War Memorial 04.jpg, 2016 (Commons): houses behind the memorial; 1924, two storeys, cream siding"
+ },
+ "b19852": {
+  "preset": "house-frame",
+  "floors": 2,
+  "wall": "#d5cfb6",
+  "wallMat": "wood",
+  "trim": "#e4e0d2",
+  "frame": "white",
+  "groundH": 0.5,
+  "note": "photo: African American Civil War Memorial 04.jpg, 2016 (Commons): houses behind the memorial; 1922, two storeys, cream siding"
+ },
+ "b19343": {
+  "preset": "row-brick-flat",
+  "floors": 2,
+  "wall": "#66403a",
+  "trim": "#8a7a64",
+  "note": "photo: African American Civil War Memorial 04.jpg, 2016 (Commons): houses behind the memorial; 1920, dark brown brick, flat roof; storeys from the LiDAR height of 9 m"
+ },
+ "b18857": {
+  "preset": "blank-stone",
+  "floors": 3,
+  "wall": "#a7aba4",
+  "wallMat": "paint",
+  "base": "#a7aba4",
+  "baseMat": "paint",
+  "trim": "#a7aba4",
+  "window": "none",
+  "ground": "plain",
+  "cornice": "none",
+  "note": "photo: African American Civil War Memorial 04.jpg, 2016 (Commons): houses behind the memorial; a blank pale grey annex of one storey stands here; the footprint gives it 14 m, which is wrong"
+ },
+ "b24488": {
+  "preset": "school-brick",
+  "floors": 3,
+  "wall": "#96543c",
+  "wallMat": "brick",
+  "base": "#96543c",
+  "baseMat": "brick",
+  "trim": "#ddd9cf",
+  "trimMat": "paint",
+  "window": "paired",
+  "lintel": "none",
+  "bay": 4.6,
+  "winW": 0.56,
+  "winH": 0.56,
+  "panes": [
+   2,
+   3
+  ],
+  "frame": "white",
+  "groundH": 5,
+  "cornice": "dentil",
+  "corniceH": 1.1,
+  "quoins": false,
+  "beltGround": false,
+  "roof": "#54575a",
+  "roofMat": "slate",
+  "note": "photo: 2016.04.16 Emancipation Day - African American Civil War Memorial 04-16 (Commons), 2016: red brick, two window rows over a low base (3 storeys here because the game wall is 17 m high), white dentilled cornice, grey slate roof"
+ },
+ "b18821": {
+  "preset": "embassy-mansion",
+  "floors": 3,
+  "wall": "#a39b8f",
+  "wallMat": "brick",
+  "base": "#a79f92",
+  "baseMat": "rusticated",
+  "trim": "#aea698",
+  "window": "punched",
+  "lintel": "surround",
+  "frame": "black",
+  "panes": [
+   1,
+   2
+  ],
+  "topFloors": 0,
+  "topType": "same",
+  "cornice": "dentil",
+  "corniceH": 1.2,
+  "quoins": false,
+  "groundH": 4.2,
+  "note": "photo: Congressional Club viewed from U Street.jpg, 27 March 2025 (Commons): grey-tan brick over a banded stone base, large framed windows; city record: 3 storeys, 1914"
+ },
+ "b17683": {
+  "preset": "warehouse",
+  "floors": 9,
+  "wall": "#7f4437",
+  "wallMat": "brick",
+  "base": "#d0cdc6",
+  "baseMat": "limestone",
+  "trim": "#d0cdc6",
+  "trimMat": "limestone",
+  "window": "punched",
+  "bay": 2.5,
+  "winW": 0.24,
+  "winH": 0.4,
+  "sill": 0.3,
+  "recess": 0.35,
+  "panes": [
+   1,
+   1
+  ],
+  "frame": "black",
+  "lintel": "none",
+  "pilasters": 4,
+  "cornice": "band",
+  "corniceH": 3.2,
+  "groundH": 4.4,
+  "ground": "retail",
+  "topFloors": 0,
+  "topType": "same",
+  "shops": [
+   [
+    "Extra Space Storage",
+    202.3,
+    -3041.0
+   ]
+  ],
+  "note": "photo: Fidelity Storage ghost sign, Washington, D.C.jpg, 14 November 2025 (Commons): red brick panels with few small windows between pale stone piers, deep stone cornice; city record: 9 storeys, 1910; shop also in the photo"
+ },
+ "b3866": {
+  "preset": "apt-2000s-brick",
+  "floor": 3.1,
+  "groundH": 5,
+  "wall": "#5b4039",
+  "wallMat": "brick",
+  "base": "#36363a",
+  "baseMat": "metal",
+  "trim": "#34363b",
+  "trimMat": "metal",
+  "window": "paired",
+  "bay": 4,
+  "winW": 0.66,
+  "winH": 0.66,
+  "frame": "black",
+  "ground": "retail",
+  "balcony": true,
+  "topFloors": 0,
+  "topType": "same",
+  "cornice": "band",
+  "corniceH": 0.8,
+  "shops": [
+   [
+    "Smoothie King",
+    269.3,
+    -3029.2
+   ],
+   [
+    "McDonald's",
+    269.3,
+    -3036.8
+   ],
+   [
+    "90 Second Pizza",
+    264.5,
+    -3040.7
+   ],
+   [
+    "Taco Bell",
+    254.9,
+    -3042.0
+   ],
+   [
+    "Coppi's Pizza",
+    248.2,
+    -3040.5
+   ]
+  ],
+  "note": "photo: Fidelity Storage ghost sign, Washington, D.C.jpg, 14 November 2025 (Commons): The Louis: dark brown brick, charcoal metal bays, black balconies; shops: OpenStreetMap",
+  "fronts": [
+   {
+    "at": [
+     [
+      242.0,
+      -3041.2
+     ],
+     [
+      240.9,
+      -3042.1
+     ],
+     [
+      239.8,
+      -3042.0
+     ],
+     [
+      238.9,
+      -3041.5
+     ],
+     [
+      238.8,
+      -3040.8
+     ],
+     [
+      237.9,
+      -3040.5
+     ],
+     [
+      236.9,
+      -3041.0
+     ],
+     [
+      236.6,
+      -3041.8
+     ],
+     [
+      235.4,
+      -3042.2
+     ],
+     [
+      234.1,
+      -3041.9
+     ],
+     [
+      233.8,
+      -3041.1
+     ],
+     [
+      232.8,
+      -3040.6
+     ],
+     [
+      231.6,
+      -3041.4
+     ],
+     [
+      230.7,
+      -3042.1
+     ],
+     [
+      229.3,
+      -3042.1
+     ],
+     [
+      228.4,
+      -3040.9
+     ],
+     [
+      227.4,
+      -3040.6
+     ],
+     [
+      226.5,
+      -3041.1
+     ],
+     [
+      226.2,
+      -3041.8
+     ],
+     [
+      224.9,
+      -3042.1
+     ],
+     [
+      223.4,
+      -3041.1
+     ],
+     [
+      222.4,
+      -3040.4
+     ],
+     [
+      221.4,
+      -3040.9
+     ],
+     [
+      220.8,
+      -3042.0
+     ],
+     [
+      220.2,
+      -3042.2
+     ],
+     [
+      219.4,
+      -3042.2
+     ],
+     [
+      218.7,
+      -3042.0
+     ],
+     [
+      218.1,
+      -3040.7
+     ]
+    ],
+    "preset": "shop-victorian",
+    "floor": 3.3,
+    "groundH": 3.9,
+    "wall": "#8a3d3a",
+    "wallMat": "paint",
+    "base": "#8a3d3a",
+    "baseMat": "paint",
+    "trim": "#ddd9d0",
+    "trimMat": "paint",
+    "window": "punched",
+    "lintel": "flat",
+    "cornice": "dentil",
+    "corniceH": 1.2,
+    "ground": "retail",
+    "note": "photo: Fidelity Storage ghost sign, Washington, D.C.jpg, 14 November 2025 (Commons): old fronts kept on U Street, painted red brick, white cornice"
+   }
+  ]
+ }
+}
