@@ -39,6 +39,8 @@ For One Franklin Square, we adapted DC OCTO footprint 2656, the 2025 aerial and 
 
 For the Dumbarton Bridge, we adapted the curve and heights of the Q Street deck already in the city (DC OCTO and OpenStreetMap) and the 2024 survey heights. We measured the arches, piers and parapet on the drawings and photographs of the [Historic American Engineering Record](https://www.loc.gov/pictures/item/dc0775/) and checked the parapet, pedestals and buffalo against [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Dumbarton_Bridge_(Washington,_D.C.)). No photos or drawings are included.
 
+For the Glover Bridge, we took the straight road line from the DC OCTO and OpenStreetMap plan and the 2024 survey heights at both ends. We measured the arch, vault, walls and railing on the drawings and photographs of the [Historic American Engineering Record, DC-22](https://www.loc.gov/pictures/item/dc0759/) and checked them against photographs on Wikimedia Commons. No photos or drawings are included.
+
 ### Overture Maps places, by source
 
 - Data from Meta, Microsoft, PinMeTo, RenderSEO, DAC, BrightQuery, Birdeye, Uberall and OpenTravel Alliance: [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/).
