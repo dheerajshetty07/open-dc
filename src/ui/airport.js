@@ -1,8 +1,8 @@
 // National Airport on the full map, and its departures: every place in the Roam Here directory. public/data/roam.json is a copy made by pipeline/roam.mjs, so the game itself asks no other site for anything; a place opens in a new tab when the player chooses it.
 import { ll } from '../core/frame.js';
 const LAT = 38.8512, LON = -77.0402, [X, Z] = ll(LON, LAT), R = Math.PI / 180;
-/** drawn and picked on the full map only. It lies outside the built area, so nobody can be put down there. */
-export const DCA = { id: 'dca', name: 'Ronald Reagan Washington National Airport', code: 'DCA', kind: 'airport', x: Math.round(X), z: Math.round(Z), airport: true };
+/** drawn and picked on the full map. sx, sz: the kerb in front of Terminal 2, where "Go here" leads. */
+export const DCA = { id: 'dca', name: 'Ronald Reagan Washington National Airport', code: 'DCA', kind: 'airport', x: Math.round(X), z: Math.round(Z), airport: true, sx: -779, sz: 3949, yaw: 107 };
 /** great-circle metres from the airport */
 export const away = (la, lo) => { const a = Math.sin((la - LAT) * R / 2) ** 2 + Math.cos(la * R) * Math.cos(LAT * R) * Math.sin((lo - LON) * R / 2) ** 2; return 12742000 * Math.asin(Math.min(1, Math.sqrt(a))); };
 export const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '');

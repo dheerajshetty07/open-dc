@@ -1,8 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readJSON } from './data.mjs';
 import { DCA, away, board, pickRows } from '../src/ui/airport.js'; import { inside } from '../src/ui/wide.js'; import { MapData } from '../src/ui/map.js';
 const rows = board(readJSON('roam.json')), names = q => pickRows(rows, q).map(r => r.name);
-test('the airport is outside the built area and nobody is put down there', () => {
-  const { rings } = readJSON('../ui/built.json'), D = Object.assign(new MapData(), { outline: rings, street: (x, z) => ({ x, z }) }); assert.ok(!inside(rings, DCA.x, DCA.z)); assert.equal(D.target(DCA, 0), null);
+test('the airport is in the built area and the map leads to the kerb of Terminal 2', () => {
+  const { rings } = readJSON('../ui/built.json'), D = Object.assign(new MapData(), { outline: rings, street: (x, z) => ({ x, z }) }); assert.ok(inside(rings, DCA.x, DCA.z)); const t = D.target(DCA, 0); assert.ok(t && Math.hypot(t.x + 740, t.z - 3930) < 90);
 });
 test('distances are real', () => { for (const [la, lo, km] of [[42.3656, -71.0096, 642], [51.47, -.4543, 5915], [38.8512, -77.0402, 0]]) assert.ok(Math.abs(away(la, lo) / 1000 - km) <= km * .012, `${away(la, lo) / 1000} for ${km}`); });
 test('every place in the list can be found and opens over https', () => {

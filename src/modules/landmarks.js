@@ -5,8 +5,8 @@ import { loadDCB } from '../core/dcb.js';
 const { min, max, hypot } = Math, FADE = .55;
 let mat; const pool = [];
 const DEF = fade => ({ key: fade ? 'landmarkf' : 'landmark', uniforms: fade ? { uXf: { value: new THREE.Vector2(1, 0) } } : {},
-  vertexPars: 'attribute vec4 aCol;attribute vec2 aUv;attribute vec4 aExt;varying vec3 vCol;varying vec2 vU;flat varying int vMat;varying float vGlow;uniform float uUvs;', vertex: 'vCol=pow(aCol.rgb/255.,vec3(2.2));vMat=int(aCol.a+.5);vU=aUv/64.;vGlow=aExt.x;',
-  fragmentPars: 'varying vec3 vCol;varying vec2 vU;flat varying int vMat;varying float vGlow;' + (fade ? 'uniform vec2 uXf;' : ''), surface: (fade ? '{float q=dcIGN(gl_FragCoord.xy);if(uXf.y<.5?q>=uXf.x:q<uXf.x)discard;}' : '') + 's.albedo=vCol;dcSurf(vMat,vU,vWp,N,V,s);s.emit+=s.albedo*vec3(1.,.80,.55)*uNight*vGlow*(.55+.45*clamp(-N.y+.6,0.,1.))*1.15;' });
+  vertexPars: 'attribute vec4 aCol;attribute vec2 aUv;attribute vec4 aExt;varying vec3 vCol;varying vec2 vU;flat varying int vMat;varying vec2 vGlow;uniform float uUvs;', vertex: 'vCol=pow(aCol.rgb/255.,vec3(2.2));vMat=int(aCol.a+.5);vU=aUv/64.;vGlow=aExt.xy;',
+  fragmentPars: 'varying vec3 vCol;varying vec2 vU;flat varying int vMat;varying vec2 vGlow;' + (fade ? 'uniform vec2 uXf;' : ''), surface: (fade ? '{float q=dcIGN(gl_FragCoord.xy);if(uXf.y<.5?q>=uXf.x:q<uXf.x)discard;}' : '') + 's.albedo=vCol;dcSurf(vMat,vU,vWp,N,V,s);s.emit+=s.albedo*vec3(1.,.80,.55)*uNight*vGlow.x*(.55+.45*clamp(-N.y+.6,0.,1.))*1.15+s.albedo*vGlow.y*(1.-.95*uNight)*(.78+.22*N.y);' });
 const make = fade => { const d = DEF(fade), m = patch(new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide }), d); if (fade) m.xf = d.uniforms.uXf.value; return m; };
 export const landmarkMaterial = () => mat ||= make(false);
 /** Level changes dissolve: the old and the new mesh use complementary halves of one screen pattern. The dissolving material exists only for that half second, so the plain one never needs a discard. */

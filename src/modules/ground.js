@@ -2,20 +2,22 @@
 import * as THREE from 'three';
 import { patch, G } from '../core/shading.js';
 import { loadDCB } from '../core/dcb.js';
+import { loadTrees } from '../core/treedata.js';
 import { raise, byTile } from '../core/humps.js';
 import { WU, WATER, WaterMirror } from '../core/reflect.js';
-import { TILE, I0, I1, J0, J1, XMIN, ZMIN, tkey } from '../core/frame.js';
+import { TILE, I0, I1, J0, J1, JP, XMIN, ZMIN, tkey } from '../core/frame.js';
 const NI = I1 - I0, NJ = J1 - J0;
 const VP = 'attribute vec4 aCol;varying vec3 vCol;flat varying vec4 vGM;varying float vAux;', VS = 'vCol=pow(aCol.rgb,vec3(2.2));vGM=vec4(mod(aPosW,64.),cos(aCol.a*3.14159265),sin(aCol.a*3.14159265),floor(aPosW/64.));vAux=aAuxW;';
 /** ground map: a 96 m square around the camera, drawn from the same meshes. uGA r turf, g gravel, b paving, a bare ring round trunks (mipmapped, so blurred reads = distance to an edge). uGH height. */
 export const GSIZE = 96, GRES = 1024;
-export const GM = { uGA: { value: null }, uGH: { value: null }, uGR: { value: new THREE.Vector4(1e6, 1e6, 1 / GSIZE, 0) }, uMac: { value: null }, uCan: { value: null }, uMapR: { value: new THREE.Vector4(I0 * TILE, J0 * TILE, 1 / (NI * TILE), 1 / (NJ * TILE)) } };
+export const GM = { uGA: { value: null }, uGH: { value: null }, uGR: { value: new THREE.Vector4(1e6, 1e6, 1 / GSIZE, 0) }, uMac: { value: null }, uCan: { value: null }, uMapR: { value: new THREE.Vector4(I0 * TILE, J0 * TILE, 1 / (NI * TILE), 1 / ((JP - J0) * TILE)) } };
 /* shared by the turf, the blades and the far layer, in vertex and fragment stages */
 export const TURF = /* glsl */`
 uniform sampler2D uGA,uGH,uMac,uCan;uniform vec4 uGR,uMapR;
 vec4 gN(vec2 p){return texture(uNoise,p);}
-vec3 gMac(vec2 p){return texture(uMac,(p-uMapR.xy)*uMapR.zw).rgb;}
-vec3 gCan(vec2 p){return texture(uCan,(p-uMapR.xy)*uMapR.zw).rgb;}
+/* south of the pictures: plain lawn, no canopy */
+vec3 gMac(vec2 p){if(p.y>${JP * TILE}.)return vec3(.5,.30,1.);return texture(uMac,(p-uMapR.xy)*uMapR.zw).rgb;}
+vec3 gCan(vec2 p){if(p.y>${JP * TILE}.)return vec3(0.,0.,.4);return texture(uCan,(p-uMapR.xy)*uMapR.zw).rgb;}
 /* ragged borders between turf and paths */
 vec2 gRag(vec2 p){return (gN(p*.83).rg-.5)*.26+(gN(p*3.7).rg-.5)*.13+(gN(p*11.3).gr-.5)*.07;}
 vec3 gSeason(vec3 a,vec3 b,vec3 c,vec3 d){return uSeason<.5?a:uSeason<1.5?b:uSeason<2.5?c:d;}
@@ -175,7 +177,7 @@ void gSurf(int id,vec3 wp,vec3 N,vec3 V,inout Surf s){
   dcSurf(id,uv,wp,N,V,s);
 }
 `;
-let mat, markMat, farMat; export const maskTex = new THREE.DataTexture(new Uint8Array(NI * NJ), NI, NJ, THREE.RedFormat); maskTex.unpackAlignment = 1; maskTex.needsUpdate = true;
+let mat, markMat; export const maskTex = new THREE.DataTexture(new Uint8Array(NI * NJ), NI, NJ, THREE.RedFormat); maskTex.unpackAlignment = 1; maskTex.needsUpdate = true;
 const groundMaterial = () => mat ||= patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'ground2', uniforms: { ...GM, ...WU }, vertexPars: 'attribute float aMat;attribute float aAux;' + VP, vertex: VS.replaceAll('aPosW', 'aMat').replace('aAuxW', 'aAux'), fragmentPars: GLSL, surface: 's.albedo=vCol;gSurf(int(vGM.x+.5),vWp,N,V,s);if(int(vGM.x+.5)==19)N=vec3(0.,0.,1.);/* no puddles or snow on water */' });
 const markMaterial = () => markMat ||= patch(new THREE.MeshStandardMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }), { key: 'groundmark2', uniforms: { ...GM, ...WU }, vertexPars: 'attribute float aMat;' + VP, vertex: VS.replaceAll('aPosW', 'aMat').replace('aAuxW', '0.') + 'objectNormal=vec3(0.,1.,0.);{vec3 wq=(modelMatrix*vec4(position,1.)).xyz;float dq=distance(wq,uCamPos);transformed.y+=(.004+dq*.00042)*240.;}', fragmentPars: GLSL + `
 void gMark(int id,vec3 wp,vec3 N,vec3 V,inout Surf s){
@@ -239,7 +241,7 @@ class GroundMap {
     const g = this.dg = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); this.db = new THREE.InstancedBufferAttribute(new Float32Array(600 * 3), 3); this.db.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iT', this.db); g.instanceCount = 0;
     const d = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthTest: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { uGR: GM.uGR }, vertexShader: 'in vec3 position;in vec3 iT;uniform vec4 uGR;out vec2 q;void main(){q=position.xy;gl_Position=vec4((iT.xy+position.xy*iT.z-uGR.xy)*uGR.z*2.-1.,0.,1.);}', fragmentShader: 'precision highp float;in vec2 q;out vec4 o;void main(){o=vec4(0.,0.,0.,1.-smoothstep(.35,1.,length(q)));}' })); d.frustumCulled = false; this.ds = new THREE.Scene(); this.ds.add(d);
   }
-  async trees() { const d = await loadDCB('data/trees/trees.bin').catch(() => null); if (!d) return; this.t = { P: d.bufs.pos.array, D: d.bufs.dim.array, x0: d.meta.x0, z0: d.meta.z0, m: new Map(d.meta.tiles.map(q => [q[0] + '_' + q[1], q])) }; this.dirty = true; }
+  async trees() { const d = await loadTrees().catch(() => null); if (!d) return; this.t = { P: d.bufs.pos.array, D: d.bufs.dim.array, x0: d.meta.x0, z0: d.meta.z0, m: new Map(d.meta.tiles.map(q => [q[0] + '_' + q[1], q])) }; this.dirty = true; }
   add(k, src) { const o = new THREE.Mesh(src.geometry); o.position.copy(src.position); o.scale.copy(src.scale); o.updateMatrixWorld(true); o.frustumCulled = false; this.m.set(k, o); this.scene.add(o); this.dirty = true; }
   remove(k) { const o = this.m.get(k); if (o) { this.scene.remove(o); this.m.delete(k); } }
   update(p) {
@@ -271,24 +273,26 @@ export default {
     this.far().catch(e => console.error('groundfar', e)).then(() => maps).finally(() => { this.busy = false; });
   },
   mask(i, j, v) { maskTex.image.data[(j - J0) * NI + i - I0] = v; maskTex.needsUpdate = true; },
-  setSurface(v) { if (this.farG) this.farG.visible = v; },
+  setSurface(v) { for (const m of [this.farG, this.farS]) if (m) m.visible = v; },
   /** y of the walkable surface. hint = current feet height: picks the bridge deck or the road under it. Without a hint the top surface wins. */
   groundY(x, z, hint) {
     const o = this.layer.recs.get(tkey(Math.floor(x / TILE), Math.floor(z / TILE)))?.out; const lim = hint === undefined ? 1e9 : hint + .8; if (!o?.nav) { const D = this.decks; if (D) { const a = (x - XMIN) / D.step | 0, b = (z - ZMIN) / D.step | 0; if (a >= 0 && b >= 0 && a < D.w && b < D.h) { const y = D.y[b * D.w + a]; if (y > -32768 && y * D.scale <= lim) return y * D.scale; } } return this.app.terrainY(x, z); }
     if (o.deck) { const y = o.deck.y(x, z, lim); if (y === y) return y; } let y = o.nav.y(x, z, lim); if (y !== y) y = o.nav.y(x, z, 1e9); return y === y ? y : this.app.terrainY(x, z);
   },
-  async far() {
-    const d = await loadDCB('data/groundfar/mesh.bin'); if (!d) return; const g = new THREE.BufferGeometry(), b = d.bufs; g.setAttribute('position', new THREE.BufferAttribute(b.pos.array, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm.array, 4, true)); g.setAttribute('aTile', new THREE.BufferAttribute(b.tile.array, 2)); g.setIndex(new THREE.BufferAttribute(b.idx.array, 1));
+  async far() { this.farG = await this.farMesh('mesh.bin', 'in.webp'); this.farS = await this.farMesh('dca.bin', 'dca.webp'); },
+  /** the ground seen from far: mesh.bin with the pictures of the city and its surroundings, dca.bin with that of the Virginia bank down to the airport */
+  async farMesh(file, pic) {
+    const d = await loadDCB('data/groundfar/' + file); if (!d) return; const g = new THREE.BufferGeometry(), b = d.bufs; g.setAttribute('position', new THREE.BufferAttribute(b.pos.array, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm.array, 4, true)); g.setAttribute('aTile', new THREE.BufferAttribute(b.tile.array, 2)); g.setIndex(new THREE.BufferAttribute(b.idx.array, 1));
     const L = new THREE.TextureLoader(), T = async u => { const t = await L.loadAsync('data/groundfar/' + u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
-    const [tin, tout] = await Promise.all([T('in.webp'), T('out.webp')]), r = d.meta;
-    farMat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'groundfar2', uniforms: { uFarIn: { value: tin }, uFarOut: { value: tout }, uRin: { value: new THREE.Vector4(...r.in) }, uRout: { value: new THREE.Vector4(...r.out) }, uMaskT: { value: maskTex }, ...GM, ...WU },
+    const [tin, tout] = await Promise.all([T(pic), this.tout ||= T('out.webp')]), r = d.meta;
+    const farMat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'groundfar2', uniforms: { uFarIn: { value: tin }, uFarOut: { value: tout }, uRin: { value: new THREE.Vector4(...r.in) }, uRout: { value: new THREE.Vector4(...r.out) }, uMaskT: { value: maskTex }, ...GM, ...WU },
       vertexPars: 'attribute vec2 aTile;uniform sampler2D uMaskT;', vertex: 'if(aTile.x<200.&&texelFetch(uMaskT,ivec2(aTile),0).r>.5)transformed=vec3(0.,-9e9,0.);',
       fragmentPars: GLSL.replace('\nvarying vec3 vCol;flat varying vec4 vGM;varying float vAux;\n', 'vec3 vCol=vec3(0.);vec4 vGM=vec4(0.,1.,0.,0.);float vAux=1.;\n') + 'uniform sampler2D uFarIn,uFarOut;uniform vec4 uRin,uRout;', surface: `vec2 a=(vWp.xz-uRin.xy)*uRin.zw,b=(vWp.xz-uRout.xy)*uRout.zw;bool ins=min(a.x,a.y)>0.&&max(a.x,a.y)<1.;vec4 cI=texture(uFarIn,a),cO=texture(uFarOut,b);vec3 c=ins?cI.rgb:cO.rgb;
         float wa=smoothstep(.02,.06,c.b-c.r)*step(c.r,.12)*step(vWp.y,.9);s.albedo=c*(.9+.2*dcN(vWp.xz*.013).g);s.rough=.95;
         if(ins){vec3 mac=gMac(vWp.xz),cn=gCan(vWp.xz);float br;float gk=mac.b*smoothstep(1.02,1.10,c.g/max(c.r,.001));vec3 t=gTurf(vWp.xz,mac,cn.r,0.,br);t=mix(t,GSOIL*1.2,br*.8);float au=cn.r*(uSeason>2.5?.62:uSeason<.5?.12:0.);t=mix(t,mix(vec3(.36,.21,.05),vec3(.26,.085,.03),cn.b),au);if(uSeason>.5&&uSeason<1.5)t=mix(t,vec3(.62,.46,.48),cn.g*.4);s.albedo=mix(s.albedo*mix(1.,mac.r*2.,.8),t,gk);}
         else if(c.g>c.r*1.05)s.albedo*=uSeason<.5?vec3(1.15,.90,.95):uSeason>2.5?vec3(1.15,.88,.9):vec3(.92,.86,.9);
         if(wa>.5){vec3 al=vec3(.026,.068,.078);Surf w=s;w.albedo=al;gWater(vWp,N,V,1.,w);s.albedo=w.albedo;s.sun=w.sun;s.emit=w.emit;s.rough=w.rough;s.ao=0.;s.n=w.n;N=vec3(0.,0.,1.);}` });
-    const m = this.farG = new THREE.Mesh(g, farMat); m.frustumCulled = false; m.position.y = -.12; this.app.scene.add(m); m.updateMatrixWorld(true);
+    const m = new THREE.Mesh(g, farMat); m.frustumCulled = false; m.position.y = -.12; this.app.scene.add(m); m.updateMatrixWorld(true); return m;
   },
   update(dt, app) { if (app.underground) return; app.camera.getWorldPosition(this._p ||= new THREE.Vector3()); this.map.update(this._p); this.mirror.update(dt, this._p, this.waterLevel(this._p.x, this._p.z)); },
   /** height of the nearest water within 350 m of a place, or null */

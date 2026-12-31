@@ -5,15 +5,17 @@ import { MAT, TINT } from '../core/surfaces.glsl.js';
 const V = (x, y, z) => new Vector3(x, y, z), TAU = Math.PI * 2;
 const hex = {}; const rgb = h => hex[h] ||= (() => { const c = new Color(h).convertLinearToSRGB(); return [Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255)]; })();
 export class Kit {
-  constructor({ lod = 0 } = {}) { this.lod = lod; this.P = []; this.N = []; this.C = []; this.U = []; this.X = []; this.S = []; this.m = new Matrix4(); this.st = []; this._mat = 0; this._col = rgb(TINT.paint); this._glow = 0; this._solid = 1; this.texts = []; this.lights = []; this.flags = []; this.panes = []; this._nm = new Matrix3(); }
+  constructor({ lod = 0 } = {}) { this.lod = lod; this.P = []; this.N = []; this.C = []; this.U = []; this.X = []; this.S = []; this.m = new Matrix4(); this.st = []; this._mat = 0; this._col = rgb(TINT.paint); this._glow = 0; this._day = 0; this._solid = 1; this.texts = []; this.lights = []; this.flags = []; this.panes = []; this._nm = new Matrix3(); }
   // ---- state
   /** set material (see MAT in surfaces.glsl.js) and optional tint '#rrggbb'. Returns this. */
   mat(name, tint) { if (!(name in MAT)) throw new Error('unknown material ' + name); this._mat = MAT[name]; this._col = rgb(tint || TINT[name]); return this; }
   /** night flood-lighting 0..1 for everything drawn after this */
   glow(v) { this._glow = Math.round(Math.max(0, Math.min(1, v)) * 255); return this; }
+  /** daylight that reaches a room through its windows, 0..1: the model has no light of its own indoors */
+  indoor(v) { this._day = Math.round(Math.max(0, Math.min(1, v)) * 255); return this; }
   /** whether following geometry blocks/supports the player */
   solid(b) { this._solid = b ? 1 : 0; return this; }
-  keep(fn) { const s = [this._mat, this._col, this._glow, this._solid]; fn(); [this._mat, this._col, this._glow, this._solid] = s; return this; }
+  keep(fn) { const s = [this._mat, this._col, this._glow, this._solid, this._day]; fn(); [this._mat, this._col, this._glow, this._solid, this._day] = s; return this; }
   push() { this.st.push(this.m.clone()); return this; } pop() { this.m = this.st.pop(); return this; }
   move(x, y = 0, z = 0) { this.m.multiply(new Matrix4().makeTranslation(x, y, z)); return this; }
   rotY(a) { this.m.multiply(new Matrix4().makeRotationY(a)); return this; } rotX(a) { this.m.multiply(new Matrix4().makeRotationX(a)); return this; } rotZ(a) { this.m.multiply(new Matrix4().makeRotationZ(a)); return this; }
@@ -32,7 +34,7 @@ export class Kit {
   tri(a, b, c, uv, nrm) {
     const m = this.m, pa = V(...a).applyMatrix4(m), pb = V(...b).applyMatrix4(m), pc = V(...c).applyMatrix4(m); const e1 = pb.clone().sub(pa), e2 = pc.clone().sub(pa), n = e1.cross(e2), len = n.length(); if (len < 1e-7) return; n.multiplyScalar(1 / len); const det = m.determinant() < 0; if (det) n.negate();
     this._nm.getNormalMatrix(m); const ns = nrm ? nrm.map(q => V(...q).applyMatrix3(this._nm).normalize()) : [n, n, n]; const ps = [pa, pb, pc], ord = det ? [0, 2, 1] : [0, 1, 2];
-    for (const i of ord) { const p = ps[i], q = ns[i]; this.P.push(p.x, p.y, p.z); this.N.push(q.x, q.y, q.z); this.C.push(...this._col, this._mat); this.X.push(this._glow, 0, 0, 0);
+    for (const i of ord) { const p = ps[i], q = ns[i]; this.P.push(p.x, p.y, p.z); this.N.push(q.x, q.y, q.z); this.C.push(...this._col, this._mat); this.X.push(this._glow, this._day, 0, 0);
       if (uv) this.U.push(uv[i][0], uv[i][1]); else if (Math.abs(n.y) > 0.75) this.U.push(p.x, p.z); else { const l = Math.hypot(n.x, n.z) || 1; this.U.push((p.x * n.z - p.z * n.x) / l, p.y); } }
     this.S.push(this._solid);
   }
