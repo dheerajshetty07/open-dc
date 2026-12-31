@@ -69,3 +69,7 @@ A hoop's place is its backboard, a goal's place the middle of its goal line. `fa
 `parks.py extract <folder>` made `pipeline/parks_data.json` from the city layers and Overture's `infrastructure` and `land_use` tables. Only that step needs downloads. It keeps a pool only if it lies on a public park, recreation or school site.
 
 A tile file holds fence spans (`sp` ends and `sy` heights in 1/64 m, `sa` kind, height in 1/16 m, flags or wall thickness, 1 = lets people through, `sc` colour), items (`ip` place, `ir` bearing, `is` size in cm, `it` type and text, `ic` colour) and surfaces (`mpos`, `mcol`, `midx`, as the paint in the ground files). `plant.bin` has hedges and beds in the format of `trees/plant.bin`.
+
+## Longitude and latitude
+
+Measure on the city's aerial photographs in its own grid (EPSG:26985) if you can. Points given as longitude and latitude, by OpenStreetMap or by a city layer, come out about 0.2 m too far west and 0.87 m too far north in the game. Add 0.2 to x and 0.87 to z.

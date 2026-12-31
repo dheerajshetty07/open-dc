@@ -1,45 +1,47 @@
-Written by pipeline/parks.py build: 609 checked sites, 374 automatic entries.
+Written by pipeline/parks.py build: 609 checked sites, 367 automatic entries.
+alethia_tanner_dog_park: gate at [2975.0,-2549.4] moved 0.6 m along the fence: a side fence stood in the opening
 alethia_tanner_park: not drawn: tall steel portal frame over the plaza, open rectangle standing on two concrete feet
-auto_n8487758586: gate at [-53.7,960.7] moved 0.4 m along the fence, to where the footway passes
-auto_n8487797636: gate at [-176.1,959.9] moved 0.5 m along the fence, to where the footway passes
-auto_n8487797638: gate at [-168.8,952.9] moved 0.2 m along the fence, to where the footway passes
-auto_r12365253_1: a footway crosses the automatic stone at [539.4,-230.7]: gap of 2.0 m left, a gate may belong there
-auto_w1066488795_0: a footway crosses the automatic iron at [1875.2,-2228.7]: gap of 2.0 m left, a gate may belong there
-auto_w1066488795_0: a footway crosses the automatic iron at [1883.3,-2228.7]: gap of 2.0 m left, a gate may belong there
-auto_w1133997148_0: a footway crosses the automatic stone at [3665.1,1457.6]: gap of 2.0 m left, a gate may belong there
-auto_w1134277421_1: a footway crosses the automatic iron at [3687.1,1457.7]: gap of 2.0 m left, a gate may belong there
-auto_w1172708828_0: a footway crosses the automatic iron at [3291.2,-2082.2]: gap of 2.0 m left, a gate may belong there
-auto_w1172708828_0: a footway crosses the automatic iron at [3301.1,-2077.2]: gap of 2.0 m left, a gate may belong there
-auto_w1172708831_0: a footway crosses the automatic iron at [3235.9,-2112.1]: gap of 2.0 m left, a gate may belong there
-auto_w1172708832_0: a footway crosses the automatic iron at [3222.2,-2097.6]: gap of 2.0 m left, a gate may belong there
-auto_w1172708833_0: a footway crosses the automatic iron at [3208.7,-2071.4]: gap of 2.0 m left, a gate may belong there
-auto_w1175877543_0: a footway crosses the automatic stone at [1381.2,1951.1]: gap of 5.0 m left, a gate may belong there
-auto_w1350613951_0: NO GATE KNOWN into the 14843 m2 fenced at [3629,-2441]: the fence is drawn but lets the player through
-auto_w1444279642_0: a footway crosses the automatic stone at [-2649.4,683.7]: gap of 2.0 m left, a gate may belong there
-auto_w1444322400_0: a footway crosses the automatic stone at [-2809.5,794.1]: gap of 2.0 m left, a gate may belong there
-auto_w1444322400_0: a footway crosses the automatic stone at [-2825.4,801.3]: gap of 2.0 m left, a gate may belong there
-auto_w1491864359_0: a footway crosses the automatic stone at [-2854.7,696.3]: gap of 2.0 m left, a gate may belong there
-auto_w1494626612_0: no gate is known into the 28 m2 fenced at [-2770,1183]: a plain opening of 2.0 m is left at [-2771.7,1184.9], where a path reaches the fence
-auto_w242985738_3: a footway crosses the automatic stone at [-2509.6,-2703.0]: gap of 2.0 m left, a gate may belong there
-auto_w248627286_0: a footway crosses the automatic stone at [1012.9,100.0]: gap of 2.0 m left, a gate may belong there
-auto_w248627286_1: a footway crosses the automatic stone at [1011.6,99.9]: gap of 2.0 m left, a gate may belong there
-auto_w546106230_1: a footway crosses the automatic stone at [3111.0,1818.7]: gap of 5.0 m left, a gate may belong there
-auto_w894430962_0: no gate is known into the 472 m2 fenced at [-114,-258]: a plain opening of 1.5 m is left at [-113.6,-247.7], where a path reaches the fence
-auto_w898015329_3: a footway crosses the automatic boards at [-855.0,156.8]: gap of 2.0 m left, a gate may belong there
-auto_w908793840_0: a road crosses the automatic stone at [1002.6,168.6]: gap of 4.1 m left, a gate may belong there
-auto_w908793840_0: a road crosses the automatic stone at [1002.8,131.4]: gap of 4.1 m left, a gate may belong there
-auto_w908793840_0: a road crosses the automatic stone at [999.1,131.6]: gap of 4.1 m left, a gate may belong there
-auto_w908793841_0: a road crosses the automatic stone at [1001.6,146.6]: gap of 4.1 m left, a gate may belong there
-auto_w908793841_0: a road crosses the automatic stone at [997.9,146.5]: gap of 4.1 m left, a gate may belong there
-auto_w909157730_0: a footway crosses the automatic iron at [1013.9,100.1]: gap of 2.0 m left, a gate may belong there
-auto_w909157730_0: a footway crosses the automatic iron at [1022.7,100.0]: gap of 2.0 m left, a gate may belong there
-auto_w909231079_0: a road crosses the automatic stone at [998.1,143.3]: gap of 4.1 m left, a gate may belong there
-auto_w913715489_0: no gate is known into the 1841 m2 fenced at [-198,953]: a plain opening of 1.5 m is left at [-173.9,963.6], where a path reaches the fence
-auto_w913720746_0: a footway crosses the automatic stone at [-213.8,1019.7]: gap of 2.0 m left, a gate may belong there
-auto_w919305628_0: a footway crosses the automatic stone at [209.5,-699.9]: gap of 3.8 m left, a gate may belong there
-auto_w919305628_0: a footway crosses the automatic stone at [214.5,-700.0]: gap of 3.8 m left, a gate may belong there
-auto_w919305628_0: a footway crosses the automatic stone at [217.7,-700.0]: gap of 3.8 m left, a gate may belong there
-auto_w919305628_0: a footway crosses the automatic stone at [230.6,-700.0]: gap of 3.8 m left, a gate may belong there
+auto_n10608065530: gate at [3372.9,1236.7] moved 0.7 m along the fence, to where the footway passes
+auto_n11290294343: gate at [2698.4,-711.4] moved 0.4 m along the fence, to where the footway passes
+auto_n12461712879: gate at [-19.3,-2721.8] moved 0.1 m along the fence, to where the footway passes
+auto_n3453944505: gate at [-546.9,-778.1] moved 0.8 m along the fence, to where the footway passes
+auto_n8421620298: gate at [3373.4,1248.8] moved 0.7 m along the fence, to where the footway passes
+auto_n8421620298: gate at [3373.4,1249.0] moved 0.2 m along the fence: a side fence stood in the opening
+auto_n8487758181: gate at [-61.5,954.3] moved 0.6 m along the fence, to where the footway passes
+auto_n8487758586: gate at [-54.0,961.1] moved 0.2 m along the fence, to where the footway passes
+auto_n8487797638: gate at [-168.3,953.5] moved 0.1 m along the fence, to where the footway passes
+auto_n9411770924: gate at [-1096.3,-861.3] moved 0.1 m along the fence, to where the footway passes
+auto_r12365253_1: a footway crosses the automatic stone at [539.6,-230.8]: gap of 2.0 m left, a gate may belong there
+auto_w1134277422_0: a footway crosses the automatic iron at [3683.1,1535.2]: gap of 2.0 m left, a gate may belong there
+auto_w1134277422_1: a footway crosses the automatic iron at [3661.3,1535.0]: gap of 2.0 m left, a gate may belong there
+auto_w1134277422_1: a footway crosses the automatic iron at [3662.3,1535.2]: gap of 2.0 m left, a gate may belong there
+auto_w1172708831_0: a footway crosses the automatic iron at [3251.1,-2103.5]: gap of 2.0 m left, a gate may belong there
+auto_w1172708832_0: a footway crosses the automatic iron at [3219.3,-2090.5]: gap of 2.0 m left, a gate may belong there
+auto_w1172708832_0: a footway crosses the automatic iron at [3221.3,-2094.5]: gap of 2.0 m left, a gate may belong there
+auto_w1175877543_0: a footway crosses the automatic stone at [1381.5,1951.9]: gap of 5.0 m left, a gate may belong there
+auto_w1350613951_0: NO GATE KNOWN into the 14843 m2 fenced at [3629,-2440]: the fence is drawn but lets the player through
+auto_w1444279642_0: a footway crosses the automatic stone at [-2649.0,684.5]: gap of 2.0 m left, a gate may belong there
+auto_w1444322400_0: a footway crosses the automatic stone at [-2809.1,794.9]: gap of 2.0 m left, a gate may belong there
+auto_w1444322400_0: a footway crosses the automatic stone at [-2825.0,802.0]: gap of 2.0 m left, a gate may belong there
+auto_w1491864359_0: a footway crosses the automatic stone at [-2852.2,695.9]: gap of 2.0 m left, a gate may belong there
+auto_w1491864359_0: a footway crosses the automatic stone at [-2854.3,697.1]: gap of 2.0 m left, a gate may belong there
+auto_w1491864360_0: a footway crosses the automatic stone at [-2854.6,696.4]: gap of 2.0 m left, a gate may belong there
+auto_w1494626612_0: no gate is known into the 28 m2 fenced at [-2769,1184]: a plain opening of 2.0 m is left at [-2771.5,1185.3], where a path reaches the fence
+auto_w1554845288_0: a footway crosses the automatic iron at [-100.2,-1164.8]: gap of 3.0 m left, a gate may belong there
+auto_w1554845288_0: a footway crosses the automatic iron at [-124.5,-1165.2]: gap of 3.0 m left, a gate may belong there
+auto_w248627286_0: a footway crosses the automatic stone at [1013.1,100.0]: gap of 2.0 m left, a gate may belong there
+auto_w248627286_1: a footway crosses the automatic stone at [1011.8,99.9]: gap of 2.0 m left, a gate may belong there
+auto_w546106230_1: a footway crosses the automatic stone at [3111.2,1818.2]: gap of 5.0 m left, a gate may belong there
+auto_w894430962_0: no gate is known into the 472 m2 fenced at [-113,-257]: a plain opening of 1.5 m is left at [-113.6,-246.8], where a path reaches the fence
+auto_w898015329_3: a footway crosses the automatic boards at [-855.0,157.7]: gap of 2.0 m left, a gate may belong there
+auto_w908793840_1: a road crosses the automatic stone at [1002.7,132.0]: gap of 4.1 m left, a gate may belong there
+auto_w908793840_1: a road crosses the automatic stone at [1002.8,167.3]: gap of 4.1 m left, a gate may belong there
+auto_w908793840_1: a road crosses the automatic stone at [999.0,132.5]: gap of 4.1 m left, a gate may belong there
+auto_w908793841_0: a road crosses the automatic stone at [1001.5,147.4]: gap of 4.1 m left, a gate may belong there
+auto_w908793841_0: a road crosses the automatic stone at [997.8,147.4]: gap of 4.1 m left, a gate may belong there
+auto_w909231079_0: a road crosses the automatic stone at [998.1,144.1]: gap of 4.1 m left, a gate may belong there
+auto_w913715489_0: no gate is known into the 1842 m2 fenced at [-197,954]: a plain opening of 1.5 m is left at [-171.2,972.1], where a path reaches the fence
+auto_w913720746_0: a footway crosses the automatic stone at [-214.4,1020.0]: gap of 2.0 m left, a gate may belong there
 banneker_hs: not drawn: round patterned plaza with a centre piece, 9 m across
 banneker_rec: NO GATE KNOWN into the 21 m2 fenced at [992,-3580]: the fence is drawn but lets the player through
 banneker_rec: NO GATE KNOWN into the 4 m2 fenced at [994,-3580]: the fence is drawn but lets the player through
@@ -48,11 +50,10 @@ banneker_rec: no open gate into the 96 m2 fenced at [1058,-3617]: nobody can wal
 banneker_rec: no open gate into the 99 m2 fenced at [974,-3571]: nobody can walk in
 banneker_rec: not drawn: concrete skate park slab with bright paintings
 british_school: no open gate into the 117 m2 fenced at [-2743,-3063]: nobody can walk in
-bruce_monroe: gate at [935.3,-4343.5]: yaw 118 does not follow the fence, 36 is drawn
-bruce_monroe: no gate is known into the 305 m2 fenced at [935,-4321]: a plain opening of 1.0 m is left at [937.7,-4336.1], where a path reaches the fence
+bruce_monroe: a footway crosses the chainlink at [950.3,-4326.7]: gap of 2.1 m left, a gate may belong there
+bruce_monroe: a footway crosses the chainlink at [964.4,-4328.7]: gap of 2.1 m left, a gate may belong there
 bruce_monroe: not drawn: concrete steps with railings, main entrance from Irving Street
 canal_park: not drawn: red curved bench
-childcare_ftc: a footway crosses the iron at [1283.2,-333.3]: gap of 5.0 m left, a gate may belong there
 childcare_moat_nw: not checked, its 4 items are not drawn
 common_good_farm: not drawn: plastic greenhouse tunnel
 east_potomac_mini_golf: a footway crosses the iron at [771.8,1505.0]: gap of 2.0 m left, a gate may belong there
@@ -73,7 +74,7 @@ garfield_park: not drawn: horseshoe pits
 garfield_park: not drawn: horseshoe pits
 garrison_es: gate at [585.9,-2582.1] moved 0.6 m along the fence: a side fence stood in the opening
 hardy_ms: NO GATE KNOWN into the 612 m2 fenced at [-2929,-2929]: the fence is drawn but lets the player through
-harrison: no gate is known into the 165 m2 fenced at [435,-3146]: a plain opening of 2.0 m is left at [439.3,-3152.0], where a path reaches the fence
+harrison: no gate is known into the 165 m2 fenced at [435,-3146]: a plain opening of 2.0 m is left at [439.2,-3152.0], where a path reaches the fence
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
 hospital_green: not drawn: dark bench or bin at the edge of the plaza
@@ -104,7 +105,7 @@ marie_reed: a steps crosses the chainlink at [-449.0,-3222.0]: gap of 2.0 m left
 marie_reed: a steps crosses the chainlink at [-538.7,-3232.0]: gap of 2.0 m left, a gate may belong there
 marie_reed: gate at [-521.3,-3191.7] opens onto a house wall
 marie_reed: gate at [-521.3,-3198.6] opens onto a house wall
-marie_reed: no gate is known into the 639 m2 fenced at [-530,-3176]: a plain opening of 1.5 m is left at [-539.6,-3157.8], where a path reaches the fence
+marie_reed: no gate is known into the 639 m2 fenced at [-530,-3176]: a plain opening of 1.5 m is left at [-539.6,-3157.9], where a path reaches the fence
 marie_reed: not drawn: wide stepped lawn seats from the plaza down to the field, west side
 marine_barracks_courts: a footway crosses the chainlink at [3657.6,1532.4]: gap of 2.0 m left, a gate may belong there
 marine_barracks_courts: a footway crosses the chainlink at [3672.0,1535.8]: gap of 2.0 m left, a gate may belong there
@@ -115,7 +116,7 @@ marion_park: a footway crosses the iron at [3121.5,705.4]: gap of 2.0 m left, a 
 marion_park: a footway crosses the iron at [3160.8,705.4]: gap of 2.0 m left, a gate may belong there
 mckinley_tech: not drawn: loose small soccer goals parked beside the track
 meridian_pcs: not drawn: eight dark planters or seats in two rows on the forecourt
-mitchell_park: no gate is known into the 684 m2 fenced at [-1305,-2758]: a plain opening of 2.0 m is left at [-1293.0,-2768.1], where a path reaches the fence
+mitchell_park: no gate is known into the 684 m2 fenced at [-1305,-2758]: a plain opening of 2.0 m is left at [-1293.0,-2768.2], where a path reaches the fence
 montrose_park: NO GATE KNOWN into the 986 m2 fenced at [-2294,-2646]: the fence is drawn but lets the player through
 new_york_ave_rec: a footway crosses the chainlink at [1987.6,-1870.7]: gap of 2.0 m left, a gate may belong there
 nj_o_park: not drawn: white upright pieces on the red plaza
@@ -146,11 +147,11 @@ on a path: raised_bed at [2761.7,-950.0] stands in the middle of a footway
 on a path: raised_bed at [2761.7,-954.6] stands in the middle of a footway
 on a path: scoreboard at [3820.0,-2012.4] stands in the middle of a footway
 on a path: sign at [655.7,-2662.9] stands in the middle of a footway
-park_police_stables: no open gate into the 300 m2 fenced at [-835,177]: nobody can walk in
-park_police_stables: no open gate into the 301 m2 fenced at [-875,177]: nobody can walk in
+park_police_stables: no open gate into the 300 m2 fenced at [-835,178]: nobody can walk in
+park_police_stables: no open gate into the 301 m2 fenced at [-875,178]: nobody can walk in
 play_12th_r: NO GATE KNOWN into the 162 m2 fenced at [540,-2635]: the fence is drawn but lets the player through
 play_12th_r: NO GATE KNOWN into the 174 m2 fenced at [540,-2649]: the fence is drawn but lets the player through
-playground_26_i: no gate is known into the 230 m2 fenced at [-1705,-1393]: a plain opening of 1.0 m is left at [-1703.5,-1411.2], where a path reaches the fence
+playground_26_i: no gate is known into the 230 m2 fenced at [-1705,-1393]: a plain opening of 2.0 m is left at [-1700.0,-1384.3], where a path reaches the fence
 playground_26_i: no gate is known into the 302 m2 fenced at [-1706,-1358]: a plain opening of 1.5 m is left at [-1700.0,-1352.4], where a path reaches the fence
 playground_60: gate at [2897.5,-2885.6] moved 1.5 m along the fence, to where the footway passes
 rose_park: NO GATE KNOWN into the 393 m2 fenced at [-1723,-2098]: the fence is drawn but lets the player through
@@ -176,7 +177,7 @@ thirteenth_st_garden: gate at [4082.4,468.8] moved 1.2 m along the fence, to whe
 tile -10_-14: is not on the map: items dropped
 tile 16_1: is not on the map: items dropped
 tile 3_-18: is not on the map: items dropped
-triangle_playground_d_12: a footway crosses the iron at [3818.7,-860.7]: gap of 3.4 m left, a gate may belong there
+triangle_playground_d_12: gate at [3817.9,-859.8] moved 1.4 m along the fence, to where the footway passes
 virginia_ave_park: gate at [3772.0,1333.1] moved 0.5 m along the fence: a side fence stood in the opening
 visitation: no gate is known into the 2142 m2 fenced at [-3171,-2380]: a plain opening of 1.5 m is left at [-3196.9,-2361.1], where a path reaches the fence
 visitation: no open gate into the 84 m2 fenced at [-3042,-2422]: nobody can walk in
@@ -184,7 +185,6 @@ walker_jones: a footway crosses the chainlink at [1926.2,-1607.8]: gap of 2.0 m 
 walker_jones: a footway crosses the chainlink at [1974.3,-1607.8]: gap of 2.0 m left, a gate may belong there
 walker_jones: a footway crosses the chainlink at [1975.6,-1607.8]: gap of 2.0 m left, a gate may belong there
 walker_jones: a footway crosses the chainlink at [1976.8,-1607.8]: gap of 2.0 m left, a gate may belong there
-watkins_es: NO GATE KNOWN into the 565 m2 fenced at [4013,623]: the fence is drawn but lets the player through
 white_house_grounds: not checked, its 1 items are not drawn
 willard_park: not drawn: row of four small guns on stands
 willard_park: not drawn: two long display hulls, 21 m and 29 m

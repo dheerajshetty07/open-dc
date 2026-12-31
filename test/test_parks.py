@@ -35,6 +35,14 @@ class Twice(unittest.TestCase):
             for f in("west.json","south.json"): p=Path(d)/f; p.write_text(json.dumps(dict(sites=[SITE]))); e+=parks_check.check(p,seen)[1]
         self.assertEqual(len(e),1); self.assertIn("used twice (also in west.json)",e[0])
 class Pools(unittest.TestCase):
+    def test_the_city_courts_lie_on_the_painted_ground(self):
+        """a shift between the two maps (parks.DATUM) shows as ground of another kind just inside the edge on one side"""
+        D=json.loads(parks.DATA.read_text()); G=parks.Ground(); kind=lambda x,z:max(G.at(x,z),default=(0,-1))[1]; V=[]
+        for c in [c for c in D["courts"] if c["k"] in("Tennis Court","Basketball Court")]:
+            p=parks.fix(c["p"]); m=p.representative_point(); t=kind(m.x,m.y); x0,z0,x1,z1=p.bounds; edge=lambda at,lo,hi:next((v for v in [lo+k*.05 for k in range(int((hi-lo)/.05))] if at(v)==t),None)
+            a,b=edge(lambda v:kind(v,m.y),x0-1.5,x0+1.5),edge(lambda v:kind(m.x,v),z0-1.5,z0+1.5); f=[v for v in(a and a-x0,b and b-z0)]
+            if x1-x0<20 and abs(p.area-(x1-x0)*(z1-z0))<8 and None not in f and max(map(abs,f))<1.4: V.append(f)
+        self.assertGreater(len(V),4); q=sorted(v[0] for v in V)[len(V)//2],sorted(v[1] for v in V)[len(V)//2]; self.assertLess(max(map(abs,q)),.2,(q,len(V)))
     def test_no_private_pool_is_in_the_data(self):
         D=json.loads(parks.DATA.read_text()); self.assertEqual(D["pools"],parks.public_pools(D)); self.assertTrue(4<len(D["pools"])<20)
         for x,z in((1232,1058),(1260,1280),(1379,1347),(1408,1905),(1365,1618),(1711,1596),(-211,-842)): # condo pools in Southwest and the White House

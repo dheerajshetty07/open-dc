@@ -65,9 +65,12 @@ class Ground:
         x0,z0,x1,z1=g.bounds; W=[s.tile(i,j)[1] for i in range(math.floor((x0-2)/T),math.floor((x1+2)/T)+1) for j in range(math.floor((z0-2)/T),math.floor((z1+2)/T)+1)]; W=np.vstack(W) if W else np.zeros((0,6)); return shapely.linestrings(W[:,:4].reshape(-1,2,2))
 
 # ---------------------------------------------------------------- what the city and OpenStreetMap state
+# city layers served as longitude and latitude, and OpenStreetMap, lie this much west and north of the game's ground, which comes from the city's own grid.
+# Measured: 71 city courts against the painted ground (.198, .849), the street lamps (.199, .865), OSM pitches (.29, .72) and fences on the 2025 aerial
+DATUM=(.199,.865)
 def extract(src):
     """city layers and Overture tables -> pipeline/parks_data.json. Points go through config.ll(), the exact frame of the game"""
-    import pyarrow.parquet as pq; from config import ll
+    import pyarrow.parquet as pq; import config; ll=lambda lon,lat:tuple(a+b for a,b in zip(config.ll(lon,lat),DATUM))
     S=Path(src); G=Ground(); load=lambda n:json.loads((S/f"{n}.json").read_text()); R=lambda p,k=2:[[round(float(a),k),round(float(b),k)] for a,b in p]
     here=lambda x,z:f"{math.floor(x/T)}_{math.floor(z/T)}" in G.index
     def esri(f):
@@ -216,7 +219,7 @@ class Build:
         s.items.append((KIT.index(t),p[0],s.G.y(*p)+dy,p[1],yaw,l,w,h,rgb(col) if col else None,text or "")); s.count(t)
     # ---- what stands already
     def existing(s):
-        L=json.loads((ROOT/"src/models/props/types.json").read_text()); want=dict(bench="bench",benchwood="bench",trash="bin",recycle="bin",rack="bike_rack",flagpole="flagpole",kiosk="kiosk"); s.old={}
+        L=json.loads((ROOT/"src/models/props/types.json").read_text()); want=dict(bench="bench",benchwood="bench",trash="bin",recycle="bin",rack="bike_rack",flagpole="flagpole",kiosk="kiosk",**dict.fromkeys(("globe1","globe2","tear1","tear2","cobra","cobra2","cobrawood"),"light_mast")); s.old={}
         for f in(PUB/"props").glob("*_*.bin"):
             i,j=map(int,f.stem.split("_")); _,b=dcb.read(f)
             for q,k in enumerate(L):
