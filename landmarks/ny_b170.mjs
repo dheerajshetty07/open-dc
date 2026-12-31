@@ -1,0 +1,19 @@
+// Building 170, a former substation of the Navy Yard annex on Tingey Street SE. West and north sides from two photographs of August 2008 (Commons "Building 170 - Washington Navy Yard Annex.jpg"
+// and "Building 170 - NW corner.jpg"); outline and roof from the city's 2024 height survey (0.5 m). The south and east sides are not in any open photograph and stay plain brick.
+// Local x runs to the viewer's right as one faces the west gable, +z towards the viewer, y = 0 at the pavement.
+export const meta = { name: 'Building 170', x: 2816.6, z: 1597.3, y: 4.1, front: 270, glow: .35, lod: [200, 700], replaces: ['b2492'], info: 'Former electrical substation of the Navy Yard, with a raised roof for light and air.' };
+const X = p => (p - 494) * .0728, Y = p => (465 - p) * .061, W = 22, L = 43.6, EAVE = 9.9, RIDGE = 13.2, MON = 3.3, MT = 15.3, TOP = 16.5, BRICK = '#74402f';
+export function build(k) {
+  const win = (a, b, y0, y1, n) => ({ x: X((a + b) / 2), y: Y(y0), w: X(b) - X(a), h: Y(y1) - Y(y0), reveal: .3, tint: '#4c5658', mull: [3, n], frame: { w: .05, tint: '#8b8f8a' } });
+  const o = [win(372, 393, 444, 300, 9), win(417, 438, 444, 300, 9), win(461, 482, 358, 300, 4), win(506, 527, 358, 300, 4), win(551, 572, 444, 300, 9), win(594, 616, 444, 300, 9), { ...win(459, 528, 413, 376, 3), mull: [6, 3] }];
+  const door = { x: X(493.5), y: 0, w: X(529) - X(458), h: Y(414), reveal: .25, fill: q => { q.mat('paint', '#8f4a3b').box(X(529) - X(458), Y(414), .06, 0, 0, 0); if (q.lod === 0) { q.mat('paint', '#7c3f32'); q.box(1.05, 2.1, .1, .3, 0, 0); q.mat('glass', '#4c5658').box(.5, .35, .12, .3, 1.5, 0); } } };
+  k.mat('brick', BRICK); k.wall(W, EAVE, [door, ...o], { t: .4 });
+  // gable above the eaves, the raised middle part with its small window
+  k.quad([-W / 2, EAVE, 0], [-MON, EAVE, 0], [-MON, RIDGE, 0], [-W / 2, EAVE + .02, 0]); k.quad([MON, EAVE, 0], [W / 2, EAVE, 0], [W / 2, EAVE + .02, 0], [MON, RIDGE, 0]); k.at(0, EAVE, 0, () => k.wall(MON * 2, MT - EAVE, [{ ...win(484, 505, 241, 217, 3), x: 0, y: Y(241) - EAVE }], { t: .3 })); k.tri([-MON, MT, 0], [MON, MT, 0], [0, TOP, 0]);
+  // long sides and the back
+  const N = []; for (let x = -L / 2 + 10.5; x < L / 2 - 1.5; x += 3.3) N.push({ x, y: .9, w: 1.5, h: 6.6, reveal: .3, tint: '#39413f', mull: [3, 8], frame: { w: .05, tint: '#50544f' } });
+  for (const s of [-1, 1]) k.at(s * W / 2, 0, -L / 2, s * Math.PI / 2, () => { k.mat('brick', BRICK); k.wall(L, EAVE - 1.7, s < 0 ? N.map(q => ({ ...q, x: -q.x })) : [], { t: .3 }); if (s < 0) { k.at(0, EAVE - 1.7, 0, () => { k.mat('glass', '#4c5658').box(L, 1.7, .2, 0, 0, -.12); if (k.lod < 2) { k.mat('paint', '#5c5f5a'); for (let x = -L / 2; x <= L / 2 + .01; x += L / 40) k.box(.06, 1.7, .08, x, 0, 0); k.box(L, .06, .08, 0, .85, 0); } }); } else k.at(0, EAVE - 1.7, 0, () => k.wall(L, 1.7, [], { t: .3 })); });
+  k.mat('brick', BRICK); k.quad([W / 2, 0, -L], [-W / 2, 0, -L], [-W / 2, EAVE, -L], [W / 2, EAVE, -L]); k.poly([[MON, EAVE, -L], [-MON, EAVE, -L], [-MON, MT, -L], [0, TOP, -L], [MON, MT, -L]]); k.tri([W / 2, EAVE, -L], [MON, EAVE, -L], [MON, RIDGE, -L]); k.tri([-MON, EAVE, -L], [-W / 2, EAVE, -L], [-MON, RIDGE, -L]);
+  // roofs, dark standing seam as in the 2025 aerial
+  const e = .35, R = '#4d5257'; for (const s of [-1, 1]) { const a = [s * (W / 2 + e), EAVE - .1, e], b = [s * (W / 2 + e), EAVE - .1, -L - e], c = [s * MON, RIDGE + .05, -L - e], d = [s * MON, RIDGE + .05, e], f = [s * (MON + e), MT - .1, e], g = [s * (MON + e), MT - .1, -L - e], h = [0, TOP + .08, -L - e], i = [0, TOP + .08, e], q = (...p) => s > 0 ? k.quad(...p) : k.quad(...p.reverse()); k.mat('seam', R); q(a, b, c, d); q(f, g, h, i); k.mat('paint', '#3b3e3d'); q(d, c, b, a); q(i, h, g, f); k.mat('glass', '#454d4d'); q([s * MON, RIDGE, 0], [s * MON, RIDGE, -L], [s * MON, MT, -L], [s * MON, MT, 0]); if (k.lod < 2) { k.mat('paint', '#8a4c3e'); k.limb(a, d, .13, .13, 4); k.limb(f, i, .13, .13, 4); } }
+}

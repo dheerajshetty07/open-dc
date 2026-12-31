@@ -193,6 +193,7 @@ Side is the compass side of the roadway. Length counts each side. Width is the r
 .venv/bin/python pipeline/ground.py $(cat refs/bike/tiles.txt) -w 1
 .venv/bin/python pipeline/ground_chinatown.py
 .venv/bin/python pipeline/ground_wharf.py
+.venv/bin/python pipeline/ground_navyyard.py
 .venv/bin/python pipeline/bike_clear.py      # after every roads.py
 ```
 
