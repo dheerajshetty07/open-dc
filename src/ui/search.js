@@ -1,13 +1,14 @@
 // Search over sights, stations, shops and buildings, streets, intersections and 33,000 street addresses. Everything stays on the client.
 const EXP = { st: 'street', str: 'street', ave: 'avenue', av: 'avenue', pl: 'place', ct: 'court', rd: 'road', cir: 'circle', dr: 'drive', pkwy: 'parkway', ter: 'terrace', ln: 'lane', sq: 'square', blvd: 'boulevard', fwy: 'freeway', penn: 'pennsylvania', mass: 'massachusetts', conn: 'connecticut', wisc: 'wisconsin', nat: 'national', natl: 'national', intl: 'international', dept: 'department' };
 const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').replace(/[^a-z0-9&/]+/g, ' ').trim();
+export const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').replace(/[^a-z0-9&/]+/g, ' ').trim();
 import { DCA } from './airport.js';
+const OLD = /^(Embassy of (?!Tribal)|Residence of)|Staff Apartment|Attache|Air Force/; // the embassies come from embassies.json, which is checked
 export class Search {
   constructor(D) { this.D = D; this.names = D.names.map(n => norm(n)); this.items = [...D.places.map(p => ({ t: norm(p.name), n: p.name, k: p.kind[0].toUpperCase() + p.kind.slice(1), p, w: p.walk ? 3 : 1.6 })), ...D.metro.stations.map(s => ({ t: norm(s.n) + ' metro station', n: s.n, k: 'Metro', st: s, w: 2.4 })), { t: norm(DCA.name + ' DCA Reagan flights fly departures'), n: DCA.name, k: 'Airport', p: DCA, w: 2.4 }]; }
   async more() {
     return this.loading ||= Promise.all([fetch('data/pois.json').then(r => r.json()), fetch('data/addr.json').then(r => r.json()), fetch('data/addr.bin').then(r => r.arrayBuffer())]).then(([p, a, b]) => {
-      for (const [n, k, x, z, y] of p.items) this.items.push({ t: norm(n), n, k: p.kinds[k], x, z, yaw: y, w: p.kinds[k] === 'Building' || p.kinds[k] === 'Hotel' ? .5 : .3 });
+      for (const [n, k, x, z, y] of p.items) if (p.kinds[k] !== 'Embassy' || !OLD.test(n)) this.items.push({ t: norm(n), n, k: p.kinds[k], x, z, yaw: y, w: p.kinds[k] === 'Building' || p.kinds[k] === 'Hotel' ? .5 : .3 });
       const I = new Int16Array(b), n = I.length / 4; this.A = { num: I.subarray(0, n), x: I.subarray(n, 2 * n), z: I.subarray(2 * n, 3 * n), y: I.subarray(3 * n), st: new Map(a.map(q => [q[0], q])) };
     }).catch(e => console.warn('search', e.message));
   }

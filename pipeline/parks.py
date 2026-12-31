@@ -419,7 +419,7 @@ class Build:
                 seen.append(p); I=[]
                 for o,yaw,l,w in baked(p,k):
                     if near("court",o,6): continue
-                    if k[0]=="T": I.append(dict(t="court",sport="tennis",c=o,yaw=yaw,l=l,w=w,net=True))
+                    if k[0]=="T": s.say(f"city {k} {c['id']}",f"on no surveyed site, so probably in a private garden: no net drawn at ({o[0]:.1f}, {o[1]:.1f})")
                     elif l>=20: F=frame(o,yaw); I.append(dict(t="court",sport="basketball",c=o,yaw=yaw,l=l,w=w,hoops=[[*F(-l/2+1.2,0),yaw],[*F(l/2-1.2,0),yaw+180]]))
                     else: s.say(f"city {k} {c['id']}","half a court or less: the end where the hoop stands is not in the data, none drawn")
                 if I: put(f"court{c['id']}",ce,I)

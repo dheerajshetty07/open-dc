@@ -1,0 +1,18 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import zlib from 'node:zlib';
+import { parseDCB } from '../src/core/dcb.js'; import { lift, arrow, raise, byTile } from '../src/core/humps.js';
+const { humps } = JSON.parse(fs.readFileSync('public/data/humps.json')), T = byTile(humps);
+const tile = k => { const b = zlib.gunzipSync(fs.readFileSync(`public/data/ground/${k}.bin`)); return parseDCB(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+/** highest surface of a layer under a place, by trying every triangle */
+function top(d, pre, x, z) { const P = d.bufs[pre + 'pos']?.array, I = d.bufs[pre + 'idx']?.array, q = d.meta.q; if (!P) return NaN; const X = (x - d.meta.x) / q, Z = (z - d.meta.z) / q; let best = NaN; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 4, b = I[t + 1] * 4, c = I[t + 2] * 4, ax = P[a], az = P[a + 2], ux = P[b] - ax, uz = P[b + 2] - az, vx = P[c] - ax, vz = P[c + 2] - az, D = ux * vz - vx * uz; if (D > -2) continue; const u = ((X - ax) * vz - vx * (Z - az)) / D, v = (ux * (Z - az) - (X - ax) * uz) / D; if (u < -.002 || v < -.002 || u + v > 1.002) continue; const y = (P[a + 1] + u * (P[b + 1] - P[a + 1]) + v * (P[c + 1] - P[a + 1])) * q; if (!(y <= best)) best = y; } return best; }
+test('a hump is smooth, highest in the middle and level at its edges', () => {
+  const h = [0, 0, 1, 0, 4, 2, 4, 4, .09, []]; assert.equal(lift(h, 0, 0), .09); for (const [s, w] of [[2, 0], [-2, 0], [0, 4], [0, -4], [9, 9]]) assert.equal(lift(h, s, w), 0);
+  let m = 0; for (let s = -2; s < 2; s += .01) m = Math.max(m, Math.abs(lift(h, s + .01, 0) - lift(h, s, 0)) / .01); assert.ok(m < .08, 'steepest ' + m); const f = [0, 0, 1, 0, 8, 1.9, 4, 4, .09, []]; assert.equal(lift(f, 1.9, 0), .09);
+});
+test('arrowheads point along the road', () => { const A = arrow([1, 1, 0, 0]), B = arrow([1, -1, 0, 0]); assert.equal(Math.max(...A.map(p => p[0])), .9); assert.ok(A.filter(p => p[0] === .9).every(p => p[1] === 0) && B.filter(p => p[0] === -.9).every(p => p[1] === 0)); assert.equal(arrow([0, 1, 0, 0]).length, 12); });
+test('every hump of the list lies on the road of its tile', () => { assert.ok(humps.length > 330); for (const h of humps) { assert.ok(Math.abs(Math.hypot(h[2], h[3]) - 1) < .001 && h[4] >= 3.4 && h[4] < 9.3 && h[6] + h[7] > 2.4 && h[6] + h[7] < 24, JSON.stringify(h)); } });
+test('the surface of a tile is lifted by the hump, without holes, and nothing else moves', () => {
+  let n = 0; for (const [k, H] of [...T].filter(([k]) => fs.existsSync(`public/data/ground/${k}.bin`)).filter((_, i) => i % 23 === 0)) {
+    const a = tile(k), was = (x, z) => Math.max(...[top(a, '', x, z), top(a, 'd', x, z)].filter(y => y === y)), d = raise(tile(k), H, was), m = d.meta; for (const [pre, v] of [['', 4], ['m', 4]]) { const c = d.bufs[pre + 'pos'].array.length / v; assert.ok(d.bufs[pre + 'idx'].array.every(i => i < c)); assert.equal(d.bufs[pre + 'col'].array.length / 4, c); }
+    for (const h of H) for (let i = 0; i < 60; i++) { const s = (i * .618 % 1 - .5) * (h[4] + 3), w = -h[6] + .3 + (i * .381 % 1) * (h[6] + h[7] - .6), x = h[0] + h[2] * s - h[3] * w, z = h[1] + h[3] * s + h[2] * w; if (Math.abs(x - m.x) > 127.9 || Math.abs(z - m.z) > 127.9 || H.some(o => o !== h && Math.hypot(o[0] - x, o[1] - z) < 12)) continue; const y0 = was(x, z), y1 = Math.max(...[top(d, '', x, z), top(d, 'd', x, z)].filter(y => y === y)); assert.ok(y1 > -1e3, 'hole'); if (Math.abs(s) < h[4] / 2) { if (Math.abs(y1 - y0 - lift(h, s, w)) < .014) n++; } else assert.ok(Math.abs(y1 - y0) < .006, `${k} ${s} ${w} ${y1 - y0}`); } }
+  assert.ok(n > 200, 'checked ' + n);
+});

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { patch, G } from '../core/shading.js';
 import { loadDCB } from '../core/dcb.js';
+import { raise, byTile } from '../core/humps.js';
 import { WU, WATER, WaterMirror } from '../core/reflect.js';
 import { TILE, I0, I1, J0, J1, XMIN, ZMIN, tkey } from '../core/frame.js';
 const NI = I1 - I0, NJ = J1 - J0;
@@ -258,9 +259,11 @@ export default {
   name: 'ground', busy: true, list: [],
   async init(app) {
     this.app = app; const self = this, gm = this.map = new GroundMap(app.renderer); this.mirror = new WaterMirror(app); gm.trees(); const tl = new THREE.TextureLoader(), tx = async (k, u) => { const t = await tl.loadAsync('data/groundfar/' + u); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; GM[k].value = t; gm.dirty = true; }; GM.uMac.value = GM.uCan.value = new THREE.DataTexture(new Uint8Array([128, 100, 0, 255]), 1, 1); GM.uMac.value.needsUpdate = true;
+    const humps = byTile((await fetch('data/humps.json').then(r => r.ok ? r.json() : null).catch(() => null))?.humps || []);
     const maps = Promise.all([tx('uMac', 'macro.webp'), tx('uCan', 'canopy.webp')]).catch(e => console.error('ground maps', e));
     this.layer = app.tiles.register({ name: 'ground', dir: 'ground', radius: 620, build(d, i, j, group) {
-      const m = d.meta, nav = new Nav(d, ''), add = (pre, mt, y0, y1) => { const g = geo(d, pre, y0, y1); if (!g) return null; const o = new THREE.Mesh(g, mt); o.position.set(m.x, 0, m.z); o.scale.setScalar(m.q); group.add(o); return o; };
+      const m = d.meta, hp = humps.get(tkey(i, j)); if (hp) { const a = new Nav(d, ''), e = d.bufs.didx && new Nav(d, 'd'); raise(d, hp, (x, z) => { const y = a.y(x, z, 1e9), w = e ? e.y(x, z, 1e9) : NaN; return w === w && !(y > w) ? w : y === y ? y : app.terrainY(x, z); }); }
+      const nav = new Nav(d, ''), add = (pre, mt, y0, y1) => { const g = geo(d, pre, y0, y1); if (!g) return null; const o = new THREE.Mesh(g, mt); o.position.set(m.x, 0, m.z); o.scale.setScalar(m.q); group.add(o); return o; };
       const main = add('', groundMaterial(), m.y0 - 1, m.y1 + 1); if (main) gm.add(tkey(i, j), main); const dk = add('d', groundMaterial(), m.y0 - 1, m.y1 + 2); if (dk) app.shadow.add(dk); const mk = add('m', markMaterial(), m.y0 - 1, m.y1 + 1); if (mk) mk.renderOrder = 1;
       self.mask(i, j, 255); if (d.bufs.wall) app.colliders.add('ground:' + tkey(i, j), { segs: d.bufs.wall.array }); return { nav, deck: dk ? new Nav(d, 'd') : null, wet: waterIn(d) };
     }, unload(r) { gm.remove(tkey(r.i, r.j)); app.colliders.remove('ground:' + tkey(r.i, r.j)); self.mask(r.i, r.j, 0); } });

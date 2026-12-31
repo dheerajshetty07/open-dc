@@ -54,10 +54,9 @@ export function build(k) {
     k.mat('seam', '#b9bfbe').at(0, 10.2, 0, () => k.dome(6.4, 2.6, { seg: 48, ribs: 12 }));
     if (L < 2) { k.mat('water').cylinder(3.2, .12, { y: .9, seg: 32 }); k.mat('granite', '#8e8b84').lathe([[3.4, .9], [3.4, 1.2], [3.15, 1.2], [3.15, .9]], { seg: 32 }); k.light(0, 7, 0, { r: 12 }); }
   });
-  // ---- signage and flags on Pennsylvania Avenue
+  // ---- signage on Pennsylvania Avenue
   const a = Math.atan2(-(south(-4.2) - south(-58.7)), 54.5);
   k.at(-34, 0, south(-34) + .35, a, () => { k.at(0, 5.7, 0, () => { k.text('CANADA', { size: 1.0, color: '#4a463c', spacing: .3 }); }); });
-  k.at(-22, 0, south(-22) + 4, () => k.flag(13)); k.at(-46, 0, south(-46) + 4, () => k.flag(13, { kind: 'us' }));
-  // Canadian flag at the court (maple leaf red field)
-  k.at(-2, 0, -12, () => { k.mat('paint', '#d9d9d6').cylinder(.09, 14, { r2: .06, seg: 8 }); k.mat('cloth', '#c8102e').solid(false); k.box(.75, 1.6, .05, .45, 12.2, 0); k.box(.75, 1.6, .05, 2.75, 12.2, 0); k.mat('cloth', '#f2efe8'); k.box(1.55, 1.6, .05, 1.6, 12.2, 0); k.mat('cloth', '#c8102e'); for (const s of [1, -1]) { k.poly([[1.6, 12.45, s * .04], [1.6 + s * .5, 13.0, s * .04], [1.6, 13.6, s * .04], [1.6 - s * .5, 13.0, s * .04]]); } });
+  // the aerial of 2025 and a photo of April 2026 show one flagpole, on the roof at the south-east end, and none on the avenue. The small flags along the parapet are left out.
+  k.at(-20.6, 21.4, 17.9, () => k.flag(7, { w: 2.6, kind: 'ca' }));
 }

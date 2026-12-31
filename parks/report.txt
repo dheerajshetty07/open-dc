@@ -1,4 +1,4 @@
-Written by pipeline/parks.py build: 609 checked sites, 367 automatic entries.
+Written by pipeline/parks.py build: 609 checked sites, 362 automatic entries.
 alethia_tanner_dog_park: gate at [2975.0,-2549.4] moved 0.6 m along the fence: a side fence stood in the opening
 alethia_tanner_park: not drawn: tall steel portal frame over the plaza, open rectangle standing on two concrete feet
 auto_n10608065530: gate at [3372.9,1236.7] moved 0.7 m along the fence, to where the footway passes
@@ -55,6 +55,12 @@ bruce_monroe: a footway crosses the chainlink at [964.4,-4328.7]: gap of 2.1 m l
 bruce_monroe: not drawn: concrete steps with railings, main entrance from Irving Street
 canal_park: not drawn: red curved bench
 childcare_moat_nw: not checked, its 4 items are not drawn
+city Tennis Court 1058: on no surveyed site, so probably in a private garden: no net drawn at (-2425.1, -3303.5)
+city Tennis Court 1058: on no surveyed site, so probably in a private garden: no net drawn at (-2425.7, -3322.1)
+city Tennis Court 699: on no surveyed site, so probably in a private garden: no net drawn at (-1361.5, -2787.3)
+city Tennis Court 769: on no surveyed site, so probably in a private garden: no net drawn at (-2133.5, -1850.3)
+city Tennis Court 968: on no surveyed site, so probably in a private garden: no net drawn at (-2243.5, -2406.2)
+city Tennis Court 969: on no surveyed site, so probably in a private garden: no net drawn at (-2556.2, -2461.0)
 common_good_farm: not drawn: plastic greenhouse tunnel
 east_potomac_mini_golf: a footway crosses the iron at [771.8,1505.0]: gap of 2.0 m left, a gate may belong there
 east_potomac_mini_golf: a footway crosses the iron at [792.8,1532.2]: gap of 2.0 m left, a gate may belong there
@@ -174,7 +180,6 @@ the_yards_park: a road crosses the stone at [2998.1,1810.0]: gap of 3.2 m left, 
 the_yards_park: not drawn: 15 round white stepping stones, 1.3 m, in the canal basin
 the_yards_park: not drawn: the canal basin: already water in the city data
 thirteenth_st_garden: gate at [4082.4,468.8] moved 1.2 m along the fence, to where the footway passes
-tile -10_-14: is not on the map: items dropped
 tile 16_1: is not on the map: items dropped
 tile 3_-18: is not on the map: items dropped
 triangle_playground_d_12: gate at [3817.9,-859.8] moved 1.4 m along the fence, to where the footway passes
