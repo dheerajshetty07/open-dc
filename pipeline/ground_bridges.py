@@ -99,7 +99,7 @@ def cable(r,out,S,D,P,y):
         t=float(np.interp(x,a,m))-.6; hc,hs=W-.25,W*.5; bars(out,W_(x,-hc),W_(x,hc),t,t,.48,.5,6,con); t-=.5; lo=t-.65; f=lambda sx,c,h:[*W_(x+sx*.46,c)[[0]],h,W_(x+sx*.46,c)[1]]; k=np.hypot(.65,hc-hs)
         quads(out,[[f(g,-hc,t),f(g,hc,t),f(g,hs,lo),f(g,-hs,lo)] for g in(-1,1)],[[u[0]*g,0,u[1]*g] for g in(-1,1)],6,con); quads(out,[[f(-1,g*hc,t),f(1,g*hc,t),f(1,g*hs,lo),f(-1,g*hs,lo)] for g in(-1,1)],[[v[0]*g*.65/k,-(hc-hs)/k,v[1]*g*.65/k] for g in(-1,1)],6,con); bars(out,W_(x,-hs),W_(x,hs),lo,lo,.46,lo+1.5,6,con)
 def emit(r,out,i,j):
-    if not hasattr(r,"_br"): r._br=build(r)
+    if not hasattr(r,"_br"): r._br=build(r) if not AREA else {}   # the bridges drawn here all stand downtown
     L=r._br.get((i,j))
     if not L: return
     X=np.array([a[0] for a in L]).reshape(-1,3); N=np.repeat(np.array([a[1] for a in L]),4,0); n=len(L); p=X.reshape(n,4,3); g=np.cross(p[:,1]-p[:,0],p[:,3]-p[:,0]); nn=N[::4]; flip=(g*nn).sum(1)<0; b=np.arange(n)[:,None]*4; t=np.stack([b,b+1,b+3,b+1,b+2,b+3],1)[:,:,0]; t[flip]=t[flip][:,[0,2,1,3,5,4]]; out.add(X,N,np.repeat([a[2] for a in L],4),0,np.repeat(np.array([a[3] for a in L]),4,0),0,t.reshape(-1))

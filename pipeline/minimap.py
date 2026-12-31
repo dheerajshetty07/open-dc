@@ -7,10 +7,10 @@ from PIL import Image, ImageDraw
 from config import *
 C=dict(land='#ece5d6',grass='#ccd6a8',wood='#b4c58e',water='#a3c4d6',road='#ffffff',lot='#f6f1e6',walk='#f3ecdc',cross='#e9e4da',stair='#ddd2bd',field='#bccd96',bld='#cdc1ab',mark='#4a4038',rail='#b5aa98',far='#dbd2c0',sand='#e8dcae',plaza='#e6dcc8')
 RGB={k:tuple(int(v[i:i+2],16) for i in(1,3,5)) for k,v in C.items()}
-OUTD=ROOT/'public'/'ui'/'map'
+OUTD=OUT/'map' if AREA else ROOT/'public'/'ui'/'map'
 def feats(n):
     return json.load(open(RAW/'vec'/f'{n}.json'))['features']
-def rings(g): return [np.array([(x-OX,OY-y) for x,y in np.asarray(r)[:,:2]],np.float32) for r in g.get('rings',[])]
+def rings(g): return [] if not g else [np.array([(x-OX,OY-y) for x,y in np.asarray(r)[:,:2]],np.float32) for r in g.get('rings',[])]
 def osm_rings(e):
     if e['type']=='way' and 'geometry' in e: ws=[e['geometry']]
     elif e['type']=='relation':

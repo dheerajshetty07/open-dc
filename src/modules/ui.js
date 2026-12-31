@@ -10,7 +10,7 @@ import { bearing, placeName, reportUrl, photoUrl, noPhoto, NEAR } from '../ui/sp
 import { DCA, departures, pickRows, PLANE_SVG } from '../ui/airport.js';
 import { nowHour } from '../core/service.js';
 import { sunDir } from '../core/sky.js';
-import { LAT0, LON0, ll } from '../core/frame.js';
+import { LAT0, LON0, ZMIN, ll } from '../core/frame.js';
 const { PI, hypot, min, max, round, floor, atan2, abs, tan } = Math, D2R = PI / 180, SEAS = ['Winter', 'Spring', 'Summer', 'Fall'], WX = { clear: 'Clear', cloud: 'Cloudy', rain: 'Rain', snow: 'Snow' }, ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('odc.' + k); localStorage.setItem('odc.' + k, v); } catch { return null; } };
 const el = (t, a = {}, ...c) => { const [n, ...k] = t.split('.'), e = document.createElement(n || 'div'); if (k.length) e.className = k.join(' '); for (const q in a) { const v = a[q]; if (q.startsWith('on')) e.addEventListener(q.slice(2), v); else if (q === 'html') e.innerHTML = v; else if (v !== undefined && v !== null) e.setAttribute(q, v); } e.append(...c.flat().filter(x => x !== null && x !== undefined)); return e; };
 const clock = h => { let m = round(h * 60) % 1440, H = floor(m / 60); m %= 60; return `${H % 12 || 12}:${String(m).padStart(2, '0')} ${H < 12 ? 'AM' : 'PM'}`; }, dist = m => m < 950 ? `${round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`, sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -140,7 +140,7 @@ const U = { name: 'ui', busy: true, last: 0,
   /** show one tooltip for a few seconds; without t, hide the one shown */
   tip(t) { clearTimeout(this.tpT); this.tpO?.classList.remove('v'); this.tpO = t; if (t?.textContent && !this.open) { t.classList.add('v'); this.tpT = setTimeout(() => this.tip(), 5000); addEventListener('pointerdown', () => this.tip(), { once: true, capture: true }); } },
   async share() { const u = this.link(); history.replaceState(null, '', u.slice(u.indexOf('#'))); const touch = this.app.input?.device === 'touch'; try { if (touch && navigator.share) { await navigator.share({ title: 'Open DC', url: u }); return; } await navigator.clipboard.writeText(u); this.toast('Link copied'); } catch (e) { if (e?.name !== 'AbortError') this.toast('Link is in the address bar'); } },
-  parse(h) { const v = /^#@(.+)$/.exec(h || '')?.[1].split(','); if (!v || !isFinite(v[0]) || !isFinite(v[1])) return null; const [x, z] = ll(+v[1], +v[0]); if (abs(x) > 4200 || abs(z) > 3500) return null; return { x, z, yaw: +v[2] || 0, h: isFinite(v[3]) ? +v[3] : null, s: SEAS.findIndex(n => n.toLowerCase() === v[4]), w: v[5], mode: ['bike', 'car', 'fly'].includes(v[6]) ? v[6] : null, y: +v[7] || 0 }; },
+  parse(h) { const v = /^#@(.+)$/.exec(h || '')?.[1].split(','); if (!v || !isFinite(v[0]) || !isFinite(v[1])) return null; const [x, z] = ll(+v[1], +v[0]); if (abs(x) > 4200 || z < ZMIN - 170 || z > 3500) return null; return { x, z, yaw: +v[2] || 0, h: isFinite(v[3]) ? +v[3] : null, s: SEAS.findIndex(n => n.toLowerCase() === v[4]), w: v[5], mode: ['bike', 'car', 'fly'].includes(v[6]) ? v[6] : null, y: +v[7] || 0 }; },
   apply(s) { if (s.s >= 0) this.app.sky.setSeason(s.s); if (s.h !== null) this.app.sky.setTime(s.h); if (s.w) this.wx.set(s.w, true); },
   async restore(s) { if (this.cvr) this.enter(s); else { this.apply(s); await this.go(s); if (s.mode) this.setMode(s.mode, s); } },
 

@@ -52,7 +52,7 @@ class R:
         for k,g in V["pool"]: add(g,11,"water",(52,112,126),"W","swim")
         for k,g in V["rec"]:
             if k in("Basketball court","Tennis court","Other recreational court"): add(g,26,"court",dict(B=(96,112,98),T=(72,104,122),O=(112,104,96))[k[0]],"G","rec")
-            elif k=="Track": add(g,27,"court",(142,74,62),"G","rec")
+            elif k=="Track": import ground_marks_howard as hw; add(g,27,"court",hw.TRACK if hw.near(g) else (142,74,62),"G","rec")
             elif k in("Football field","Soccer field"): add(g,25,"grass",(0,0,0),"G","rec")
         for t,g in V["land"]:
             lu=t.get("landuse"); na=t.get("natural"); le=t.get("leisure"); su=t.get("surface")

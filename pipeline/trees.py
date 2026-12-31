@@ -23,7 +23,7 @@ def rings(n):
         r=[q for q in (f['g'] or {}).get('rings',[]) if len(q)>3]
         if r: yield {'type':'Polygon','coordinates':r}
 # rectangles where the LiDAR was flattened (White House, Capitol), local metres x0,z0,x1,z1, and areas with no LiDAR at all (Arlington side)
-BLANK=[(XMIN+736*4,ZMIN+531*4,XMIN+870*4,ZMIN+667*4),(XMIN+1263*4,ZMIN+681*4,XMIN+1527*4,ZMIN+957*4),(XMIN,ZMIN+714*4,XMIN+148*4,ZMAX),(XMIN,ZMIN+1115*4,XMIN+348*4,ZMAX)]
+BLANK=[(XMIN+736*4,ZMIN+531*4,XMIN+870*4,ZMIN+667*4),(XMIN+1263*4,ZMIN+681*4,XMIN+1527*4,ZMIN+957*4),(XMIN,ZMIN+714*4,XMIN+148*4,ZMAX),(XMIN,ZMIN+1115*4,XMIN+348*4,ZMAX)] if not AREA else []
 def masks():
     p=TMP/'mask.npy'
     if p.exists(): return np.load(p,mmap_mode='r')
@@ -57,7 +57,7 @@ def train(S):
         x,z=ll(lo,la); h,o,m=S.win(int((z-ZMIN)/R)-400,int((x-XMIN)/R)-500,800,1000); y=ndi.gaussian_filter(np.clip(clean(h,m),0,18),2); F=ofeat(o); k=((m&(B_BLD|B_WAT|B_BR))==0); k[::1,::2]=False; f=F[k].astype('f8'); A=A+f.T@f; b=b+f.T@y[k]
     c=np.linalg.solve(A+np.eye(len(b))*1e-2,b); np.save(p,c); return c
 def crowns():
-    TMP.mkdir(exist_ok=True); S=Src(); C=train(S); u=[f for f in feats('ufa')]; up=np.array([loc(f['g']['x'],f['g']['y']) for f in u]); uc=((up[:,0]-XMIN)/R).astype(int); ur=((up[:,1]-ZMIN)/R).astype(int)
+    TMP.mkdir(exist_ok=True); S=Src(); C=train(S) if BLANK else None; u=[f for f in feats('ufa')]; up=np.array([loc(f['g']['x'],f['g']['y']) for f in u]); uc=((up[:,0]-XMIN)/R).astype(int); ur=((up[:,1]-ZMIN)/R).astype(int)
     out=[];ulab=np.full(len(u),-1); BS,PD=1024,64; base=0
     for r0 in range(0,H,BS):
         for c0 in range(0,W,BS):
@@ -91,4 +91,5 @@ if __name__=='__main__':
     a=sys.argv[1]
     if a=='crowns': crowns()
     else:
-        import trees_build,metro_trees,tree_fixes; trees_build.build(); metro_trees.main(); tree_fixes.main()
+        import trees_build,metro_trees,tree_fixes; trees_build.build()
+        if not AREA: metro_trees.main(); tree_fixes.main()

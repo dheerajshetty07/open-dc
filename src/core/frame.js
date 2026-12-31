@@ -1,5 +1,7 @@
 // World frame: metres. x = east, y = up (NAVD88), z = south. Origin = Washington Monument (EPSG:26985 396943, 135739).
-export const TILE = 256, I0 = -13, I1 = 16, J0 = -13, J1 = 8;
+export const TILE = 256, I0 = -13, I1 = 16, J0 = -17, J1 = 8;
+/** Is this tile built? The frame is a full rectangle, but north of row -13 only the block around Howard University (columns 3 to 7) is. */
+export const built = (i, j) => i >= I0 && i < I1 && j >= J0 && j < J1 && (j >= -13 || (i >= 3 && i < 8));
 export const XMIN = I0 * TILE, XMAX = I1 * TILE, ZMIN = J0 * TILE, ZMAX = J1 * TILE;
 export const LAT0 = 38.889484, LON0 = -77.035242;
 // Local fit of EPSG:26985 around the origin (error < 1 m inside the map). The pipeline uses pyproj for exact values.

@@ -407,8 +407,8 @@ def tile(ij):
     for x,z,(sid,nm,ux,uz,rs) in mine(BUSFLAGS):
         q=snap(x,z,.38,2.5,.28) or (x,z)
         add("busflag",*q,rot(-ux,-uz),a=text("B:"+nm.replace(":"," ")[:40]+":"+str(sid)+":"+",".join(r.replace(",","") for r in rs)))
-    # hydrants, one per block side
-    for k in ST.query(box(X0,Z0,X0+TILE,Z0+TILE)):
+    # hydrants, one per block side: a rule, not a survey, so tiles added later (DC_AREA) go without
+    for k in ST.query(box(X0,Z0,X0+TILE,Z0+TILE)) if not AREA else ():
         s=D["ways"][k]; Ln=s["g"].length
         if not s["name"] or Ln<38: continue
         p=s["g"].interpolate(11 if hsh(k)<.5 else Ln-11); sd=1 if hsh(k,3)<.5 else -1; n=near(p.x,p.y); u=n[2]; x,z=p.x-u[1]*sd*(s["w"]/2+.75),p.y+u[0]*sd*(s["w"]/2+.75)
@@ -598,7 +598,7 @@ def setup():
     NODES_IN=lambda X,Z: np.nonzero((nx[:,0]>=X)&(nx[:,0]<X+TILE)&(nx[:,1]>=Z)&(nx[:,1]<Z+TILE))[0]
     # food trucks along known vending streets
     want=[("15TH",150,260,-330,150,5),("17TH",-420,-280,-260,260,4),("CONSTITUTION",190,900,-400,-250,5),("MADISON",500,1500,-250,-60,5),("JEFFERSON",350,1500,0,200,5),("K",-460,-250,-1500,-1400,3),("I",-420,-330,-1360,-1260,2),("13TH",420,520,-1420,-1270,3),("7TH",1120,1220,150,620,4),("MARYLAND",900,1700,150,560,3),("4TH",1450,1600,120,480,2),("MASSACHUSETTS",2250,2500,-1050,-800,2),("23RD",-1500,-1250,-1300,-900,2),("NEW JERSEY",2550,2800,1250,1600,2),("14TH",200,330,-1420,-1200,2),("INDEPENDENCE",300,1500,180,300,3),("PENNSYLVANIA",-700,-450,-1200,-900,2),("VERMONT",-50,80,-1450,-1250,2)]
-    f=ROOT/'raw/trees/final.npy'; TREES=np.load(f)[:,:2] if f.exists() else np.zeros((0,2))
+    f=RAW/'trees/final.npy'; TREES=np.load(f)[:,:2] if f.exists() else np.zeros((0,2))
     f=OUT/'cabi.json'; CABI=[r for r in json.loads(f.read_text()) if len(r)>5] if f.exists() else []
     rect_=lambda c,u: LineString([(c[0]-u[0]*4,c[1]-u[1]*4),(c[0]+u[0]*4,c[1]+u[1]*4)]).buffer(1.9)
     TRUCKS=[];CARTS=[];SOUV=[]; Rt=TR["road"]; onr=lambda x,z: len(Rt.query(Point(x,z),predicate="within"))>0

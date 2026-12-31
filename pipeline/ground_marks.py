@@ -263,4 +263,5 @@ def marks(r,i,j,out,dout):
     import ground_marks_chinatown as ct; ct.clear(m,k0); ct.lay(m) # 7th and H Streets NW, traced by hand
     for l,w in getattr(r,"rails",[]): # old streetcar rails in the setts of O and P Streets NW (ground_pave.py)
         if l.intersects(m.box): m.strip(shapely.get_coordinates(shapely.segmentize(l,2.5)),w,"cover",(104,98,92) if w>.06 else (40,38,36),None,.004)
+    import ground_marks_howard as hw; hw.lay(m) # Greene Stadium
     courts(m); return m.done()

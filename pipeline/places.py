@@ -105,7 +105,7 @@ S=[
 ]
 WALKS=[('monuments','Monuments'),('mall','Museums on the Mall'),('hill','Capitol Hill'),('downtown','White House and downtown'),('further','Further out')]
 if __name__=='__main__':
-    li={l['id']:l for l in json.load(open(OUT/'landmarks'/'index.json'))}
+    li={} if AREA else {l['id']:l for l in json.load(open(OUT/'landmarks'/'index.json'))}
     print('surfaces'); walk=[]; road=[]
     for f in feats('sidewalk'):
         if f['a']['DESCRIPTION'].strip() in('Sidewalk',):
@@ -115,6 +115,7 @@ if __name__=='__main__':
     wt=STRtree(walk)
     bl=[]
     for f in feats('buildings'):
+        if not f['g']: continue
         p=Polygon(loca(f['g']['rings'][0])); bl.append(p if p.is_valid else p.buffer(0))
     bt=STRtree(bl)
     holes={}
@@ -198,6 +199,32 @@ if __name__=='__main__':
     parks.sort(key=lambda p:p[1])
     json.dump(dict(names=names,cls=[cls[n] for n in names],lines=lines,ix=ix,parks=parks),open(OUT/'streets.json','w'),separators=(',',':'),default=float)
     print(len(names),'streets',len(lines),'lines',len(ix),'intersections',len(parks),'parks')
+    # ---- addresses: where you stand is the sidewalk in front of the door
+    def addresses():
+        print('addresses'); by=collections.defaultdict(list); low={n.lower():n for n in names}
+        for f in feats('addr'):
+            a=f['a']
+            if not a['ADDRESS_NUMBER'] or not a['STREET_NAME']: continue
+            n=f"{cap(a['STREET_NAME'])} {(a['STREET_TYPE'] or '').title()} {a['QUADRANT'] or ''}".strip()
+            by[low.get(n.lower(),n)].append((int(a['ADDRESS_NUMBER']),f['g']['x']-OX,OY-f['g']['y']))
+        recs=[];ad=[]
+        for n in sorted(by):
+            if n not in idx: continue
+            g=geo[n]; s0=len(recs); done=set()
+            for num,x,z in sorted(by[n]):
+                if num in done or not(XMIN<x<XMAX and ZMIN<z<ZMAX): continue
+                done.add(num); q=nearest_points(g,Point(x,z))[0]; dx,dz=x-q.x,z-q.y; d=math.hypot(dx,dz) or 1
+                if d>140: continue
+                s=None
+                seg=LineString([(q.x,q.y),(x,z)])
+                for k in wt.query(seg,predicate='intersects'):
+                    c=walk[k].intersection(seg).centroid; e=math.hypot(c.x-q.x,c.y-q.y)
+                    if s is None or e<s[2]: s=(c.x,c.y,e)
+                if s is None: s=(q.x+dx/d*min(8,d*.5),q.y+dz/d*min(8,d*.5),0)
+                recs.append((num,round(s[0]*4),round(s[1]*4),round(math.degrees(math.atan2(x-s[0],-(z-s[1])))%360)))
+            if len(recs)>s0: ad.append([idx[n],s0,len(recs)-s0])
+        R=np.array(recs,np.int32); np.concatenate([R[:,k].astype(np.int16) for k in range(4)]).tofile(OUT/'addr.bin'); json.dump(ad,open(OUT/'addr.json','w'),separators=(',',':')); print(len(recs),'addresses',len(ad),'streets')
+    if AREA: addresses(); raise SystemExit # a window of the map (pipeline/grow.py) needs only the streets and house numbers
     # ---- places
     allst=[(l,k) for k,l in enumerate(lines)]; ls=[LineString(np.reshape(l[1:],(-1,2))) for l in lines]; lt=STRtree(ls)
     def across(x,z,far=9):
@@ -277,30 +304,7 @@ if __name__=='__main__':
         if all(math.hypot(x-q[0],z-q[1])>8 for q in F): F.append([round(x),round(z),r])
     json.dump(dict(places=P,walks=W,fountains=F),open(OUT/'places.json','w'),separators=(',',':'),ensure_ascii=False,default=float)
     print(len(P),'places',sum('walk' in p for p in P),'sights',len(F),'fountains')
-    # ---- addresses: where you stand is the sidewalk in front of the door
-    print('addresses'); by=collections.defaultdict(list); low={n.lower():n for n in names}
-    for f in feats('addr'):
-        a=f['a']
-        if not a['ADDRESS_NUMBER'] or not a['STREET_NAME']: continue
-        n=f"{cap(a['STREET_NAME'])} {(a['STREET_TYPE'] or '').title()} {a['QUADRANT'] or ''}".strip()
-        by[low.get(n.lower(),n)].append((int(a['ADDRESS_NUMBER']),f['g']['x']-OX,OY-f['g']['y']))
-    recs=[];ad=[]
-    for n in sorted(by):
-        if n not in idx: continue
-        g=geo[n]; s0=len(recs); done=set()
-        for num,x,z in sorted(by[n]):
-            if num in done or not(XMIN<x<XMAX and ZMIN<z<ZMAX): continue
-            done.add(num); q=nearest_points(g,Point(x,z))[0]; dx,dz=x-q.x,z-q.y; d=math.hypot(dx,dz) or 1
-            if d>140: continue
-            s=None
-            seg=LineString([(q.x,q.y),(x,z)])
-            for k in wt.query(seg,predicate='intersects'):
-                c=walk[k].intersection(seg).centroid; e=math.hypot(c.x-q.x,c.y-q.y)
-                if s is None or e<s[2]: s=(c.x,c.y,e)
-            if s is None: s=(q.x+dx/d*min(8,d*.5),q.y+dz/d*min(8,d*.5),0)
-            recs.append((num,round(s[0]*4),round(s[1]*4),round(math.degrees(math.atan2(x-s[0],-(z-s[1])))%360)))
-        if len(recs)>s0: ad.append([idx[n],s0,len(recs)-s0])
-    R=np.array(recs,np.int32); np.concatenate([R[:,k].astype(np.int16) for k in range(4)]).tofile(OUT/'addr.bin'); json.dump(ad,open(OUT/'addr.json','w'),separators=(',',':')); print(len(recs),'addresses',len(ad),'streets')
+    addresses()
     # ---- shops, food, hotels
     K={'restaurant':'Restaurant','fast_food':'Food','cafe':'Cafe','bar':'Bar','pub':'Bar','theatre':'Theatre','cinema':'Cinema','library':'Library','bank':'Bank','pharmacy':'Pharmacy','university':'University','school':'School','place_of_worship':'Place of worship','embassy':'Embassy','post_office':'Post office','marketplace':'Market','nightclub':'Club','hospital':'Hospital','police':'Police','fire_station':'Fire station'}
     out=[];dup=set(p['name'].lower() for p in P); kinds=[]

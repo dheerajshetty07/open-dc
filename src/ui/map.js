@@ -1,9 +1,10 @@
 // Map data and drawing: raster tiles from pipeline/minimap.py, street names, Metro, sights. One painter serves the corner map and the full map.
 import { Wide, inside, measured, LAND } from './wide.js';
 import { DCA, mark } from './airport.js';
+import { TILE as T, built, I0, I1, J0, J1, XMIN as X0, XMAX, ZMIN as Z0, ZMAX } from '../core/frame.js';
 export const LC = { RD: '#be1337', OR: '#ed8b00', SV: '#919d9d', BL: '#009cde', YL: '#ffd100', GR: '#00a94f' };
 export const FONT = '"Helvetica Neue",Helvetica,"Nimbus Sans",Arimo,Arial,sans-serif';
-const BORDER = '#6b2fa0', T = 256, X0 = -13 * T, Z0 = -13 * T, W = 29 * T, H = 21 * T, dpr = () => Math.min(2, devicePixelRatio || 1);
+const NOTILE = { ok: false }, BORDER = '#6b2fa0', W = XMAX - X0, H = ZMAX - Z0, dpr = () => Math.min(2, devicePixelRatio || 1);
 const AB = { Street: 'St', Avenue: 'Ave', Place: 'Pl', Court: 'Ct', Road: 'Rd', Circle: 'Cir', Drive: 'Dr', Parkway: 'Pkwy', Terrace: 'Ter', Lane: 'Ln', Square: 'Sq', Boulevard: 'Blvd', Freeway: 'Fwy', Expressway: 'Expy', Alley: 'Aly' };
 export const short = n => n.replace(/ (NW|NE|SW|SE)$/, '').replace(/ (\w+)$/, (m, a) => ' ' + (AB[a] || a));
 const SURF = [['road', 255, 255, 255], ['road', 246, 241, 230], ['grass', 204, 214, 168], ['wood', 180, 197, 142], ['grass', 188, 205, 150], ['water', 163, 196, 214], ['walk', 243, 236, 220], ['road', 233, 228, 218], ['stone', 221, 210, 189], ['walk', 236, 229, 214], ['stone', 205, 193, 171], ['stone', 74, 64, 56], ['gravel', 181, 170, 152]];
@@ -27,10 +28,10 @@ export class MapData {
   /** where "Go here" leads for something picked on the map; null if there is nowhere to go. Everything on the map that moves the player asks here. */
   target(h, yaw) { const s = h.l && !h.e ? this.street(h.x, h.z, 300) : null, t = h.l ? h.e ? { x: h.e[0], z: h.e[1], yaw: h.e[2] } : s && { x: s.x, z: s.z, yaw: 0 } : h.sx !== undefined ? { x: h.sx, z: h.sz, yaw: h.yaw } : { x: h.x, z: h.z, yaw: h.yaw ?? yaw }; return t && this.built(t.x, t.z) && (!h.l || this.built(h.x, h.z)) ? t : null; }
   img(src) { const im = new Image(); im.decoding = 'async'; im.onload = () => { im.ok = true; for (const f of this.onload) f(); }; im.src = src; return im; }
-  tile(i, j) { const k = i + '_' + j; let t = this.tiles.get(k); if (!t) { if (this.tiles.size > 260) for (const q of [...this.tiles.keys()].slice(0, 90)) this.tiles.delete(q); this.tiles.set(k, t = this.img(`ui/map/${k}.webp`)); } return t; }
+  tile(i, j) { if (!built(i, j)) return NOTILE; const k = i + '_' + j; let t = this.tiles.get(k); if (!t) { if (this.tiles.size > 260) for (const q of [...this.tiles.keys()].slice(0, 90)) this.tiles.delete(q); this.tiles.set(k, t = this.img(`ui/map/${k}.webp`)); } return t; }
   /** what is underfoot, read from the flat colours of the map */
   surface(x, z) {
-    const i = Math.floor(x / T), j = Math.floor(z / T); if (i < -13 || i > 15 || j < -13 || j > 7) return 'walk'; const t = this.tile(i, j); if (!t.ok) return 'walk'; const c = this.pc ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }); c.drawImage(t, Math.floor((x - i * T) * 2), Math.floor((z - j * T) * 2), 1, 1, 0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; let b = 'walk', e = 1e9; for (const [n, r, g, h] of SURF) { const q = (d[0] - r) ** 2 + (d[1] - g) ** 2 + (d[2] - h) ** 2; if (q < e) { e = q; b = n; } } return b;
+    const i = Math.floor(x / T), j = Math.floor(z / T); if (i < I0 || i >= I1 || j < J0 || j >= J1) return 'walk'; const t = this.tile(i, j); if (!t.ok) return 'walk'; const c = this.pc ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }); c.drawImage(t, Math.floor((x - i * T) * 2), Math.floor((z - j * T) * 2), 1, 1, 0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; let b = 'walk', e = 1e9; for (const [n, r, g, h] of SURF) { const q = (d[0] - r) ** 2 + (d[1] - g) ** 2 + (d[2] - h) ** 2; if (q < e) { e = q; b = n; } } return b;
   }
   /** nearest named street to a point; dir (bearing) prefers the street you face along */
   street(x, z, R = 60, dir) {
@@ -55,7 +56,7 @@ export function paint(g, D, v, w, h, o = {}) {
   g.fillStyle = o.wide ? LAND : '#ece5d6'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; const metres = () => { g.save(); g.translate(px(0), pz(0)); g.scale(v.s, v.s); }; let built;
   if (o.wide) { if (D.wide) { metres(); D.wide.paint(g, v.s, x0, z0, x1, z1); g.restore(); } built = new Path2D(); for (const p of D.outline) { for (let i = 0; i < p.length; i += 2) i ? built.lineTo(px(p[i]), pz(p[i + 1])) : built.moveTo(px(p[0]), pz(p[1])); built.closePath(); } g.save(); g.clip(built, 'evenodd'); }
   if (D.all?.ok) g.drawImage(D.all, px(X0), pz(Z0), W * v.s, H * v.s);
-  if (v.s > .5) { const S = T * v.s; for (let i = Math.max(-13, Math.floor(x0 / T)); i <= Math.min(15, Math.floor(x1 / T)); i++) for (let j = Math.max(-13, Math.floor(z0 / T)); j <= Math.min(7, Math.floor(z1 / T)); j++) { const t = D.tile(i, j); if (t.ok) { const a = Math.round(px(i * T) * 2) / 2, b = Math.round(pz(j * T) * 2) / 2; g.drawImage(t, a, b, Math.round((px(i * T) + S) * 2) / 2 - a, Math.round((pz(j * T) + S) * 2) / 2 - b); } } }
+  if (v.s > .5) { const S = T * v.s; for (let i = Math.max(I0, Math.floor(x0 / T)); i <= Math.min(I1 - 1, Math.floor(x1 / T)); i++) for (let j = Math.max(J0, Math.floor(z0 / T)); j <= Math.min(J1 - 1, Math.floor(z1 / T)); j++) { const t = D.tile(i, j); if (t.ok) { const a = Math.round(px(i * T) * 2) / 2, b = Math.round(pz(j * T) * 2) / 2; g.drawImage(t, a, b, Math.round((px(i * T) + S) * 2) / 2 - a, Math.round((pz(j * T) + S) * 2) / 2 - b); } } }
   if (o.wide) g.restore();
   const taken = [], hit = (cx, cy, hw, hh, a, dry, me) => { const n = Math.max(1, Math.ceil(hw / hh)), c = Math.cos(a), s = Math.sin(a), q = []; for (let i = 0; i <= n; i++) { const t = (i / n * 2 - 1) * (hw - hh * .6); q.push([cx + c * t, cy + s * t, hh, 0]); } for (const p of q) for (const r of taken) { const x = p[0] - r[0], y = p[1] - r[1], d = p[2] + r[2]; if (x * x + y * y < d * d && r[3] !== me) return true; } if (!dry) taken.push(...q); return false; };
   g.lineJoin = g.lineCap = 'round';

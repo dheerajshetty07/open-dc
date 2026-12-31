@@ -66,8 +66,8 @@ def build():
     S=np.array([(q[0],q[1],q[3]) for q in rows]); ts=cKDTree(S[:,:2]); m=at(C[:,0],C[:,1]); fake=notatree(C,at)&~taken; print('not trees',int(fake.sum()))
     def rect(lo1,la1,lo2,la2): a=ll(lo1,la1);c=ll(lo2,la2); return (C[:,0]>a[0])&(C[:,0]<c[0])&(C[:,1]<a[1])&(C[:,1]>c[1])
     mall=rect(-77.0322,38.8883,-77.0127,38.8910); refl=rect(-77.0492,38.8880,-77.0405,38.8906); ell=rect(-77.0395,38.8921,-77.0335,38.8958)
-    basin=Polygon(next([ll(q['lon'],q['lat']) for q in e['geometry']] for e in json.load(open(RAW/'osm/land.json'))['elements'] if e['id']==26755238)).buffer(0)
-    print('basin',basin and basin.area); shapely.prepare(basin); db=shapely.distance(basin,shapely.points(C[:,0],C[:,1])) if basin else np.full(len(C),1e9)
+    basin=None if AREA else Polygon(next([ll(q['lon'],q['lat']) for q in e['geometry']] for e in json.load(open(RAW/'osm/land.json'))['elements'] if e['id']==26755238)).buffer(0)
+    print('basin',basin and basin.area); db=shapely.distance(basin,shapely.points(C[:,0],C[:,1])) if basin else np.full(len(C),1e9)
     order=np.argsort(-C[:,3]); nd,ni=ts.query(C[:,:2]); kd,ki=tk.query(C[:,:2]); ed,ei=te.query(C[:,:2],k=4); cnt=[0]*len(SP); cw=C[:,12]>0
     for i in order:
         if taken[i] or fake[i]: continue
@@ -114,7 +114,7 @@ def build():
     print('known extra',len(rows)-n0)
     # --- Tidal Basin: close the gaps left by the 2024 seawall works with the replanted double row of Yoshinos
     n0=len(rows); A=np.array([q[:4] for q in rows]); t=cKDTree(A[:,:2]); keep=[Point(*ll(-77.0365,38.8816)).buffer(60),Point(*ll(-77.0442,38.8862)).buffer(38),Point(*ll(-77.0361,38.8864)).buffer(26)]
-    for off,step in ((7.5,8.2),(15.5,9.0)):
+    for off,step in ((7.5,8.2),(15.5,9.0)) if basin else ():
         ln=basin.simplify(1.5).buffer(off).exterior; new=[]
         for s in np.arange(0,ln.length,step):
             p=ln.interpolate(s); x,z=p.x+rng.normal(0,.5),p.y+rng.normal(0,.5); mm=at(np.array([x]),np.array([z]))[0]
@@ -139,7 +139,9 @@ def build():
     pos=np.column_stack([q(A[:,0]-XMIN,.125,65535),q(A[:,1]-ZMIN,.125,65535)]).astype('u2')
     dim=np.column_stack([q(A[:,2],.2),q(A[:,3],.1),q(A[:,4]/2,1),A[:,5]]).astype('u1')
     ext=np.column_stack([rng.integers(0,256,len(A)),A[:,6]+A[:,7]*2,A[:,8]/math.pi*255,q(A[:,9],.2,15)*16+q(A[:,10],.2,15)]).astype('u1')
-    dcb.write(OUT/'trees/trees.bin',dict(n=len(A),tiles=tiles,x0=XMIN,z0=ZMIN,species=SP),dict(pos=pos,dim=dim,ext=ext)); np.save(TMP/'final.npy',A); planting(rng); print((OUT/'trees/trees.bin').stat().st_size)
+    dcb.write(OUT/'trees/trees.bin',dict(n=len(A),tiles=tiles,x0=XMIN,z0=ZMIN,species=SP),dict(pos=pos,dim=dim,ext=ext)); np.save(TMP/'final.npy',A)
+    if not AREA: planting(rng)
+    print((OUT/'trees/trees.bin').stat().st_size)
 def planting(rng):
     E=json.load(open(RAW/'osm/land.json'))['elements']; hed=[];beds=[]; M=masks()
     fl=[]

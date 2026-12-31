@@ -52,7 +52,7 @@ def build():
         if p is None or "hidden" in d: continue
         (cw if d=="crosswalk" else st if d=="stairs" else sw).append(p)
     D["sw"],D["cw"],D["st"]=sw,cw,st
-    D["bld"]=[p for p in (polyg(f["g"]) for f in F("buildings")) if p is not None]
+    D["bld"]=[p for p in (polyg(f["g"]) for f in F("buildings") if f["g"]) if p is not None]
     D["water"]=[p for p in (polyg(f["g"]) for f in F("water") if "rings" in f["g"]) if p is not None]
     sb=[]
     for f in F("subblock"):
