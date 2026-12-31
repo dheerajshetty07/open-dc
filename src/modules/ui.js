@@ -8,6 +8,7 @@ import { CSS } from '../ui/style.js';
 import { flight, START } from '../ui/cover.js';
 import { bearing, placeName, reportUrl, photoUrl, noPhoto, NEAR } from '../ui/spot.js';
 import { DCA, departures, pickRows, PLANE_SVG } from '../ui/airport.js';
+import { trails } from '../ui/trails.js';
 import { nowHour } from '../core/service.js';
 import { sunDir } from '../core/sky.js';
 import { LAT0, LON0, ZMIN, ll } from '../core/frame.js';
@@ -23,7 +24,7 @@ const U = { name: 'ui', busy: true, last: 0,
     this.app = app; app.ui = this; const q = app.params; this.hidden = app.shot && !q.has('ui'); this.wx = new Weather(app); if (q.has('wet') && !q.has('w')) this.wx.hold = true; if (q.has('w')) { if (q.get('w') === 'snow') app.sky.setSeason(0); this.wx.set(q.get('w'), true); }
     document.head.append(el('style', { html: CSS })); this.root = document.getElementById('ui') || document.body.appendChild(el('div', { id: 'ui' })); if (this.hidden) { this.root.style.display = 'none'; this.busy = false; }
     this.stamps = JSON.parse(ls('stamps') || '{}'); this.walk = ls('walk') || 'monuments'; this.dwell = {}; this.fadeT = 0; this.tilt = 0;
-    const D = this.D = await new MapData().load().catch(e => { console.error('map data', e.message); return null; }); if (!D) { this.busy = false; return; } app.places = D; this.landmarks(); this.search = new Search(D); this.build(); this.keys();
+    const D = this.D = await new MapData().load().catch(e => { console.error('map data', e.message); return null; }); if (!D) { this.busy = false; return; } app.places = D; this.landmarks(); this.search = new Search(D); this.build(); this.keys(); this.trails = await trails(this, { el, dist, icon: ICON.x });
     app.on('prompt', p => this.prompt(p)); app.on('mode', m => this.mode(m)); app.on('touch', () => this.root.classList.add('touch')); app.on('quality', () => { if (this.open === 'set') this.sheet('set', true); });
     const at = this.parse(location.hash) || null; addEventListener('hashchange', () => { const s = this.parse(location.hash); if (s) this.restore(s); });
     if (!this.hidden) { if (at && !q.has('p')) { this.entered = true; this.apply(at); app.player?.teleport(at.x, at.z, at.yaw * D2R, at.mode ? undefined : at.y || undefined); if (at.mode) app.on('ready', () => this.setMode(at.mode, at)); } else if (q.get('ui') === 'title' || (!q.has('p') && !q.has('cam') && !q.has('ui'))) this.cover(); else this.entered = true; } this.busy = false; this.tick();
@@ -155,9 +156,9 @@ const U = { name: 'ui', busy: true, last: 0,
   update(dt) {
     const A = this.app; this.wx && !this.wx.hold && this.wx.update(dt); if (this.fd) { const f = this.fd; f.t += dt; const k = min(1, f.t / f.s); this.fadeV = f.from + (f.to - f.from) * k * k * (3 - 2 * k); if (k >= 1) { this.fd = null; f.r(); } } if (this.fadeV !== undefined) A.post.grade.u.fade.value = this.fadeV; if (this.flight) this.fadeV = max(this.fd ? this.fadeV : 0, this.flight(dt));
     if (this.hidden || !this.D) return; if (this.flight || !this.entered) return; if (A.photo) { A.photoFov = 2 * atan2(12, this.f) / D2R; if (this.tilt) A.camera.rotateZ(this.tilt * D2R); return; }
-    this.last += dt; if (this.last > .2) { this.tick(); this.sights(this.last); this.last = 0; if (this.kh && this.khT !== undefined) { const I = A.input; this.khT += (I?.move.x || I?.move.y) ? 1 : .2; if ((this.khT > 6 && (I?.move.x || I?.move.y)) || this.khT > 25 || I?.device === 'touch') { this.kh.style.opacity = 0; this.khT = undefined; } } }
+    this.last += dt; if (this.last > .2) { this.tick(); this.trails?.tick(this.pos()); this.sights(this.last); this.last = 0; if (this.kh && this.khT !== undefined) { const I = A.input; this.khT += (I?.move.x || I?.move.y) ? 1 : .2; if ((this.khT > 6 && (I?.move.x || I?.move.y)) || this.khT > 25 || I?.device === 'touch') { this.kh.style.opacity = 0; this.khT = undefined; } } }
     if (this.ffb) { const s = A.player?.skipper?.() ? '' : 'none'; if (this.ffb.style.display !== s) this.ffb.style.display = s; }
-    if (this.open === 'map') return; const p = this.pos(), m = A.player?.mode, v = innerWidth < 720 ? .82 : 1; this.mini.draw(p, dt, { scale: (m === 'fly' || m === 'car' ? .36 : m === 'bike' ? .48 : .66) * v, places: this.mk ||= this.D.places.filter(q => q.walk).map(q => ({ ...q, s: SHORT[q.id] })), routes: this.nxt ? this.routes().slice(-1) : [], next: this.nxt });
+    if (this.open === 'map') return; const p = this.pos(), m = A.player?.mode, v = innerWidth < 720 ? .82 : 1; this.mini.draw(p, dt, { scale: (m === 'fly' || m === 'car' ? .36 : m === 'bike' ? .48 : .66) * v, places: this.mk ||= this.D.places.filter(q => q.walk).map(q => ({ ...q, s: SHORT[q.id] })), routes: this.trails?.on ? this.routes() : this.nxt ? this.routes().slice(-1) : [], next: this.nxt });
     if (this.open === 'day' && A.timeSpeed && (this.dt = (this.dt || 0) + dt) > .5) { this.dt = 0; this.redial(); }
   },
 };

@@ -241,6 +241,7 @@ def tile(ij):
         if r: n=near(*r); add("lift",*r,rot(*toroad(n)) if n else 0); e["ok"]=1
     # shelters
     for x,z,a in mine(D["shelter"]):
+        if 700000<(a.get("Site_Code") or 0)<800000: continue  # the city lists its heritage trail signs in this layer too, see trails.mjs
         n=near(x,z)
         if not n: continue
         q=snap(x,z,.95,5,1.0)
