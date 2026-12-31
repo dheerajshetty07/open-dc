@@ -180,7 +180,7 @@ class Player {
   fly(dt, I) {
     const p = this.pos, v = this.vel, P = this.phys, cp = cos(this.pitch), f = T.a.set(sin(this.yaw) * cp, sin(this.pitch), -cos(this.yaw) * cp), g = this.app.groundY(p.x, p.z), alt = max(0, p.y - g), sp = (I.run ? 62 : 15) * this.boost * (1 + min(3, alt / 160)); const tx = (f.x * I.move.y + cos(this.yaw) * I.move.x) * sp, tz = (f.z * I.move.y + sin(this.yaw) * I.move.x) * sp, ty = f.y * I.move.y * sp + clamp(I.up, -1, 1) * sp * .6, e = k(I.move.x || I.move.y || I.up ? 2.6 : 2.0, dt); v.x += (tx - v.x) * e; v.y += (ty - v.y) * e; v.z += (tz - v.z) * e; const n = max(1, Math.ceil(v.length() * dt / .35)), h = dt / n;
     for (let i = 0; i < n; i++) { p.addScaledVector(v, h); if (alt < 120 || P.soups.size) { const q = T.b.set(p.x, p.y - .45, p.z); if (P.push(q, .45, .9, 0, 2)) { p.x = q.x; p.z = q.z; const d = v.x * P.hx + v.z * P.hz; if (d < 0) { v.x -= P.hx * d; v.z -= P.hz * d; } } const s = P.support(p.x, p.z, p.y - .5, .3, .5, 1.2); if (s.y > p.y - .7 && s.y < p.y + 1) { p.y = s.y + .7; v.y = max(0, v.y); } } }
-    p.y = clamp(p.y, max(g + .5, -5), 2600); const B = 4300; p.x = clamp(p.x, -B, B); p.z = clamp(p.z, -B, B * .8); this.heading = this.yaw; this.bank = lerp(this.bank || 0, clamp(-I.move.x * .06 - I.look.x * .6, -.14, .14) * clamp(v.length() / 15), k(4, dt)); this.grounded = false;
+    p.y = clamp(p.y, max(g + .5, -5), 2600); const B = 4300; p.x = clamp(p.x, -B, B); p.z = clamp(p.z, -B, 5900); this.heading = this.yaw; this.bank = lerp(this.bank || 0, clamp(-I.move.x * .06 - I.look.x * .6, -.14, .14) * clamp(v.length() / 15), k(4, dt)); this.grounded = false;
   }
 
   // ---------------------------------------------------------------- camera

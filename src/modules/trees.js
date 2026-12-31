@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { G } from '../core/shading.js';
 import { loadDCB } from '../core/dcb.js';
+import { loadTrees } from '../core/treedata.js';
 import { TILE } from '../core/frame.js';
 import { leafAtlas } from './trees/atlas.js';
 import { treeGeometry } from './trees/mesh.js';
@@ -20,7 +21,7 @@ export default {
   setSurface(v) { this.hidden = !v; if (this.root) this.root.visible = v; for (const b of this.shAll || []) if (b.mesh) b.mesh.visible = v && b.n > 0; },
   async init(app) {
     this.app = app; const root = this.root = new THREE.Group(); root.name = 'trees'; app.scene.add(root); 
-    const load = loadDCB('data/trees/trees.bin'), M = await loadDCB('data/trees/models.bin'), tier = app.quality.name; app.renderer.getContext(); const at = leafAtlas(app.renderer, tier); U.uLeaf.value = at.textures[0]; U.uLeafN.value = at.textures[1]; U.uHard.value = app.quality.msaa ? 0 : 1; setSeason(G.uSeason.value); this.season = G.uSeason.value;
+    const load = loadTrees(), M = await loadDCB('data/trees/models.bin'), tier = app.quality.name; app.renderer.getContext(); const at = leafAtlas(app.renderer, tier); U.uLeaf.value = at.textures[0]; U.uLeafN.value = at.textures[1]; U.uHard.value = app.quality.msaa ? 0 : 1; setSeason(G.uSeason.value); this.season = G.uSeason.value;
     const near = meshMaterial(0), mid = meshMaterial(1), dm = depthMat(); this.B = []; this.shN = []; this.shM = []; this.geo = [];
     for (const m of M.meta.trees) { const ga = treeGeometry(M, m, 0), gb = treeGeometry(M, m, 1); this.geo.push({ a: ga, H: m.H, W: m.W, trunk: m.trunk }); this.B.push(new Bucket(app, ga, near, root), new Bucket(app, gb, mid, root)); this.shN.push(new Bucket(app, ga, null, null, dm)); this.shM.push(new Bucket(app, gb, null, null, dm)); }
     this.shAll = [...this.shN, ...this.shM]; this.px = tier === 'low' ? 96 : tier === 'medium' ? 128 : 160; this.bake();

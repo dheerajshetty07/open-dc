@@ -1,15 +1,16 @@
-// Jets on the river approach to National, Marine helicopters, geese in flight. Everything is a function of the clock.
+// The planes of one real day at National Airport (planes.js), Marine helicopters, geese in flight. Everything is a function of the clock.
 import { G } from '../../core/shading.js';
-import { Pool, Path, place } from './kit.js';
-import { jet, helo, shift, JET, HEL, LIV } from './aircraft.js';
+import { ATL, Pool, Path, place } from './kit.js';
+import { Color } from 'three';
+import { service } from '../../core/service.js';
+import { helo } from './aircraft.js';
+import { Day, TYPE, LINE, CODES, CELL, plane } from './planes.js';
 import { gooseFly } from './small.js';
 const { sin, cos, abs, min, max, floor, PI, hypot, atan2, exp } = Math, ss = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, h1 = n => { const s = sin(n * 127.1 + 311.7) * 43758.5453; return s - floor(s); };
-// the Potomac from Chain Bridge to the threshold of runway 19: aircraft may not enter the prohibited area over the Mall, so they bend with the river
-const RIVER = [[-11800, -8600], [-9200, -6500], [-7300, -4700], [-6000, -2900], [-4700, -1900], [-3300, -1250], [-2450, -560], [-1850, 150], [-1280, 830], [-790, 1500], [-440, 2300], [-215, 3107], [-285, 5327]];
-const TH = 3107; // threshold z
+// the published River Visual approach to runway 19 keeps to the Potomac, clear of the prohibited area over the Mall. Its line here follows the middle of the river down to the runway's own line
+const RIVER = [[-11800, -8600], [-9200, -6500], [-7300, -4700], [-6000, -2900], [-4700, -1900], [-3300, -1250], [-2450, -560], [-1850, 150], [-1290, 820], [-870, 1410], [-570, 1880]];
 export class Sky {
-  constructor(app) { this.app = app; this.body = new Pool(app, 'jet', m => jet(m, 'body'), 6); this.fin = new Pool(app, 'jetfin', m => jet(m, 'fin'), 6); this.hel = new Pool(app, 'helo', helo, 4, { shadow: 2 }); this.gf = new Pool(app, 'goosefly', gooseFly, 40); this.o = []; this.q = [0, 0, 0]; this.sh = LIV.map((_, i) => shift(i)); this.near = null;
-    const P = new Path(RIVER.map(([x, z]) => [x, 0, z]), 25); let s = 0; for (let i = 0; i <= P.n; i++) if (P.Z[i] >= TH) { s = i * P.step; break; } this.th = s; this.P = P;
+  constructor(app) { this.app = app; this.kind = {}; this.tint = CODES.map(k => new Color(LINE[k][1])); this.shift = 0; fetch('data/flights.json').then(r => r.ok ? r.json() : null).then(J => { if (J) { this.day = new Day(J, RIVER); this.ry = [app.terrainY(...J.th), app.terrainY(...J.end)]; this.seek?.(); } }).catch(() => {}); this.hel = new Pool(app, 'helo', helo, 4, { shadow: 2 }); this.gf = new Pool(app, 'goosefly', gooseFly, 40); this.o = []; this.q = [0, 0, 0]; this.near = null; this.show = null; this.w = [];
     // helicopters: in over the Anacostia and the Tidal Basin, past the Monument, down on the South Lawn, and out again; or straight along the river
     this.lawn = [-116, -826]; const y0 = app.terrainY(...this.lawn); this.lz = y0; this.yawL = PI / 2; // parked broadside to the house, nose to the east
     this.H = { in: new Path([[2600, 95, 4200], [1500, 95, 2900], [420, 92, 1900], [-230, 88, 1150], [-420, 84, 520], [-330, 74, 60], [-205, 58, -330], [-150, 36, -590], [-122, 13, -765], [-116, 0, -826]].map(([x, y, z]) => [x, y0 + y, z]), 6), out: new Path([[-116, 0, -826], [-117, 9, -822], [-128, 34, -770], [-170, 58, -640], [-255, 74, -330], [-395, 86, 90], [-440, 92, 560], [-150, 95, 1250], [500, 95, 1950], [1500, 95, 2900], [2600, 95, 4200]].map(([x, y, z]) => [x, y0 + y, z]), 6), wave: new Path([[2600, 100, 4200], [1500, 100, 2900], [420, 98, 1900], [-230, 95, 1150], [-430, 92, 520], [-420, 90, 60], [-560, 88, -260], [-1050, 86, -330], [-1700, 84, 60], [-1500, 84, 700], [-700, 88, 1500], [300, 92, 2300], [1500, 95, 3300], [2600, 95, 4600]].map(([x, y, z]) => [x, y + 6, z]), 10), river: new Path([[-7200, 105, -4700], [-4700, 100, -1850], [-3300, 96, -1200], [-2450, 90, -520], [-1800, 84, 170], [-1230, 80, 870], [-640, 80, 1560], [150, 80, 2300], [1100, 84, 3300], [2600, 90, 4600]], 12) }; this.hq = [];
@@ -17,19 +18,15 @@ export class Sky {
   /** distance along a helicopter path after t seconds */
   sAt(p, t) { const T = p.T; if (t <= 0) return 0; if (t >= p.dur) return p.L; let a = 0, b = T.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; } return (a + (t - T[a]) / (T[b] - T[a])) * p.step; }
   // ---------------------------------------------------------------- jets
-  slot(k) { const hr = this.app.sky.hour, quiet = hr > .5 && hr < 5.2, j = h1(k + 3.3); return { t0: k * 132 + j * 34, arr: h1(floor(k / 9) + .71) < .56, liv: j < .52 ? 0 : j < .70 ? 1 : j < .86 ? 2 : 3, s: [1, .985, .80, .80, 1.06][floor(h1(k + 9.1) * 5)], seed: h1(k + 5.7), on: !quiet || h1(k + 1.9) < .2 }; }
   jets(T, F, glow, on) {
-    const B = this.body, V = this.fin, P = this.P, o = this.o, c = F.p; let best = 1e9; this.near = null; B.begin(); V.begin(); const k1 = floor(T / 132);
-    for (let k = k1 - 2; k <= k1; k++) { const f = this.slot(k), t = T - f.t0; if (!f.on || t < 0) continue; let s, y, pitch, gear = 1, w = 30, v = 69;
-      if (f.arr) { s = v * t; const d = this.th - s; if (d < 0) { const r = -d; v = 66; s = this.th + r; if (r > 1750) continue; y = max(4.2, 15 + d * .05235); if (r > 330) { const u = t - (this.th + 330) / 69; s = this.th + 330 + (u < 30 ? 66 * u - u * u * 1.08 : 1000); } pitch = r < 260 ? .055 : .055 * (1 - ss(260, 480, r)); } else { y = min(900, 15 + d * .05235); pitch = .045 + sin(T * .21 + k) * .006; } gear = d < 5200 ? 1 : 0; }
-      else { const R = P.L - 150, a = 2.3, tr = 34; if (t > 190) continue; const run = t < tr ? .5 * a * t * t : .5 * a * tr * tr + (t - tr) * 80; s = R - run; if (s < 60) continue; const u = max(0, run - .5 * a * tr * tr); y = 4.2 + (u < 260 ? u * u * .00022 : 14.9 + (u - 260) * .125); y = min(y, 1500); pitch = .16 * ss(-60, 200, run - .5 * a * tr * tr + 40) * (t > tr - 3 ? 1 : 0); gear = u < 420 ? 1 : 0; }
-      P.at(s, o, w); let yaw = o[3], kv = o[5]; if (!f.arr) { yaw += PI; } const bank = max(-.45, min(.45, kv * 70 * 70 / 9.81 * (f.arr ? 1 : -1))); const roll = -bank; // turning towards +yaw (left of travel is +x): left wing drops
-      const x = o[0], z = o[2], d = hypot(x - c.x, y - c.y, z - c.z); if (d < best) { best = d; this.near = [x, y, z, d, f.arr ? .8 : 1.25]; }
-      if (d > 8600 || !F.see(x, y, z, 24)) continue; const S = this.sh[f.liv], q = { s: f.s, on: 1, seed: f.seed, aux: gear, u: S.f[0], v: S.f[1] }; B.put(null, x, y, z, yaw, pitch, roll, q); V.put(null, x, y, z, yaw, pitch, roll, { s: f.s, on: 1, seed: f.seed, u: S.t[0], v: S.t[1] });
-      // lights: seen for kilometres, by day only the landing lights
-      const day = 1 - on, L = (a, b, e, r, g, bl, sz) => { place(this.q, x, y, z, yaw, pitch, roll, a * f.s, b * f.s, e * f.s); glow.add(this.q, r, g, bl, sz); }; const fx = c.x - x, fy = c.y - y, fz = c.z - z, ahead = (fx * sin(yaw) + fz * cos(yaw)) / d; if (ahead > 0) { const k3 = (.25 + 5 * ahead ** 6) * (1 - .55 * day); L(1.95, -.95, 4.2, 2.4 * k3, 2.3 * k3, 2.0 * k3, 3.6 + 5 * ahead ** 8 * on); L(-1.95, -.95, 4.2, 2.4 * k3, 2.3 * k3, 2.0 * k3, 3.6 + 5 * ahead ** 8 * on); }
-      const st = (T * .95 + f.seed * 7) % 1 < .06 ? 1 : 0; if (st) { L(17.0, .3, -5.9, 9, 9, 9.5, 4.5); L(-17.0, .3, -5.9, 9, 9, 9.5, 4.5); } if ((T * .8 + f.seed * 7) % 1 < .13) { L(0, 2.1, 1, 6, .25, .15, 3.6); L(0, -2.1, .5, 6, .25, .15, 3.6); } if (on > .1) { L(17, .3, -4.3, 2.6 * on, .06, .05, 2.2); L(-17, .3, -4.3, .05, 2.2 * on, .3, 2.2); L(0, 1.2, -21.6, 1.6 * on, 1.6 * on, 1.5 * on, 2); } }
-    B.end(); V.end(); }
+    const K = this.kind, D = this.day, c = F.p, w = this.w; this.near = this.show = null; for (const k in K) K[k].begin(); if (D && !(this.app.timeSpeed > 1)) { let best = 1e9, close = 1e9; const t = (service(this.app).t + this.shift + 86400) % 86400, [a, b] = D.range(t), [y0, y1] = this.ry, z0 = D.J.th[1], z1 = D.J.end[1];
+      for (let i = a; i < b; i++) { if (!D.at(i, t, w)) continue; const [x, h, z, yaw, pitch, roll, gear, loud, st] = w, f = D.J.f[i], k = D.J.kinds[f[2]], S = TYPE[k], y = h + (st === 1 || st === 3 ? y0 + (y1 - y0) * max(0, min(1, (z - z0) / (z1 - z0))) : this.app.groundY(x, z)), d = hypot(x - c.x, y - c.y, z - c.z);
+        if (d / loud < best) { best = d / loud; this.near = [x, y, z, d, loud]; } if (d < close && d < 4500 && st) { close = d; this.show = [i, st]; } if (d > 9500 || !F.see(x, y + 4, z, 28)) continue;
+        const o = CODES.indexOf(f[3]), P = K[k] ||= new Pool(this.app, 'plane' + k, m => plane(m, S), 8, { shadow: 1 }), seed = h1(i + 5.7); P.put(null, x, y, z, yaw, pitch, roll, { on: 1, seed, aux: gear, u: o * CELL / ATL, k: 1, tint: this.tint[o] });
+        // lights: seen for kilometres, by day only the landing lights
+        const M = S.lamp; if (!M) continue; const day = 1 - on, L = (p, sx, r, g, bl, sz) => { place(this.q, x, y, z, yaw, pitch, roll, p[0] * sx, p[1], p[2]); glow.add(this.q, r, g, bl, sz); }, ahead = ((c.x - x) * sin(yaw) + (c.z - z) * cos(yaw)) / d; if (ahead > 0) { const k3 = (.25 + 5 * ahead ** 6) * (1 - .55 * day) * (st ? 1 : .25); for (const s of [1, -1]) L(M.land, s, 2.4 * k3, 2.3 * k3, 2.0 * k3, 3.6 + 5 * ahead ** 8 * on); }
+        if (st && (T * .95 + seed * 7) % 1 < .06) for (const s of [1, -1]) L(M.tip, s, 9, 9, 9.5, 4.5); if ((T * .8 + seed * 7) % 1 < .13) { L(M.top, 1, 6, .25, .15, 3.6); L(M.low, 1, 6, .25, .15, 3.6); } if (on > .1) { L(M.tip, 1, 2.6 * on, .06, .05, 2.2); L(M.tip, -1, .05, 2.2 * on, .3, 2.2); L(M.tail, 1, 1.6 * on, 1.6 * on, 1.5 * on, 2); } } }
+    for (const k in K) K[k].end(); }
   // ---------------------------------------------------------------- helicopters
   heloSlot(k) { const hr = this.app.sky.hour, day = hr > 7 && hr < 21.5; return { t0: k * 460 + 95 + h1(k + 2.2) * 120, lawn: h1(k + 6.4) < .55 && day, n: h1(k + 4.1) < .5 ? 3 : 2 }; }
   helos(T, F, glow, on, dt) {

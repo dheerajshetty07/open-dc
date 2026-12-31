@@ -16,9 +16,9 @@ test('the outline is the edge of the ground tiles (after adding tiles run pipeli
 });
 test('the map leads only to the built area', () => {
   const at = (lon, lat) => { const [x, z] = ll(lon, lat); return D.target({ x, z }, 90); };
-  for (const [n, ...p] of [['Bethesda', -77.0947, 38.9847], ['Arlington', -77.1, 38.88], ['National Airport', -77.0402, 38.8512], ['Anacostia', -76.995, 38.862]]) assert.equal(at(...p), null, n);
-  assert.equal(at(-77.0091, 38.8899).yaw, 90); assert.ok(at(-77.0689, 38.8783), 'Arlington Cemetery is built, though it is in Virginia');
-  for (const s of metro.more) assert.equal(D.target(s), null, s.n);
+  for (const [n, ...p] of [['Bethesda', -77.0947, 38.9847], ['Arlington', -77.1, 38.88], ['Alexandria', -77.055, 38.813], ['Anacostia', -76.995, 38.862]]) assert.equal(at(...p), null, n);
+  assert.equal(at(-77.0091, 38.8899).yaw, 90); assert.ok(at(-77.0689, 38.8783), 'Arlington Cemetery is built, though it is in Virginia'); assert.ok(at(-77.0402, 38.8512), 'so is National Airport');
+  for (const s of metro.more) if (s.n.startsWith('Ronald Reagan')) assert.ok(D.target(s), s.n); else assert.equal(D.target(s), null, s.n);
   for (const s of metro.stations) assert.ok(D.target(s), s.n);
   assert.equal(D.target({ x: 0, z: 0, sx: 9000, sz: 0, yaw: 0 }), null, 'a place inside with its viewpoint outside'); assert.equal(D.target({ name: 'shop', x: -3346, z: -2231 }), null);
 });
