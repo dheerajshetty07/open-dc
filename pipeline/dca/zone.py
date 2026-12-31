@@ -1,6 +1,6 @@
 """outline of the Virginia bank in the present tiles, and their bridge decks"""
 from lib import *; import dcb,pickle; from pathlib import Path; from shapely.geometry import Polygon
-G=PUB/'ground'; L=[];W=[];K=[]
+G=Path('base/ground'); L=[];W=[];K=[]
 for i in range(-6,2):
     for j in range(4,8):
         m,b=dcb.read(G/f'{i}_{j}.bin')
