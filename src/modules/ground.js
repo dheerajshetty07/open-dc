@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { patch, G } from '../core/shading.js';
 import { loadDCB } from '../core/dcb.js';
+import { WU, WATER, WaterMirror } from '../core/reflect.js';
 import { TILE, I0, I1, J0, J1, XMIN, ZMIN, tkey } from '../core/frame.js';
 const NI = I1 - I0, NJ = J1 - J0;
 const VP = 'attribute vec4 aCol;varying vec3 vCol;flat varying vec4 vGM;varying float vAux;', VS = 'vCol=pow(aCol.rgb,vec3(2.2));vGM=vec4(mod(aPosW,64.),cos(aCol.a*3.14159265),sin(aCol.a*3.14159265),floor(aPosW/64.));vAux=aAuxW;';
@@ -35,29 +36,33 @@ vec3 gTurf(vec2 p,vec3 mac,float shade,float wood,out float bare){
 /* mown stripes on the big formal lawns, seen as light and dark by the lean of the grass */
 float gMow(vec2 p,vec2 v){ if(p.y<-330.||p.y>130.||p.x<-560.||p.x>1900.)return 0.; float q=abs(p.y)<62.&&p.x>540.?p.y:p.x*.94+p.y*.34; float t=fract(q/3.4);return (smoothstep(.0,.06,t)-smoothstep(.5,.56,t)-.5)*(q==p.y?v.y:v.x);}
 `;
-const GLSL = TURF+/* glsl */`
+const GLSL = TURF+WATER+/* glsl */`
 varying vec3 vCol;flat varying vec4 vGM;varying float vAux;
-/* water: three octaves of drifting ripples, fresnel sky, sun glitter, shallow edge */
+/* water: broad gusts bend and roughen three trains of ripples, so no repeat lines up. Ripples too small to draw make the mirror duller instead.
+   The idea of wind patches that bend the short waves, and of calmer water early and late, is from Open Cambridge (viewer/memorial-water.mjs); the code is ours. */
 void gWater(vec3 wp,vec3 N,vec3 V,float shore,inout Surf s){
-  vec2 w=wp.xz;float t=uTime,d=length(uCamPos-wp);
-  float still=1.-smoothstep(3.,40.,shore*40.);
-  float a=dcN(w*.018+vec2(t*.0045,t*.003)).g*.55+dcN(w*.061-vec2(t*.010,-t*.007)).g*.24+dcN(w*.27+vec2(-t*.028,t*.019)).g*.055*(1.-smoothstep(60.,240.,d))+dcN(w*.9+vec2(t*.05,t*.04)).r*.012*(1.-smoothstep(12.,60.,d));
-  float calm=smoothstep(.075,.115,s.albedo.g);vec3 Nw=dcBump(N,wp,a*mix(.75,.10,calm)*mix(1.,.10,smoothstep(40.,900.,d)));
-  vec3 R=reflect(-V,Nw);R.y=abs(R.y);float F=.022+.978*pow(1.-clamp(dot(Nw,V),0.,1.),5.);F*=mix(1.,.72,smoothstep(80.,900.,d));
-  float sh=smoothstep(0.,.9,shore);vec3 c=mix(s.albedo*1.55+vec3(.035,.03,.012),s.albedo*.62,sh);
-  c*=.86+.3*dcN(w*.004).g;c*=mix(1.,.42,calm*step(s.albedo.b,.2));
-  vec3 sky=dcSky(R);
+  vec2 w=wp.xz;float t=uTime,d=length(uCamPos-wp),fw=max(length(dFdx(w)),length(dFdy(w)));
+  float calm=smoothstep(.075,.115,s.albedo.g),sh=smoothstep(0.,.9,shore);
+  vec2 g1=textureLod(uNoise,w*.0011+t*vec2(.0008,.0005),2.).rg,g2=textureLod(uNoise,mat2(.80,.60,-.60,.80)*w*.0037+g1*.35-t*vec2(.0016,.0010),2.).rg;
+  float gust=smoothstep(.36,.66,g1.y*.5+g2.y*.5),wind=uWatK.z*(.35+1.1*gust)*mix(.45,1.,sh)*mix(1.,.16,calm);w+=(g2-.5)*9.;
+  vec2 a=texture(uTexN,vec3(mat2(.96,.28,-.28,.96)*w*.83+t*vec2(.071,-.093),23.)).xy-.5,b=texture(uTexN,vec3(mat2(.62,-.78,.78,.62)*w*.057+t*vec2(-.013,.017),23.)).xy-.5,c3=texture(uTexN,vec3(w*.21+t*vec2(.043,.031),23.)).xy-.5;
+  float r1=clamp(1.4-fw*.22,0.,1.),r2=clamp(1.4-fw*1.1,0.,1.),r3=clamp(1.4-fw*4.,0.,1.);
+  vec2 sl=(a*.95*r3+b*.42*r1+c3*.90*r2)*wind;float un=wind*(.006+.010*(1.-r1)+.016*(1.-r2)+.012*(1.-r3));
+  vec3 Nw=normalize(vec3(-sl.x,1.,-sl.y)),R=reflect(-V,Nw);R.y=abs(R.y);
+  float mu=max(dot(Nw,V),0.),F=.02+.98*pow(1.-min(sqrt(mu*mu+un*un*20.),1.),5.);
+  vec3 c=mix(s.albedo*vec3(1.15,.62,.30)+vec3(.014,.013,.004),s.albedo*vec3(.90,.42,.22),sh);
+  c*=.86+.3*g1.x;c*=mix(1.,.42,calm*step(s.albedo.b,.2));
+  vec3 sky=dcSky(vec3(R.x,R.y+un,R.z));if(uWatK.y>.003){float l=un*26.;vec3 q=dcShoreIn(R,l);if(un>.003)q=mix(q,dcShoreIn(vec3(R.x,R.y+un*1.8,R.z),l),.5);sky=mix(sky,q,uWatK.y);} /* seen at a slant, waves pull a reflection out into upright streaks */
   if(calm>.5&&wp.x<-300.&&wp.x>-1300.&&abs(wp.z)<60.){ /* Reflecting Pool: the Monument, the Memorial and the elms seen in still water */
-    float l2=max(dot(R.xz,R.xz),1e-5),tt=dot(-w,R.xz)/l2,y=wp.y+R.y*tt-10.,la=length(w+R.xz*tt),hw=y<152.?mix(8.4,5.25,y/152.):max(0.,5.25*(1.-(y-152.)/17.));
+    w=wp.xz;float l2=max(dot(R.xz,R.xz),1e-5),tt=dot(-w,R.xz)/l2,y=wp.y+R.y*tt-10.,la=length(w+R.xz*tt),hw=y<152.?mix(8.4,5.25,y/152.):max(0.,5.25*(1.-(y-152.)/17.));
     float tz=((R.z>0.?64.:-52.)-w.y)/(abs(R.z)<1e-4?1e-4:R.z),ty=wp.y+R.y*tz,tx=w.x+R.x*tz;float tr=(1.-smoothstep(-.6,.6,ty-(13.+5.*dcN(vec2(tx*.012,.3)).g+3.*dcN(vec2(tx*.05,.7)).g)))*step(-1300.,tx)*step(tx,-330.);
     vec3 lit=vec3(.80,.77,.70)*(.35+.45*max(uSunDir.y,0.))*mix(uHorizon*1.2+uSunColor*.12,vec3(1.,.85,.62)*.5,uNight);
     if(R.x<0.){float tl=(-1523.-w.x)/min(R.x,-1e-4),ly=wp.y+R.y*tl,lz=w.y+R.z*tl-8.;sky=mix(sky,lit*.9,step(abs(lz),29.)*step(ly,mix(27.,37.,step(abs(lz),21.))));}
-    sky=mix(sky,vec3(.045,.065,.022)*(uHorizon+uSunColor*.15)*(1.-.9*uNight),tr);
+    sky=mix(sky,vec3(.045,.065,.022)*(uHorizon+uSunColor*.15)*(1.-.9*uNight),tr*(1.-uWatK.y));
     if(tt>0.&&y>-4.)sky=mix(sky,lit,1.-smoothstep(-.3,.3,la-hw));F=max(F,.12);
   }
-  s.emit+=sky*F*mix(.92,max(.05,calm*.5),uNight);
-  float sp=pow(max(dot(R,uSunDir),0.),420.)*step(0.,uSunDir.y);s.emit+=uSunColor*sp*2.2*dcShadow(N);
-  s.albedo=c;s.rough=mix(.32,.6,calm);s.h=0.;s.ao=1.;
+  s.emit+=sky*F*mix(1.,mix(.6,1.,uWatK.y),uNight)+c*dot(uHorizon*.45+uZenith*.55,vec3(.21,.72,.07)); /* the sky's light in the water; the shared environment light is left out below */
+  s.albedo=c*2.4;s.sun=.42;s.rough=clamp(sqrt(un*1.6+.004),.1,.45);s.h=0.;s.ao=0.;s.n=Nw;
 }
 
 /* tangent normal to world on level ground: along the world axes, or along the paving */
@@ -170,8 +175,8 @@ void gSurf(int id,vec3 wp,vec3 N,vec3 V,inout Surf s){
 }
 `;
 let mat, markMat, farMat; export const maskTex = new THREE.DataTexture(new Uint8Array(NI * NJ), NI, NJ, THREE.RedFormat); maskTex.unpackAlignment = 1; maskTex.needsUpdate = true;
-const groundMaterial = () => mat ||= patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'ground2', uniforms: GM, vertexPars: 'attribute float aMat;attribute float aAux;' + VP, vertex: VS.replaceAll('aPosW', 'aMat').replace('aAuxW', 'aAux'), fragmentPars: GLSL, surface: 's.albedo=vCol;gSurf(int(vGM.x+.5),vWp,N,V,s);' });
-const markMaterial = () => markMat ||= patch(new THREE.MeshStandardMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }), { key: 'groundmark2', uniforms: GM, vertexPars: 'attribute float aMat;' + VP, vertex: VS.replaceAll('aPosW', 'aMat').replace('aAuxW', '0.') + 'objectNormal=vec3(0.,1.,0.);{vec3 wq=(modelMatrix*vec4(position,1.)).xyz;float dq=distance(wq,uCamPos);transformed.y+=(.004+dq*.00042)*240.;}', fragmentPars: GLSL + `
+const groundMaterial = () => mat ||= patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'ground2', uniforms: { ...GM, ...WU }, vertexPars: 'attribute float aMat;attribute float aAux;' + VP, vertex: VS.replaceAll('aPosW', 'aMat').replace('aAuxW', 'aAux'), fragmentPars: GLSL, surface: 's.albedo=vCol;gSurf(int(vGM.x+.5),vWp,N,V,s);if(int(vGM.x+.5)==19)N=vec3(0.,0.,1.);/* no puddles or snow on water */' });
+const markMaterial = () => markMat ||= patch(new THREE.MeshStandardMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }), { key: 'groundmark2', uniforms: { ...GM, ...WU }, vertexPars: 'attribute float aMat;' + VP, vertex: VS.replaceAll('aPosW', 'aMat').replace('aAuxW', '0.') + 'objectNormal=vec3(0.,1.,0.);{vec3 wq=(modelMatrix*vec4(position,1.)).xyz;float dq=distance(wq,uCamPos);transformed.y+=(.004+dq*.00042)*240.;}', fragmentPars: GLSL + `
 void gMark(int id,vec3 wp,vec3 N,vec3 V,inout Surf s){
   if(id==2){ vec2 p=wp.xz,u=vec2(p.x*vGM.y+p.y*vGM.z,-p.x*vGM.z+p.y*vGM.y);vec4 C,n;dcTex(7,u,C,n);float q=abs(fract(u.x/2.13)-.5)*2.13,r=dcHash(vec2(floor(u.x/2.13),floor(u.y)));vec3 c=s.albedo*(.86+.22*r)*mix(vec3(1.),C.rgb,.6)*(.82+.32*gN(p*.4).g);c*=1.-.6*step(1.055,q)*dcFade(u,.03);c=mix(c,vec3(.03),smoothstep(.60,.78,gN(p*vec2(.7,.9)+.2).g)*.45);s.albedo=c;s.rough=.7;s.dn=gDr(n.xy*.5);
     if(uSeason>2.5)gLitter(p,gCan(p).r*.35,gCan(p).b,s,wp,N);return;}
@@ -184,6 +189,12 @@ function geo(d, pre, y0, y1) {
   if (b[pre + 'nrm']) { const N = new THREE.InterleavedBuffer(b[pre + 'nrm'].array, 4); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(N, 3, 0, true)); g.setAttribute('aAux', new THREE.InterleavedBufferAttribute(N, 1, 3, true)); }
   g.setAttribute('aCol', new THREE.BufferAttribute(b[pre + 'col'].array, 4, true)); g.setIndex(new THREE.BufferAttribute(b[pre + 'idx'].array, 1));
   const Q = 1 / d.meta.q, c = (y0 + y1) / 2 * Q; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, c, 0), Math.hypot(128 * Math.SQRT2, (y1 - y0) / 2) * Q + 2); return g;
+}
+/** where a tile has water and how high it stands, or null */
+export function waterIn(d) {
+  const p = d.bufs.pos?.array, q = d.meta.q; if (!p) return null; let a = 1e9, b = -1e9, c = 1e9, e = -1e9, y = 0, n = 0;
+  for (let i = 0; i < p.length; i += 4) if ((p[i + 3] & 63) === 19) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); c = Math.min(c, p[i + 2]); e = Math.max(e, p[i + 2]); y += p[i + 1]; n++; }
+  return n ? { x0: d.meta.x + a * q, x1: d.meta.x + b * q, z0: d.meta.z + c * q, z1: d.meta.z + e * q, y: y / n * q } : null;
 }
 /** exact height lookup on the visible triangles, 2 m buckets, built on first use */
 class Nav {
@@ -238,12 +249,12 @@ class GroundMap {
 export default {
   name: 'ground', busy: true, list: [],
   async init(app) {
-    this.app = app; const self = this, gm = this.map = new GroundMap(app.renderer); gm.trees(); const tl = new THREE.TextureLoader(), tx = async (k, u) => { const t = await tl.loadAsync('data/groundfar/' + u); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; GM[k].value = t; gm.dirty = true; }; GM.uMac.value = GM.uCan.value = new THREE.DataTexture(new Uint8Array([128, 100, 0, 255]), 1, 1); GM.uMac.value.needsUpdate = true;
+    this.app = app; const self = this, gm = this.map = new GroundMap(app.renderer); this.mirror = new WaterMirror(app); gm.trees(); const tl = new THREE.TextureLoader(), tx = async (k, u) => { const t = await tl.loadAsync('data/groundfar/' + u); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; GM[k].value = t; gm.dirty = true; }; GM.uMac.value = GM.uCan.value = new THREE.DataTexture(new Uint8Array([128, 100, 0, 255]), 1, 1); GM.uMac.value.needsUpdate = true;
     const maps = Promise.all([tx('uMac', 'macro.webp'), tx('uCan', 'canopy.webp')]).catch(e => console.error('ground maps', e));
     this.layer = app.tiles.register({ name: 'ground', dir: 'ground', radius: 620, build(d, i, j, group) {
       const m = d.meta, nav = new Nav(d, ''), add = (pre, mt, y0, y1) => { const g = geo(d, pre, y0, y1); if (!g) return null; const o = new THREE.Mesh(g, mt); o.position.set(m.x, 0, m.z); o.scale.setScalar(m.q); group.add(o); return o; };
       const main = add('', groundMaterial(), m.y0 - 1, m.y1 + 1); if (main) gm.add(tkey(i, j), main); const dk = add('d', groundMaterial(), m.y0 - 1, m.y1 + 2); if (dk) app.shadow.add(dk); const mk = add('m', markMaterial(), m.y0 - 1, m.y1 + 1); if (mk) mk.renderOrder = 1;
-      self.mask(i, j, 255); if (d.bufs.wall) app.colliders.add('ground:' + tkey(i, j), { segs: d.bufs.wall.array }); return { nav, deck: dk ? new Nav(d, 'd') : null };
+      self.mask(i, j, 255); if (d.bufs.wall) app.colliders.add('ground:' + tkey(i, j), { segs: d.bufs.wall.array }); return { nav, deck: dk ? new Nav(d, 'd') : null, wet: waterIn(d) };
     }, unload(r) { gm.remove(tkey(r.i, r.j)); app.colliders.remove('ground:' + tkey(r.i, r.j)); self.mask(r.i, r.j, 0); } });
     await app.tiles.loadIndex(this.layer); const nd = await loadDCB('data/nav/decks.bin').catch(() => null); if (nd) this.decks = { ...nd.meta, y: nd.bufs.y.array }; app.groundY = (x, z, hint) => this.groundY(x, z, hint);
     this.far().catch(e => console.error('groundfar', e)).then(() => maps).finally(() => { this.busy = false; });
@@ -259,14 +270,16 @@ export default {
     const d = await loadDCB('data/groundfar/mesh.bin'); if (!d) return; const g = new THREE.BufferGeometry(), b = d.bufs; g.setAttribute('position', new THREE.BufferAttribute(b.pos.array, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm.array, 4, true)); g.setAttribute('aTile', new THREE.BufferAttribute(b.tile.array, 2)); g.setIndex(new THREE.BufferAttribute(b.idx.array, 1));
     const L = new THREE.TextureLoader(), T = async u => { const t = await L.loadAsync('data/groundfar/' + u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
     const [tin, tout] = await Promise.all([T('in.webp'), T('out.webp')]), r = d.meta;
-    farMat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'groundfar2', uniforms: { uFarIn: { value: tin }, uFarOut: { value: tout }, uRin: { value: new THREE.Vector4(...r.in) }, uRout: { value: new THREE.Vector4(...r.out) }, uMaskT: { value: maskTex }, ...GM },
+    farMat = patch(new THREE.MeshStandardMaterial({ color: 0xffffff }), { key: 'groundfar2', uniforms: { uFarIn: { value: tin }, uFarOut: { value: tout }, uRin: { value: new THREE.Vector4(...r.in) }, uRout: { value: new THREE.Vector4(...r.out) }, uMaskT: { value: maskTex }, ...GM, ...WU },
       vertexPars: 'attribute vec2 aTile;uniform sampler2D uMaskT;', vertex: 'if(aTile.x<200.&&texelFetch(uMaskT,ivec2(aTile),0).r>.5)transformed=vec3(0.,-9e9,0.);',
       fragmentPars: GLSL.replace('\nvarying vec3 vCol;flat varying vec4 vGM;varying float vAux;\n', 'vec3 vCol=vec3(0.);vec4 vGM=vec4(0.,1.,0.,0.);float vAux=1.;\n') + 'uniform sampler2D uFarIn,uFarOut;uniform vec4 uRin,uRout;', surface: `vec2 a=(vWp.xz-uRin.xy)*uRin.zw,b=(vWp.xz-uRout.xy)*uRout.zw;bool ins=min(a.x,a.y)>0.&&max(a.x,a.y)<1.;vec4 cI=texture(uFarIn,a),cO=texture(uFarOut,b);vec3 c=ins?cI.rgb:cO.rgb;
         float wa=smoothstep(.02,.06,c.b-c.r)*step(c.r,.12)*step(vWp.y,.9);s.albedo=c*(.9+.2*dcN(vWp.xz*.013).g);s.rough=.95;
         if(ins){vec3 mac=gMac(vWp.xz),cn=gCan(vWp.xz);float br;float gk=mac.b*smoothstep(1.02,1.10,c.g/max(c.r,.001));vec3 t=gTurf(vWp.xz,mac,cn.r,0.,br);t=mix(t,GSOIL*1.2,br*.8);float au=cn.r*(uSeason>2.5?.62:uSeason<.5?.12:0.);t=mix(t,mix(vec3(.36,.21,.05),vec3(.26,.085,.03),cn.b),au);if(uSeason>.5&&uSeason<1.5)t=mix(t,vec3(.62,.46,.48),cn.g*.4);s.albedo=mix(s.albedo*mix(1.,mac.r*2.,.8),t,gk);}
         else if(c.g>c.r*1.05)s.albedo*=uSeason<.5?vec3(1.15,.90,.95):uSeason>2.5?vec3(1.15,.88,.9):vec3(.92,.86,.9);
-        if(wa>.5){vec3 al=vec3(.026,.068,.078);Surf w=s;w.albedo=al;gWater(vWp,N,V,1.,w);s.albedo=w.albedo;s.emit=w.emit;s.rough=.35;}` });
+        if(wa>.5){vec3 al=vec3(.026,.068,.078);Surf w=s;w.albedo=al;gWater(vWp,N,V,1.,w);s.albedo=w.albedo;s.sun=w.sun;s.emit=w.emit;s.rough=w.rough;s.ao=0.;s.n=w.n;N=vec3(0.,0.,1.);}` });
     const m = this.farG = new THREE.Mesh(g, farMat); m.frustumCulled = false; m.position.y = -.12; this.app.scene.add(m); m.updateMatrixWorld(true);
   },
-  update(dt, app) { if (app.underground) return; app.camera.getWorldPosition(this._p ||= new THREE.Vector3()); this.map.update(this._p); },
+  update(dt, app) { if (app.underground) return; app.camera.getWorldPosition(this._p ||= new THREE.Vector3()); this.map.update(this._p); this.mirror.update(dt, this._p, this.waterLevel(this._p.x, this._p.z)); },
+  /** height of the nearest water within 350 m of a place, or null */
+  waterLevel(x, z) { let best = 350, y = null; for (const r of this.layer.recs.values()) { const w = r.out?.wet; if (!w) continue; const d = Math.hypot(Math.max(w.x0 - x, 0, x - w.x1), Math.max(w.z0 - z, 0, z - w.z1)); if (d < best) { best = d; y = w.y; } } return y; },
 };

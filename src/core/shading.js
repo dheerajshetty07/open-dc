@@ -106,6 +106,7 @@ export function patch(mat, o = {}) {
         {float al=max(s.albedo.r,max(s.albedo.g,s.albedo.b));s.albedo/=1.+.55*max(al-.42,0.);} diffuseColor.rgb=s.albedo; roughnessFactor=clamp(s.rough,.04,1.); metalnessFactor=s.metal;
         vec3 Nb=dot(s.n,s.n)>.25?normalize(s.n):dcBump(N,vWp,s.h); Nb=normalize(Nb+s.dn); normal=normalize((viewMatrix*vec4(Nb,0.)).xyz);
         totalEmissiveRadiance+=s.emit+s.albedo*dcLamp(vWp,Nb);`)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nif(uNight>.01)reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(mix(40.,.3,uNight)));/* the moon must not blaze in windows and water as the sun does */')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=s.ao;reflectedLight.indirectSpecular*=s.ao;')
       .replace('#include <opaque_fragment>', 'outgoingLight=dcFog(outgoingLight,vWp);outgoingLight*=1.+dcIGN(gl_FragCoord.xy)*vec3(.0115,.0115,.023);/* hides the steps of the 11-bit float target */\n#include <opaque_fragment>');
   };
