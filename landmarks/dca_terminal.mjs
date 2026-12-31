@@ -8,7 +8,7 @@ export const FLOOR = 15.2, B = 367 / 27, DOORS = [0, 3, 9, 10, 16, 17, 23, 26], 
 export const meta = { name: 'Ronald Reagan Washington National Airport, Terminal 2', x: +X.toFixed(2), z: +Z.toFixed(2), y: 0, front: FRONT, glow: .25, lod: [150, 650], clear: [[-72, -62], [445, -62], [445, 1], [-72, 1]].map(p => loc(...p)),
   info: 'Cesar Pelli drew this terminal, opened in 1997, with 54 small domes in two rows. You can walk in from the upper road; a departures board stands in the hall.' };
 const YEL = '#d9bd74', CRM = '#eadfb4', WHT = '#e4e2db', ROOF = '#8f9aa3', CEIL = '#d9cbb0', BLU = '#4d6470';
-const v1 = -31.4, v2 = -16, v3 = -.5, FW = -41, KERB = -50, RW = -62.2;
+const v1 = -31.4, v2 = -16, v3 = -.5, FW = -41, KERB = -50, RW = -66.5;
 export function build(k) {
   const L = k.lod, P = (u, y, v) => [u - U0, y, V0 - v], W = p => p; // u, y, v -> local
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -23,9 +23,9 @@ export function build(k) {
   const lin = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
   // ---- ground floor, road and kerb
-  k.glow(0).solid(true); k.mat('concrete', '#b3ab9b'); box(-62, 442, 14, 15.05, RW, KERB, ''); box(-67, 433, 14, FLOOR - .02, KERB, FW, ''); k.mat('asphalt', '#5c5c5d'); Q(P(-62, 15.08, RW + .3), P(442, 15.08, RW + .3), P(442, 15.08, KERB), P(-62, 15.08, KERB), [0, 1, 0]);
-  k.mat('sidewalk', '#b9b2a2'); Q(P(-67, FLOOR, KERB), P(433, FLOOR, KERB), P(433, FLOOR, -32), P(-67, FLOOR, -32), [0, 1, 0]); k.mat('concrete', '#b8ae98'); box(-62, 442, 14.2, 16, RW - .3, RW, ''); // parapet
-  if (L < 2) { k.solid(false).mat('lineWhite'); for (const v of [-59, -55.6]) for (let u = -60; u < 440; u += L ? 24 : 12) Q(P(u, 15.1, v - .07), P(u + 3, 15.1, v - .07), P(u + 3, 15.1, v + .07), P(u, 15.1, v + .07), [0, 1, 0]); k.solid(true).mat('concrete', '#aaa292'); for (let i = -4; i <= 32; i++) for (const v of [-59.5, -51.5]) k.at(i * B - U0, 0, V0 - v, 0, () => k.cylinder(.6, 11, { seg: 12, cap: false, y: 3 })); for (let i = -4; i <= 32; i++) box(i * B - .55, i * B + .55, 13, 14, RW, -47); }
+  k.glow(0).solid(true); k.mat('concrete', '#b3ab9b'); box(-62, 442, 13.9, 14.7, RW, -54, ''); box(-62, 442, 14, 15.06, -54, KERB, ''); box(-67, 433, 14, FLOOR - .02, KERB, FW, ''); k.mat('asphalt', '#5c5c5d'); Q(P(-62, 15.08, -54), P(442, 15.08, -54), P(442, 15.08, KERB), P(-62, 15.08, KERB), [0, 1, 0]);
+  k.mat('sidewalk', '#b9b2a2'); Q(P(-67, FLOOR, KERB), P(433, FLOOR, KERB), P(433, FLOOR, -32), P(-67, FLOOR, -32), [0, 1, 0]); k.mat('concrete', '#b8ae98'); box(56, 325, 14.2, 15.9, RW - .3, RW, ''); // parapet
+  if (L < 2) { k.solid(true).mat('concrete', '#aaa292'); for (let i = -4; i <= 32; i++) for (const v of [-63.5, -52.5]) k.at(i * B - U0, 0, V0 - v, 0, () => k.cylinder(.6, 11, { seg: 12, cap: false, y: 3 })); for (let i = -4; i <= 32; i++) box(i * B - .55, i * B + .55, 13, 14, RW, -47); }
   // lower storeys: only their walls are known
   k.solid(true).mat('precast', '#cfccc3'); box(0, 367, 3, 14, -47, v3 + .1, 'u'); box(-67, 0, 3, 15.4, -47, -1.5, 'u'); box(367, 433, 3, 15.4, -47, -.5, 'u');
   k.mat('glass', '#39464c'); Q(P(-66, 5, -47.05), P(432, 5, -47.05), P(432, 9, -47.05), P(-66, 9, -47.05), [0, 0, -1]); Q(P(1, 9.9, v3 + .15), P(147, 9.9, v3 + .15), P(147, 13, v3 + .15), P(1, 13, v3 + .15), [0, 0, 1]); Q(P(220, 9.9, v3 + .15), P(366, 9.9, v3 + .15), P(366, 13, v3 + .15), P(220, 13, v3 + .15), [0, 0, 1]);
