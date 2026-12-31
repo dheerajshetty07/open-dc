@@ -3,7 +3,7 @@
 import { SHORT } from './stamp.js';
 const { PI, hypot, sin, cos, round } = Math, CSS = `
 .tn{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:12px}.tn button{height:44px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;border:2px solid var(--c)!important;color:var(--c)}.tn button.r{background:var(--c)!important;color:#fff}.tn button.n{outline:3px solid var(--r);outline-offset:1px}
-.sh section p.tf{margin:4px 0 0;font-size:14px;color:var(--m)}.sh section h3 i{display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--c)}
+.sh .sg+section{margin-top:20px}.sh section p.tf{margin:4px 0 0;font-size:14px;color:var(--m)}.sh section h3 i{display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--c)}
 #ui.tr .cd:not(.tc){visibility:hidden}.tc .hd{background:var(--c)!important;grid-template-columns:1fr auto auto!important;align-items:start}.tc .cl{width:44px;height:44px;margin:-10px -14px -11px 0;display:grid;place-items:center}.tc .cl svg{width:18px;height:18px;stroke:currentColor;stroke-width:3}.tc .bd p{margin:0 0 9px}.tc .bd p.tf{font-size:14px;color:var(--m)}.tc .bd b{font-size:18px;line-height:1.2}.tc .rw{flex-wrap:wrap;gap:0 18px;margin-top:4px}.tc a,.tc .lk{display:inline-flex;align-items:center;min-height:44px}.tc a{color:inherit;font-weight:700;text-underline-offset:3px}`;
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('odc.' + k); localStorage.setItem('odc.' + k, v); } catch { return null; } };
 /** the sign to go to: after the one read last, in the order of the numbers and round to the start again; before the first, the nearest. null when all are read */
